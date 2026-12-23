@@ -1,0 +1,11 @@
+{
+  "name": "NÉMESIS",
+  "short_name": "NÉMESIS",
+  "description": "RPG narrativo de fantasía oscura",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d0b11",
+  "theme_color": "#100d16",
+  "orientation": "portrait",
+  "icons": []
+}

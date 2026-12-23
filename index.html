@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100d16">
+  <meta name="description" content="NÉMESIS: RPG narrativo de fantasía oscura.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <title>NÉMESIS</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">CRÓNICAS DEL VACÍO</div>
+        <h1>NÉMESIS</h1>
+      </div>
+      <button class="icon-button" id="saveBtn" aria-label="Guardar partida" title="Guardar partida">✦</button>
+    </header>
+
+    <main>
+      <section class="hero-panel">
+        <div class="hero-art">
+          <div class="sigil">☽</div>
+          <div class="hero-caption">
+            <span class="tag">SEGADOR DE ALMAS</span>
+            <h2>El Nekomata<br>de dos colas</h2>
+            <p>La guadaña recuerda cada alma que ha cortado.</p>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat-line"><span>Nivel <b id="level">1</b></span><span><b id="xpText">0 / 100</b> EXP</span></div>
+          <div class="bar"><i id="xpBar"></i></div>
+          <div class="stat-line"><span>PV <b id="hpText">100 / 100</b></span><span>ESENCIA <b id="essenceText">30</b></span></div>
+          <div class="bar hp"><i id="hpBar"></i></div>
+        </div>
+      </section>
+
+      <section class="companion-card">
+        <div class="companion-avatar">A</div>
+        <div class="companion-info">
+          <div class="eyebrow">COMPAÑERA VINCULADA</div>
+          <h3>Azure <span class="level-pill" id="azureLevel">Nv. 1</span></h3>
+          <p id="azureStatus">Atenta a tus movimientos. Su voluntad es propia.</p>
+        </div>
+        <div class="companion-hp"><span id="azureHp">80 PV</span><small>VITALIDAD</small></div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <div><div class="eyebrow">REGIÓN ACTUAL</div><h2>El Bosque de Ceniza</h2></div>
+          <span class="location-mark">◆ ZONA 01</span>
+        </div>
+        <div class="scene-card">
+          <div class="scene-moon">☾</div>
+          <div class="scene-copy">
+            <p>Los árboles se retuercen bajo una niebla gris. Algo observa desde las ruinas.</p>
+            <span class="tag muted">PELIGRO MODERADO</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section encounter">
+        <div class="section-heading"><div><div class="eyebrow">ENCUENTRO</div><h2 id="enemyName">Goblin carroñero</h2></div><span class="enemy-state" id="enemyState">HOSTIL</span></div>
+        <div class="enemy-row">
+          <div class="enemy-icon">☠</div>
+          <div class="enemy-details">
+            <div class="stat-line"><span>PV enemigo</span><b id="enemyHpText">45 / 45</b></div>
+            <div class="bar enemy-bar"><i id="enemyHpBar"></i></div>
+            <p id="enemyDescription">Una criatura oportunista armada con una hoja oxidada.</p>
+          </div>
+        </div>
+        <div class="combat-log" id="log" aria-live="polite">
+          <p><span class="log-time">SISTEMA</span> Un goblin bloquea el sendero. Azure espera tu señal.</p>
+        </div>
+        <div class="action-grid">
+          <button class="action primary" id="attackBtn"><span>⚔</span><b>Atacar</b><small>Guadaña espiritual</small></button>
+          <button class="action" id="gulaBtn"><span>◉</span><b>Gula</b><small>Consume 15 esencia</small></button>
+          <button class="action" id="azureBtn"><span>✧</span><b>Ordenar a Azure</b><small>Ataque coordinado</small></button>
+          <button class="action" id="restBtn"><span>♧</span><b>Concentrarse</b><small>Recuperar esencia</small></button>
+        </div>
+      </section>
+
+      <section class="section inventory-section">
+        <div class="section-heading"><div><div class="eyebrow">PERTENENCIAS</div><h2>Inventario</h2></div><span class="location-mark" id="soulCount">0 almas</span></div>
+        <div class="inventory-row">
+          <div class="item-icon">✦</div><div><b>Fragmentos de esencia</b><small>Recurso espiritual</small></div><strong id="essenceInventory">30</strong>
+        </div>
+        <div class="inventory-row">
+          <div class="item-icon">⚔</div><div><b>Guadaña espiritual</b><small>Arma vinculada al alma</small></div><strong>1</strong>
+        </div>
+      </section>
+    </main>
+    <nav class="bottom-nav">
+      <button class="nav-active"><span>⌂</span>Partida</button>
+      <button id="characterBtn"><span>♙</span>Personaje</button>
+      <button id="journalBtn"><span>▤</span>Diario</button>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
