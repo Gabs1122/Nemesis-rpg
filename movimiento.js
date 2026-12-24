@@ -66,6 +66,22 @@
     #ringBtn{width:clamp(52px,15vw,64px);height:clamp(52px,15vw,64px)}
     #partyBox{width:100%;box-sizing:border-box;font-size:clamp(12px,3.6vw,15px)}
     img{max-width:100%}
+
+    /* Combate estilo clásico: enemigo grande a la izquierda, grupo en
+       columna a la derecha, ventana inferior con filas y ATB */
+    .battle .stage{flex-direction:row!important;align-items:flex-end!important;
+      justify-content:space-between!important;padding:10px 14px 18px!important}
+    .battle .foe{width:58%!important;align-self:flex-end}
+    .battle .party{display:flex!important;flex-direction:column;gap:2px;
+      align-items:center;justify-content:flex-end;min-width:64px}
+    .battle .fighter img{width:clamp(38px,11vw,56px)!important}
+    .battle #partyBox{background:linear-gradient(180deg,#1d2f7fee,#0a123fee);
+      border:2px solid #e6e8ff;border-radius:8px}
+    .battle #partyBox .prow{grid-template-columns:1fr auto auto!important;
+      border-bottom:1px solid #ffffff26;padding:3px 2px}
+    .battle .menu{grid-template-columns:1fr 1fr!important}
+    #objectiveHud{margin-left:58px}
+    #ringBtn{left:42%}
   `;
   document.head.append(css2);
   const ring = document.createElement("button");
