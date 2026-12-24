@@ -31,9 +31,9 @@
 // La Araña Monstruosa con su sprite de araña, también en partidas guardadas.
 setInterval(() => {
   if(state.inBattle && state.enemy && /Araña Monstruosa/.test(state.enemy.name)
-     && typeof bossSprite === "function" && !state.enemy._spiderFixed){
-    state.enemy._spiderFixed = 1;
-    state.enemy.img = bossSprite(0, 9);
+     && typeof bossSprite === "function"){
+    const img = bossSprite(0, 9);
+    if(img) state.enemy.img = img;
     if(typeof render === "function") render();
   }
 }, 700);
