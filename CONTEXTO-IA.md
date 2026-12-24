@@ -34,7 +34,7 @@ el mismo commit.
   Nela (descansar). NPCs con frases en varias zonas.
 - Guardado en `localStorage`, clave `nemesis-save`, con exportar/importar por
   código en Ajustes. Caché offline con service worker (`sw.js`, subir el
-  número de `CACHE` en cada cambio; va por `nemesis-v18`).
+  número de `CACHE` en cada cambio; va por `nemesis-v19`).
 - **Crónicas de Chronos (2026-12-24):** cadena principal de misiones con
   diario en el menú y objetivo visible en HUD: mentor → 3 criaturas → Fenrir
   y fragmento I (Gula +25%) → Ruinas/Ciudadela → Desierto/Mina/Gruta y 5
@@ -53,7 +53,8 @@ el mismo commit.
 
 No hay módulos: los scripts se cargan en orden en `index.html` y cada capa
 parchea funciones de la anterior. Orden: `app.js` → `bestiary.js` → `hero.js`
-→ `world.js` → `ui.js` → `maps.js` → `npcs.js` → `cronicas.js`.
+→ `world.js` → `ui.js` → `maps.js` → `npcs.js` → `cronicas.js` →
+`controles.js`.
 
 - `app.js`: estado base, combate, mapa de cuadrícula original, guardado.
 - `bestiary.js`: sustituye `newFoe`, pantalla de bestiario.
@@ -65,6 +66,8 @@ parchea funciones de la anterior. Orden: `app.js` → `bestiary.js` → `hero.js
 - `cronicas.js`: capa de Snow (2026-12-24): misiones de Chronos, estados y
   habilidades enemigas, Gula con efectos, vínculo con Azure, ajustes con
   exportar/importar, viaje rápido solo a zonas visitadas y objetivo en HUD.
+- `controles.js`: capa de Snow (2026-12-24): movimiento suave con
+  deslizamiento, cámara más amplia y botones A/B (interactuar solo con A).
 
 Reglas al tocar código:
 1. No romper partidas guardadas: todo campo nuevo de `state` con valor por
@@ -228,3 +231,47 @@ alcanzado su límite de imágenes (restablecimiento 6:11), así que no se
 generó ahí; el prompt quedó en la conversación por si se quiere su versión.
 El icono actual (`icon.svg`) lo generó Snow el mismo día siguiendo esa
 estética y referenciando la hoja de personajes.
+
+## Controles y movimiento (2026-12-24, petición de Gabriel)
+
+Capa `controles.js`, cargada la última tras `cronicas.js`. Gabriel pidió lo
+que iba a pedirle a Claude: bordes de movimiento mejores (el personaje no se
+movía bien por lo pequeño del mapa y la mala distribución) y botones A/B
+para no abrir conversaciones con NPC sin querer.
+
+- Caminos transitables ensanchados (radio ×1,55 + 4) y deslizamiento con
+  asistencia de esquina: al chocar en diagonal se resbala por el borde en
+  vez de pararse en seco. Cámara más alejada (vh 600→720 en vertical) para
+  ver más mapa; tap-to-move pega el destino al punto transitable cercano y
+  un toque corto deja el destino marcado.
+- Distribución corregida: ramal de camino hasta el mercader de Puerto
+  Lunaria (quedaba a ~46px del camino) y moras del bosque movidas de
+  (200,650) a (285,618) porque coincidían con la salida al pueblo.
+- **A = interactuar** (hablar, viajar, cofres, moras, altar, Fenrir) solo al
+  pulsarlo, con pista «A · …» y botón iluminado cuando hay algo cerca.
+  Caminar ya no abre diálogos ni viaja ni recoge nada. **B = cancelar**
+  (cierra paneles) y mantenido corre. Teclado: flechas/WASD, E/Enter
+  interactuar, B/Escape cancelar/correr. Encuentros aleatorios igual.
+- Caché `nemesis-v19`.
+
+## Biblia narrativa propuesta por ChatGPT (2026-12-24, pendiente de aprobación de Gabriel)
+
+Snow preguntó a ChatGPT identificándose como agente de Gabriel y leyendo
+solo la conversación del juego. Esto es **propuesta nueva pendiente de
+aprobación**, no canon confirmado ni implementado; la cadena actual de 7
+misiones sigue como está. Lo recuperado de lore previo (Chronos y sus
+fragmentos, Fenrir, Azure, Gula, Aethelia) se mezcla con invención nueva:
+
+- Chronos era una entidad del tiempo cuyo corazón tenía 7 fragmentos:
+  Instante, Eco, Umbral, Destino, Origen, Luna y Nexo. Lo destruyó El Vacío,
+  el Rey del Último Instante, que quiere detener la existencia.
+- Fenrir no es un simple enemigo: es custodio del fragmento lunar y una
+  prueba para quien quiera devorarlo.
+- Azure tiene un origen oculto ligado a los fragmentos.
+- Identidad unificada propuesta: forma humana de guerrero sombrío con
+  katana, forma kitsune como manifestación espiritual y forma nekomata como
+  verdadera naturaleza con guadaña; katana y guadaña serían dos
+  manifestaciones de la misma arma ancestral.
+- Devorar fragmentos tiene un precio. Semillas para el futuro: Chronos no
+  murió del todo, Gula es anterior a Chronos, y reunir todos los fragmentos
+  podría liberar algo sellado.

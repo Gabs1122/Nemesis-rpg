@@ -36,9 +36,13 @@ fragmentos de Chronos que guardan los jefes de Aethelia.
 
 ## Controles
 
-- Mantén el dedo sobre el mapa o usa las flechas para moverte; toca para
-  marcar destino.
-- Acércate a NPC, cofres, moras, altares y salidas para interactuar.
+- Mantén el dedo sobre el mapa, usa la cruceta o las flechas/WASD para
+  moverte; un toque corto marca destino.
+- **Botón A**: interactuar. Solo al pulsarlo hablas con NPC, viajas por una
+  salida, abres cofres, recoges moras, usas el altar o desafías a Fenrir.
+  Cuando haya algo cerca, el botón A se ilumina y aparece qué hará.
+- **Botón B**: cierra diálogos y paneles; mantenido en el mapa, corres.
+- En teclado: E/Enter interactúa, B/Escape cancela y corre.
 - ☰ Menú: Objetos, Habilidades, Equipo, Estado, Misiones, Almas (bestiario),
   Mapa, Ajustes y Guardar.
 - En combate: Atacar, Habilidad (Gula y las aprendidas), Objeto o Huir.
