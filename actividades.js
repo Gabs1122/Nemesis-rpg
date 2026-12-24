@@ -22,11 +22,14 @@ const MASTERS = [
 window.openActivities = function(){
   const acts = {
     fish: () => {
+      toast("🎣 Lanzas el sedal… el agua se mueve…");
+      setTimeout(() => {
       const f = FISH[Math.min(FISH.length-1, Math.floor(Math.pow(Math.random(),1.6)*FISH.length))];
       state.fish++; state.gold += f.gold;
       if(Math.random() < .3) grantItem("pescado_lago");
       toast(`${f.icon} ¡${f.n}! +${f.gold} oro · Peces: ${state.fish}`);
       render(); saveQuiet(); openActivities();
+      }, 1400);
     },
     hunt: () => {
       const loot = ["carne_ceniza","pan_puerto","baya_ceniza","colmillo_lobo"][Math.floor(Math.random()*4)];
