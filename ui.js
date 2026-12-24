@@ -40,7 +40,26 @@ const uiStatus=openStatus;openStatus=function(){
  div.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;state.st[k]++;state.st.spent++;if(k==="vit"){state.maxHp+=6;state.hp+=6;}render();saveQuiet();openStatus();});
 };
 const menu2=document.createElement("button");menu2.id="menuBtn";menu2.textContent="☰ Menú";document.body.append(menu2);
-menu2.onclick=()=>panel(`<h2>Menú</h2><p>Oro: ${state.gold}</p>`+btn("s","Estado")+btn("i","Inventario")+btn("b","Bestiario")+btn("g","Guardar"),{s:openStatus,i:openItems,b:openBestiary,g:()=>{save();sheet.close();}});
+const row=(img,n,lv,hp,max,extra)=>`<div class="who"><img src="${img}" alt=""><div><b>${n}</b> <small>Nv ${lv}</small>${bar("HP",hp,max,"hp")}${extra}</div></div>`;
+menu2.onclick=()=>panel(`<div class="ff"><div>${row(pic(0,state.heroForm),HERO,state.level,state.hp,state.maxHp,bar("MP",state.essence,maxMp(),"mp")+bar("EXP",state.xp,state.xpNext,""))}${row(azPic(),"Azure",state.azureLevel,state.azureHp,state.azureMaxHp,"")}</div><nav>${btn("i","Objetos")}${btn("s","Estado")}${btn("b","Bestiario")}${btn("g","Guardar")}</nav></div><p class="foot">Oro ${state.gold} · Almas ${state.souls}</p>`,{s:openStatus,i:openItems,b:openBestiary,g:()=>{save();sheet.close();}});
+const win=document.createElement("style");win.textContent=`
+#sheet,#menuBtn{background:linear-gradient(#2a3a9c,#0c1248);border:3px solid #e6e6f5;border-radius:10px;box-shadow:inset 0 0 0 2px #6a6a9a}
+#sheet{width:96vw;max-width:520px;max-height:92vh;padding:12px;text-shadow:1px 2px 0 #000}#sheet button{background:transparent;border:0;border-bottom:1px solid #ffffff33;text-align:left;font-size:15px}#sheet button:active{background:#ffffff22}
+.ff{display:grid;grid-template-columns:1fr 104px;gap:10px}.ff nav{border-left:2px solid #e6e6f5;padding-left:8px}.who{display:flex;gap:8px;margin-bottom:14px}.who img{width:58px;height:78px;object-fit:contain}.who>div{flex:1;min-width:0}#sheet .stat-line{color:#fff;margin:3px 0}#sheet p.foot{text-align:right;color:#ffe08a}`;
+document.body.append(win);
+// Carteles de salida visibles en cada zona
+const EXITS={forest:[[215,645,"◀ Pueblo"],[466,170,"▲ Santuario"]],village:[[1270,430,"Bosque ▶"]],arena:[[672,700,"▼ Salir"]]};
+const uiDraw=draw;draw=function(){
+ uiDraw();const w=state.w,c=cv.getContext("2d"),k=cv.width/vw;
+ const ox=Math.max(0,Math.min(1344-vw,w.x-vw/2)),oy=Math.max(0,Math.min(756-vh,w.y-vh/2));
+ c.font=`bold ${15*k}px serif`;c.textAlign="center";c.textBaseline="middle";
+ for(const[x,y,label]of EXITS[w.map]||[]){
+  const px=(x-ox)*k,py=(y-oy-34)*k,wide=c.measureText(label).width+14*k;
+  c.fillStyle="#101a60ee";c.fillRect(px-wide/2,py-12*k,wide,24*k);c.strokeStyle="#fff";c.lineWidth=2*k;c.strokeRect(px-wide/2,py-12*k,wide,24*k);
+  c.fillStyle="#ffe08a";c.fillText(label,px,py);
+ }
+};
+drawMap=draw;
 // Pueblo de Lunaria (dibujado con código)
 const town=document.createElement("canvas");town.width=1344;town.height=756;town.complete=true;
 const t=town.getContext("2d");
