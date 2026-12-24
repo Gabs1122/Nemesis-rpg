@@ -45,6 +45,27 @@
       color:#ffe08a;font-size:24px;box-shadow:0 4px 14px #000a}
     body.in-battle #ringBtn,body.in-battle #objectiveHud,body.in-battle #menuBtn{display:none!important}
     #sheet{scroll-behavior:auto}
+
+    /* Dimensiones proporcionales a la pantalla, móvil o escritorio */
+    html{font-size:clamp(14px,4vw,18px)}
+    body{margin:0;overflow-x:hidden}
+    #world{position:fixed;inset:0;width:100dvw;height:100dvh}
+    #map{width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0}
+    .battle{position:fixed;inset:0;width:100dvw;height:100dvh;margin:0;padding:8px;
+      display:flex;flex-direction:column;box-sizing:border-box;overflow:auto}
+    .battle .stage{flex:1 1 auto;min-height:38dvh;width:100%;box-sizing:border-box}
+    .fighter img{width:clamp(56px,17vw,96px);height:auto;max-height:26dvh;object-fit:contain}
+    .foe img{width:min(52vw,260px);max-height:34dvh;object-fit:contain}
+    .menu button{min-height:clamp(46px,7dvh,60px);font-size:clamp(13px,3.8vw,16px)}
+    #sheet{width:min(94dvw,560px);max-height:92dvh;box-sizing:border-box;font-size:clamp(14px,4vw,17px)}
+    #sheet button{min-height:48px;font-size:clamp(14px,4vw,16px)}
+    #btnA{width:clamp(68px,19vw,86px)!important;height:clamp(68px,19vw,86px)!important}
+    #btnB{width:clamp(56px,16vw,70px)!important;height:clamp(56px,16vw,70px)!important}
+    #objectiveHud{max-width:60dvw;font-size:clamp(12px,3.4vw,15px)}
+    #menuBtn{font-size:clamp(13px,3.8vw,16px);padding:10px 14px}
+    #ringBtn{width:clamp(52px,15vw,64px);height:clamp(52px,15vw,64px)}
+    #partyBox{width:100%;box-sizing:border-box;font-size:clamp(12px,3.6vw,15px)}
+    img{max-width:100%}
   `;
   document.head.append(css2);
   const ring = document.createElement("button");
