@@ -200,3 +200,12 @@ battleUiStyle.textContent = `
   .battle .menu button{white-space:nowrap;font-size:clamp(13px,3.6vw,16px)}
 `;
 document.head.append(battleUiStyle);
+
+// Salida automática del combate al vencer: sin pulsar ningún botón.
+let autoLeaveAt = 0;
+setInterval(() => {
+  if(state.inBattle && state.enemy && state.enemy.hp <= 0){
+    if(!autoLeaveAt) autoLeaveAt = Date.now() + 1600;
+    else if(Date.now() >= autoLeaveAt){ autoLeaveAt = 0; leave(); }
+  } else autoLeaveAt = 0;
+}, 300);
