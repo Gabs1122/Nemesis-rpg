@@ -168,3 +168,18 @@ setInterval(() => {
     const pb = document.getElementById("partyBox");
     if(pb && pb.textContent.includes("MP")) pb.innerHTML = pb.innerHTML.replace(/\bMP\b/g, "PM");
   }, 700);
+
+// Ajustes directos de batalla, aplicados en vivo para que ninguna regla
+// antigua los pise: enemigo grande, sin caja negra, ♪ fuera y PM.
+setInterval(() => {
+  const mb = document.getElementById("musicBtn");
+  if(mb) mb.style.display = state.inBattle ? "none" : "";
+  const img = document.querySelector("#foeIcon img");
+  if(img && state.inBattle){
+    img.style.width = "min(66vw,380px)";
+    img.style.height = "min(48dvh,380px)";
+    img.style.objectFit = "contain";
+    img.style.mixBlendMode = "screen";
+    img.style.transform = "scaleX(-1)";
+  }
+}, 500);
