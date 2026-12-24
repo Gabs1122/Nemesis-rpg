@@ -222,3 +222,17 @@ setInterval(() => {
   }
   if(!state.inBattle) victoryShown = false;
 }, 300);
+
+// Ningún texto se sale de su caja.
+const textStyle = document.createElement("style");
+textStyle.textContent = `
+  #sheet,.battle,#partyBox,.combat-log,#objectiveHud,#interactHint,#victoryBox{
+    box-sizing:border-box;max-width:100dvw;overflow-wrap:break-word;word-break:break-word}
+  #sheet *, .battle *, #partyBox *{box-sizing:border-box;max-width:100%;
+    overflow-wrap:break-word}
+  #sheet button,.battle .menu button{white-space:normal!important;
+    text-overflow:clip;line-height:1.25}
+  #objectiveHud{white-space:normal;line-height:1.3}
+  .combat-log p{white-space:normal}
+`;
+document.head.append(textStyle);
