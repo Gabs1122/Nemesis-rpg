@@ -25,7 +25,7 @@ function draw(){
  [[az,1],[w,0]].sort((a,b)=>a[0].y-b[0].y).forEach(([p,ally])=>{
   // cuanto más al fondo, más pequeño; coordenadas a píxel entero para que
   // el sprite no tiemble ni se parta al moverse
-  const h=Math.round((34+p.y*.032)*k),x=Math.round((p.x-ox)*k)+(ally?Math.round(-30*k):0),y=Math.round((p.y-oy)*k)+(ally?Math.round(6*k):0); // Azure camina al lado, sin fusionarse con Nero
+  const lift=Math.max(0,1-Math.hypot(p.x-760,p.y-528)/110)*18, h=Math.round((34+p.y*.032)*k),x=Math.round((p.x-ox)*k)+(ally?Math.round(-30*k):0),y=Math.round((p.y-oy-lift)*k)+(ally?Math.round(6*k):0); // Azure camina al lado, sin fusionarse con Nero
   c.fillStyle="#0008";c.beginPath();c.ellipse(x,y,Math.round(h*.28),Math.round(h*.09),0,0,7);c.fill();
   if(typeof art!=="undefined"&&art.naturalWidth){
    // Sprite entero, nunca troceado: la hoja no tiene frames de caminar.
