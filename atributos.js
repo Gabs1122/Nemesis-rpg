@@ -37,3 +37,14 @@ setInterval(() => {
     if(typeof render === "function") render();
   }
 }, 700);
+
+// Forzar la imagen de la araña directamente en pantalla.
+setInterval(() => {
+  if(state.inBattle && state.enemy && /Araña Monstruosa/.test(state.enemy.name)
+     && typeof bossSprite === "function"){
+    const img = bossSprite(0, 3);
+    const el = document.querySelector("#foeIcon img");
+    if(img && el && el.src !== img) el.src = img;
+    if(img) state.enemy.img = img;
+  }
+}, 500);
