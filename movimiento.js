@@ -4,12 +4,34 @@
 (function(){
   const params = new URLSearchParams(location.search);
   if(params.has("nueva")){
+    // Borra solo la partida guardada en este dispositivo y fuerza a cargar
+    // la versión actual del juego, no una copia antigua en caché.
     localStorage.removeItem("nemesis-save");
     params.delete("nueva");
     const clean = location.pathname + (params.toString() ? "?" + params : "");
     history.replaceState(null, "", clean);
-    location.reload();
+    const reload = () => location.reload();
+    const jobs = [];
+    if("caches" in window) jobs.push(caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))));
+    if("serviceWorker" in navigator) jobs.push(navigator.serviceWorker.getRegistrations()
+      .then(regs => Promise.all(regs.map(r => r.unregister()))));
+    Promise.allSettled(jobs).then(reload, reload);
     return;
+  }
+  // Pantalla inicial: el mapa manda. Los paneles antiguos de portada,
+  // compañera e inventario quedan fuera de la vista principal para que
+  // al abrir se vea el juego actual, no la primera versión.
+  const style = document.createElement("style");
+  style.textContent = `
+    .hero-panel,.companion-card,.inventory-section{display:none!important}
+    .topbar{padding:6px 12px}.topbar h1{font-size:20px;margin:0}
+    #world{margin-top:4px}
+    #map{width:100%;height:auto;max-height:72vh;object-fit:cover;border-radius:10px}
+  `;
+  document.head.append(style);
+  if(!state.inBattle){
+    const world = document.getElementById("world");
+    if(world) setTimeout(() => world.scrollIntoView({block:"start"}), 50);
   }
   // Prólogo solo en partida recién empezada y una sola vez.
   if(state.prologoVisto || state.level > 1 || state.kills > 0) return;
