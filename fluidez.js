@@ -113,3 +113,11 @@ fit3.textContent = `
   #sheet .item button{width:auto!important;flex:none!important;padding:6px 10px!important}
 `;
 document.head.append(fit3);
+
+// Ningún golpe normal remata de una: máximo 40% de PV por impacto.
+const prevHit2 = hit;
+hit = function(dmg, source){
+  if(state.enemy && !state.enemy.boss)
+    dmg = Math.min(dmg, Math.ceil(state.enemy.maxHp * .4));
+  return prevHit2(dmg, source);
+};
