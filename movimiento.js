@@ -300,3 +300,13 @@ fixStyle.textContent = `
   #sheet button{white-space:nowrap!important;word-break:normal!important}
 `;
 document.head.append(fixStyle);
+
+// Forzado en vivo para navegadores que sirven CSS viejo: comandos anchos.
+setInterval(() => {
+  document.querySelectorAll(".battle .action").forEach(b => {
+    b.style.cssText += ";display:block;width:100%;white-space:nowrap;word-break:normal;overflow-wrap:normal;text-align:left;font-size:17px;min-height:0;padding:12px 10px";
+  });
+  document.querySelectorAll(".battle .fighter img").forEach(img => {
+    img.style.cssText += ";height:96px;width:auto;opacity:1;visibility:visible";
+  });
+}, 600);
