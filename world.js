@@ -9,15 +9,16 @@ state.w=state.w||{...HOME};state.found=state.found||{};
 function walkable(m,x,y){
  return m.seg.some(([[ax,ay],[bx,by]])=>{const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));return Math.hypot(x-ax-t*dx,y-ay-t*dy)<=m.r;});
 }
-const cv=$("map");cv.width=352;cv.height=420;cv.style.touchAction="none";
+const cv=$("map");cv.width=1056;cv.height=1260;cv.style.touchAction="none";
 let face=1,dir=null,target=null,walked=0,trail=[],last=0,saved=0;
 function draw(){
  if(state.pos===null){state.w={...HOME};delete state.pos;trail=[];}
  const w=state.w,m=MAPS[w.map],c=cv.getContext("2d"),vw=440,vh=525,k=cv.width/vw;
  const ox=Math.max(0,Math.min(1344-vw,w.x-vw/2)),oy=Math.max(0,Math.min(756-vh,w.y-vh/2));
  if(!m.image.complete)return;
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";
  c.drawImage(m.image,ox,oy,vw,vh,0,0,cv.width,cv.height);
- if(w.map==="forest")for(const[t,x,y]of SPOTS){if(state.found[x]&&t!=="altar")continue;c.fillStyle=t==="chest"?"#ffd45a":t==="altar"?"#fff":"#d060ff";c.shadowColor=c.fillStyle;c.shadowBlur=12;c.beginPath();c.arc((x-ox)*k,(y-oy-8)*k,4,0,7);c.fill();c.shadowBlur=0;}
+ if(w.map==="forest")for(const[t,x,y]of SPOTS){if(state.found[x]&&t!=="altar")continue;c.fillStyle=t==="chest"?"#ffd45a":t==="altar"?"#fff":"#d060ff";c.shadowColor=c.fillStyle;c.shadowBlur=12;c.beginPath();c.arc((x-ox)*k,(y-oy-8)*k,12,0,7);c.fill();c.shadowBlur=0;}
  const az=trail[0]||{x:w.x-30,y:w.y+8};
  [[az,1],[w,0]].sort((a,b)=>a[0].y-b[0].y).forEach(([p,ally])=>{
   // cuanto más al fondo, más pequeño
@@ -87,7 +88,7 @@ function travel(to,name){
  loading=true;target=dir=null;
  veil.style.backgroundImage=`linear-gradient(#0b0912aa,#0b0912dd),url(${MAPS[to.map].img})`;
  veil.innerHTML=`<span>${name}</span><small>Cargando…</small>`;veil.style.display="flex";
- setTimeout(()=>{state.w=to;trail=[];loading=false;veil.style.display="none";draw();saveQuiet();},1200);
+ setTimeout(()=>{if(to.map==="arena")state.fenrirDown=false;state.w=to;trail=[];loading=false;veil.style.display="none";draw();saveQuiet();},1200);
 }
 // Fondos de batalla según el lugar
 const worldRender=render;render=function(){

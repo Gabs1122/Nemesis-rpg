@@ -1,4 +1,4 @@
-const CACHE="nemesis-v9";
+const CACHE="nemesis-v11";
 const FILES=["./","./index.html","./styles.css","./app.js","./bestiary.js","./hero.js","./world.js","./forest.webp","./arena.webp","./chars.webp","./monsters.webp","./manifest.json","./fenrir.jpg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
