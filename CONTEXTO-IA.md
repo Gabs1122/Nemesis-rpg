@@ -446,3 +446,7 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   sprites y dificultad del Zodiaco. Cerrar del todo y reabrir para v22.
 - Revertir: quitar `sprites-zodiaco.js`/`zodiaco.js` de `index.html` y
   `sw.js`, subir caché; los campos nuevos quedan dormidos en la partida.
+
+## Movimiento y prólogo (2026-12-24, caché v23)
+- Causa de que el personaje «se rompiera» al moverse: `world.js` simulaba pasos cortando el sprite por la cintura (torso y mitades inferiores desplazadas/rotadas), con animación por reloj y cámara en subpíxeles. Corregido: sprite entero 240×320 sin trocear, balanceo sutil ligado a distancia recorrida, parada neutra, coordenadas a píxel entero, sombra anclada, giro con histéresis en diagonal.
+- Nueva capa `movimiento.js`: prólogo de 5 páginas en partida recién empezada (Chronos, El Vacío, Nero, Azure, objetivo Oren/Fenrir), una sola vez (`state.prologoVisto`). Abrir con `?nueva=1` borra la partida guardada en ese dispositivo y arranca de cero con prólogo, solo a petición expresa del jugador.

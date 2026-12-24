@@ -693,7 +693,7 @@ loop = function(now){
       if(d < 7){ dx = dy = 0; target = null; dir = null; }
       else { dx /= d; dy /= d; dir = [dx, dy]; }
     } else dir = null;
-    if(Math.abs(dx) > .3) face = dx < 0 ? -1 : 1;
+    if(Math.abs(dx) > .45) face = dx < 0 ? -1 : 1; // histéresis: giro estable en diagonal
     if(dx || dy){
       const s = dt * (running ? .30 : .19) * (mag || 1);
       if(tryMove(m, w, dx, dy, s)){

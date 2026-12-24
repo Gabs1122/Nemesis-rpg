@@ -23,17 +23,21 @@ function draw(){
  if(w.map==="forest")for(const[t,x,y]of SPOTS){if(state.found[x]&&t!=="altar")continue;c.fillStyle=t==="chest"?"#ffd45a":t==="altar"?"#fff":"#d060ff";c.shadowColor=c.fillStyle;c.shadowBlur=12;c.beginPath();c.arc((x-ox)*k,(y-oy-8)*k,12,0,7);c.fill();c.shadowBlur=0;}
  const az=trail[0]||{x:w.x-30,y:w.y+8};
  [[az,1],[w,0]].sort((a,b)=>a[0].y-b[0].y).forEach(([p,ally])=>{
-  // cuanto más al fondo, más pequeño
-  const h=(48+p.y*.05)*k,x=(p.x-ox)*k,y=(p.y-oy)*k,bob=dir||target?Math.sin(Date.now()/80+ally*2)*1.5:0;
-  c.fillStyle="#0008";c.beginPath();c.ellipse(x,y,h*.28,h*.09,0,0,7);c.fill();
+  // cuanto más al fondo, más pequeño; coordenadas a píxel entero para que
+  // el sprite no tiemble ni se parta al moverse
+  const h=Math.round((48+p.y*.05)*k),x=Math.round((p.x-ox)*k),y=Math.round((p.y-oy)*k);
+  c.fillStyle="#0008";c.beginPath();c.ellipse(x,y,Math.round(h*.28),Math.round(h*.09),0,0,7);c.fill();
   if(typeof art!=="undefined"&&art.naturalWidth){
-   // paso: las piernas se levantan por turnos y el cuerpo se balancea
-   const moving=!!(dir||target),t=Date.now()/95+ally*1.6,step=moving?Math.sin(t):0,lift=h*.07;
-   const sx=(ally?state.azForm:state.heroForm)*240,sy=(ally?(state.azWolf?2:1):0)*320,W=h*.75,up=moving?Math.abs(Math.cos(t))*h*.03:Math.sin(Date.now()/500+ally)*h*.008;
-   c.save();c.translate(x,y+4);c.scale(face,1);c.rotate(moving?.04+step*.025:0);
-   c.drawImage(art,sx,sy+220,120,100,-W/2+step*h*.03,-h*.3125-Math.max(0,step)*lift,W/2,h*.3125);
-   c.drawImage(art,sx+120,sy+220,120,100,-step*h*.03,-h*.3125-Math.max(0,-step)*lift,W/2,h*.3125);
-   c.drawImage(art,sx,sy,240,224,-W/2,-h-up,W,h*.7);
+   // Sprite entero, nunca troceado: la hoja no tiene frames de caminar.
+   // Balanceo sutil ligado a la distancia recorrida, parada neutra.
+   const moving=!!(dir||target),phase=walked/16+ally*1.6;
+   const sx=(ally?state.azForm:state.heroForm)*240,sy=(ally?(state.azWolf?2:1):0)*320,W=Math.round(h*.75);
+   const bob=moving?Math.round(Math.abs(Math.sin(phase))*h*.035):0;
+   const sway=moving?Math.sin(phase)*.018:0;
+   c.save();c.translate(x,y);c.scale(face,1);c.rotate(sway);
+   c.imageSmoothingEnabled=false;
+   c.drawImage(art,sx,sy,240,320,Math.round(-W/2),-h-bob,W,h);
+   c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";
    c.restore();
   }
  });
