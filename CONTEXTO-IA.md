@@ -1,0 +1,230 @@
+# NÉMESIS — Contexto compartido para IAs
+
+Documento para que cualquier IA (Snow/Muse, Claude, Gemini, GPT) trabaje en el
+juego sin perder el hilo. Si cambias algo importante, actualiza este archivo en
+el mismo commit.
+
+## Qué es
+
+- RPG narrativo de fantasía oscura, PWA para Android, en español.
+- Repo: `Gabs1122/Nemesis-rpg`, rama `main`. Sin build: HTML/CSS/JS plano.
+- Protagonista: Jesús Gabriel, guerrero sombrío / Nekomata de dos colas,
+  katana espiritual que recuerda cada alma cortada.
+- Compañera: Azure, loba espiritual con voluntad propia; decide sola si cura
+  o ataca, y cambia entre forma humana y lobo.
+- Jefe actual: Fenrir Ancestral, lobo dorado del santuario del norte.
+- Tono: oscuro, melancólico, estilo JRPG clásico (menús azules tipo FF).
+
+## Sistemas ya implementados
+
+- Exploración 2.5D sobre imágenes de mapa (1344×756) con caminos transitables
+  definidos por coordenadas; Azure sigue al jugador dejando estela.
+- 10 zonas conectadas: Bosque de Ceniza, Puerto Lunaria, Posada, Ruinas
+  Verdes, Ciudadela, Castillo, Desierto Rojo, Aldea Minera, Gruta de Hielo y
+  Santuario (arena de Fenrir).
+- Combate por turnos: atacar, habilidades, objetos, huir. Azure actúa sola.
+- Gula: devora al enemigo; si lo mata, aprende su habilidad.
+- Bestiario: 50 criaturas × 3 variantes en `monsters.webp` (celdas 180×104);
+  aparecen más según el nivel y quedan registradas al verlas.
+- Formas del héroe por nivel (Guerrero sombrío → Sombrío Kitsune nv.4 →
+  Llama espiritual nv.7) y de Azure (Base → Luna nv.3 → Furia nv.5).
+- Atributos con puntos al subir de nivel: Fuerza, Inteligencia, Vitalidad,
+  Agilidad, Suerte. Críticos, esquiva y defensa salen de ahí.
+- Economía: oro, tienda de Mira, herrero Borin (mejora la katana), posada de
+  Nela (descansar). NPCs con frases en varias zonas.
+- Guardado en `localStorage`, clave `nemesis-save`, con exportar/importar por
+  código en Ajustes. Caché offline con service worker (`sw.js`, subir el
+  número de `CACHE` en cada cambio; va por `nemesis-v18`).
+- **Crónicas de Chronos (2026-12-24):** cadena principal de misiones con
+  diario en el menú y objetivo visible en HUD: mentor → 3 criaturas → Fenrir
+  y fragmento I (Gula +25%) → Ruinas/Ciudadela → Desierto/Mina/Gruta y 5
+  criaturas → hidra de las Ruinas y fragmento II (estados +1 turno, Azure
+  cura más) → Castillo y 8 criaturas. Recompensas y reacciones de Azure.
+- **Combate con estados:** los enemigos usan su habilidad cada 3 turnos
+  (veneno, fuego, hielo que congela a Azure, drenaje, aullido lunar de
+  Fenrir); Gula aprende la habilidad con su efecto y usarla lo aplica.
+- **Vínculo con Azure** 0-100: sube con victorias, curaciones e hitos;
+  cada 20 puntos refuerza su curación y ataque. Tope de nivel 99.
+- Viaje rápido solo a zonas visitadas (`state.visited`). Icono PWA en
+  `icon.svg` (imagen incrustada en data URI, generada por Snow siguiendo el
+  arte de Gemini porque Gemini estaba sin límite).
+
+## Arquitectura (importante)
+
+No hay módulos: los scripts se cargan en orden en `index.html` y cada capa
+parchea funciones de la anterior. Orden: `app.js` → `bestiary.js` → `hero.js`
+→ `world.js` → `ui.js` → `maps.js` → `npcs.js` → `cronicas.js`.
+
+- `app.js`: estado base, combate, mapa de cuadrícula original, guardado.
+- `bestiary.js`: sustituye `newFoe`, pantalla de bestiario.
+- `hero.js`: retratos desde `chars.webp` (celdas 240×320), formas, Azure.
+- `world.js`: mapas con imagen, movimiento, viaje entre zonas, Fenrir.
+- `ui.js`: interfaz a pantalla completa, atributos, tiendas, pueblo.
+- `maps.js`: continente (zonas, salidas, menú principal FF).
+- `npcs.js`: NPCs sobre el mapa desde `npcs.webp` (celdas 160×220).
+- `cronicas.js`: capa de Snow (2026-12-24): misiones de Chronos, estados y
+  habilidades enemigas, Gula con efectos, vínculo con Azure, ajustes con
+  exportar/importar, viaje rápido solo a zonas visitadas y objetivo en HUD.
+
+Reglas al tocar código:
+1. No romper partidas guardadas: todo campo nuevo de `state` con valor por
+   defecto si falta (`state.x = state.x || ...`).
+2. Respetar el orden de capas; si parcheas una función, guarda la anterior.
+3. Al cambiar archivos, subir la versión de caché en `sw.js` y añadir a
+   `FILES` cualquier archivo nuevo que deba funcionar offline.
+4. Arte: Gemini genera las imágenes; mantener estilo y tamaños de celda.
+5. Commits agrupados y con mensaje claro en español.
+
+## Pendiente conocido
+
+- La historia sigue tras el segundo fragmento: faltan más fragmentos,
+  jefes por zona y misiones secundarias.
+- `mapas.js` no se carga (código muerto) y sus imágenes
+  `bosque-ruinas.webp` / `santuario-ancestral.webp` no se usan.
+- Dibujos definitivos de NPC (los actuales son de prueba) y más interiores.
+- Unificar nombres de Aethelia con zonas del código e identidad del
+  protagonista (katana/guadaña, humano/Nekomata).
+
+## Hoja de ruta acordada (2026-12-24)
+
+Hecha la primera tanda el 2026-12-24 (misiones de Chronos, combate con
+estados y Gula con efectos, icono, exportar/importar, README). Siguiente:
+1. Más fragmentos y jefes por zona; misiones secundarias del Clan.
+2. Dibujos definitivos de NPC e interiores nuevos con Gemini.
+3. Unificar Aethelia/identidad y decidir el narrador IA separado del motor.
+
+## Visión (documento de GPT, traído por Gabriel el 2026-12-24)
+
+- Identidad: RPG de fantasía oscura anime, desarrollado desde el teléfono,
+  presupuesto gratuito. Prioridad: mundo explorable, no un menú con combates.
+- Núcleo: libertad de explorar + evolución mediante Gula + relación con los
+  compañeros. No debe acabar siendo un RPG genérico de subir niveles.
+- Protagonista: Nekomata Segador de Almas, dos colas, guadaña espiritual,
+  afinidad con las almas. Gula devora almas, energía y fragmentos de poder,
+  y absorbe sus capacidades: es la mecánica central, no un botón de daño.
+- Azure: personalidad, voluntad y progresión propias; nunca una acompañante
+  pasiva ni un personaje controlable sin personalidad.
+- Elementos de lore ya aparecidos: goblins, lobos lunares y alfa, Fenrir,
+  araña monstruosa, hidra y **fragmentos de Chronos** que se pueden devorar.
+  Falta la historia principal que conecte protagonista, Azure y Chronos.
+- Decisiones: PWA offline, guardado local, combate por turnos, exploración
+  real con colisiones (nada de imagen de fondo sin jugar), y motor RPG
+  separado del narrador IA para que las mecánicas sean consistentes.
+- Arte: anime de fantasía oscura, escenarios semirrealistas con ruinas y
+  atmósfera ancestral, siluetas diferenciadas, sprites utilizables en el
+  juego y no solo ilustraciones decorativas.
+- Flujo de trabajo: ChatGPT personajes/lore/diseño, Gemini sprites, Claude
+  programación e integración, GitHub almacenamiento y evolución. No se
+  conservan los prompts literales de los sprites: no inventarlos.
+- Descartado: mapas como imagen superpuesta, narrador IA controlando todas
+  las mecánicas, Azure pasiva.
+- A largo plazo: regiones interconectadas, mazmorras y santuarios, criaturas
+  con jerarquías y evoluciones, jefes legendarios, absorción/evolución con
+  Gula, compañeros autónomos, misiones principales y secundarias,
+  inventario/equipamiento/fabricación/botín, historia con secretos,
+  entidades ancestrales y consecuencias.
+
+### Diferencias visión ↔ código (decidir con Gabriel)
+
+- La visión dice guadaña espiritual; el código actual dice katana espiritual
+  («Su katana recuerda cada alma que ha cortado», herrero que la templa).
+- Los fragmentos de Chronos, la araña y los lobos lunares no están en el
+  código todavía; la hidra sí, como criatura del bestiario.
+- El «narrador IA» separado del motor no existe aún en el juego.
+
+## Arte y mundo (contexto de Gemini, traído por Gabriel el 2026-12-24)
+
+- Continente: **Aethelia**. Regiones en las fichas de arte: Bosque Oscuro,
+  Bosque de Jade, Cordillera Ancestral, Reino de las Sombras, Tierras Áridas,
+  Lago de la Luna y Puerto del Sol. No coinciden literalmente con los nombres
+  de zona del código (Bosque de Ceniza, Puerto Lunaria, etc.): decidir si se
+  unifican.
+- Protagonista en fichas: Jesús Gabriel, Guerrero Sombrío, humano con
+  afinidad espiritual, tope de nivel 99, katana/espada sombría, y un lema
+  centrado en proteger a su familia a cualquier costo. Ojo: en la visión de
+  GPT es un Nekomata de dos colas con guadaña; en el código, humano con
+  katana y formas kitsune. Unificar identidad.
+- Azure: Lobo Espiritual, forma humana/híbrida y forma lobuna, lealtad
+  incondicional, transformación y control lunar/espectral.
+- Kuromi aparece como compañera secundaria en la ficha inicial. Cuidado:
+  es un personaje con derechos de Sanrio; si el juego se publica, conviene
+  renombrarla y rediseñarla como personaje original.
+- Facción: Clan de las Sombras (aldeanos, guardias, mentor, mercader
+  rebelde, forjador de almas, sacerdotisa kitsune...), que es la gente que
+  ya vive en los NPC del código.
+- Estética: 2.5D / 16-bit tipo GBA y FF1, nostalgia JRPG con profundidad
+  legible y arte original para evitar conflictos de derechos.
+- Producción por lotes: bestias en tandas con variantes, mapas por regiones
+  y arenas, UI por secciones, para sortear límites de generación y mantener
+  coherencia visual. Variantes Base / Luna / Furia reutilizan silueta.
+- Interiores y menús dedicados (taberna, fortaleza, HUD clásico con Objetos,
+  Habilidades, Equipo, Estado, Almas, Mapa, Guardar, Ajustes).
+
+### Prompts de arte que funcionaron (receta, no literales)
+
+- Hojas de variantes: cuadrículas oscuras con columnas explícitas
+  (BASE, VARIANTE 2, VARIANTE 3), proporciones compactas GBA/FF1, auras y
+  elementos diferenciados manteniendo silueta y marcas clave.
+- Sprites humanos/híbridos: referenciar la ficha del personaje junto a una
+  hoja previa para conservar peinado, accesorios, arma y paleta de aura.
+- Mapas 2.5D jugables: referenciar el mapa continental, vista oblicua 3/4
+  sin etiquetas ni HUD, especificar bioma, rutas, puentes y elementos
+  icónicos (árboles azul marino, auras moradas, arbustos de moras).
+- Interiores y UI: planos cenitales/3/4 seccionados y menús con marcos
+  retro, retratos y barras HP/MP/EXP.
+
+- A largo plazo según Gemini: JRPG retro 2.5D modular, overworld cosido por
+  regiones, mazmorras con arenas de jefe, transformaciones y vínculo
+  humano-lobo/espectral, drops y variantes, UI clásica exportable a tilemaps
+  y sprite sheets.
+
+## Código (contexto de Claude, leído el 2026-12-24)
+
+Claude escribió todo el código en una conversación principal
+(«Proyecto RPG NÉMESIS en GitHub», 23-24/12/2026, 106 mensajes; un tramo,
+mensajes 97-102, no se pudo leer). Resumen de lo que no se ve en el repo:
+
+- **Por qué capas que parchean:** Claude no podía escribir en GitHub (su
+  conector era de solo lectura), así que entregaba archivos sueltos que
+  Gabriel descargaba en el móvil y subía a mano. Cada mejora era un archivo
+  nuevo y pequeño cargado después en `index.html`, envolviendo funciones
+  anteriores, en vez de reescribir el juego entero: subir archivos enormes
+  desde el móvil es lento y tocar lo que funcionaba arriesgaba romperlo.
+  Si una capa falla, se puede retirar sin perder lo anterior. El precio: el
+  orden de carga es crítico y manda la última definición de cada función.
+- Cada entrega incluía `index.html` y `sw.js` con la caché incrementada.
+- La UI y el continente salen de diseños dibujados por Gabriel que Claude
+  convirtió en código. El menú sigue su diseño excepto **Ajustes**, que
+  queda pendiente de rehacer según su diseño.
+- «Mapa» con viaje instantáneo es ayuda para probar, no mecánica final.
+- Los 12 NPC actuales son de prueba: faltan los dibujos definitivos y
+  sustituir las figuras sencillas de vecinos.
+- Advertencias de Claude: borrar de Descargas los archivos viejos antes de
+  subir (de ahí salieron los duplicados «(1)»), esperar al ✅ verde de
+  GitHub y cerrar el juego del todo antes de probar (caché PWA), y subir
+  las capas en orden porque dependen unas de otras.
+- Si un camino no deja pasar, lo acordado era enviar captura del lugar
+  exacto para ajustar las coordenadas.
+- El hilo es de producción, no de guion: no hay biblia de historia en
+  Claude; el lore vive en los dibujos y nombres de Gabriel, en GPT y en
+  Gemini.
+- Juego publicado para probar en GitHub Pages:
+  https://gabs1122.github.io/Nemesis-rpg/
+
+### Inventario de arte en Gemini (última conversación, leída 2026-12-24)
+
+Solo se leyó la última conversación de Gemini, «Pixel Art de Fenrir», por
+indicación de Gabriel; el resto del historial se ignoró. Contenía 24
+imágenes: Fenrir en dos versiones (detallada y compacta tipo FF1/GBA),
+bestiario completo en 5 hojas de 10 criaturas × 3 variantes, hoja del
+protagonista con poses y aura morada, Azure humana/híbrida y loba, mapa del
+Bosque Oscuro, arena de jefe, hoja de 12 NPC, mapa continental de Aethelia,
+mapas jugables por secciones (dos bloques de 4), salón del trono y pantalla
+de UI del menú principal. Pendiente natural: más interiores/pueblos y más
+pantallas de UI; no consta ninguna idea descartada.
+
+El icono PWA se pidió en esa conversación el 2026-12-24, pero Gemini había
+alcanzado su límite de imágenes (restablecimiento 6:11), así que no se
+generó ahí; el prompt quedó en la conversación por si se quiere su versión.
+El icono actual (`icon.svg`) lo generó Snow el mismo día siguiendo esa
+estética y referenciando la hoja de personajes.
