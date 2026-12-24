@@ -25,3 +25,22 @@ function battleBackground(){
 }
 const bgPrevFight = fight;
 fight = function(boss){ bgPrevFight(boss); battleBackground(); };
+
+// Transición a batalla estilo clásico: destello y remolino antes de pelear.
+const bgStyle = document.createElement("style");
+bgStyle.textContent = `
+  #battleFx{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;
+    background:radial-gradient(circle at 50% 50%, #fff 0%, #8a6fd0 35%, #0b0912 75%)}
+  #battleFx.on{animation:battleSwirl .55s ease-out}
+  @keyframes battleSwirl{0%{opacity:0;transform:scale(1.6) rotate(0deg)}
+    35%{opacity:.95}100%{opacity:0;transform:scale(.7) rotate(160deg)}}
+`;
+document.head.append(bgStyle);
+const battleFx = document.createElement("div"); battleFx.id = "battleFx";
+document.body.append(battleFx);
+const fxPrevFight = fight;
+fight = function(boss){
+  battleFx.classList.remove("on"); void battleFx.offsetWidth;
+  battleFx.classList.add("on");
+  fxPrevFight(boss);
+};
