@@ -26,3 +26,4 @@ Esta es una primera maqueta funcional, no el juego completo. Los valores actuale
 
 ## Privacidad
 La partida se guarda en el almacenamiento local del navegador mediante `localStorage`. Borrar los datos del sitio puede borrar la partida. No introduzcas datos personales.
+
