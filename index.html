@@ -86,10 +86,18 @@
     </nav>
   </div>
   <div class="toast" id="toast" role="status"></div>
+  <script>
+  // Rescate: una partida guardada en una victoria ya terminada vuelve al mapa.
+  try{const raw=localStorage.getItem("nemesis-save");
+    if(raw){const s=JSON.parse(raw);
+      if(s.inBattle && s.enemy && s.enemy.hp<=0){s.inBattle=false;
+        localStorage.setItem("nemesis-save",JSON.stringify(s));}}
+  }catch(e){}
+  </script>
   <script src="app.js"></script>
   <script src="bestiary.js"></script>
   <script src="hero.js"></script>
-  <script src="world.js?v=50"></script>
+  <script src="world.js?v=51"></script>
   <script src="ui.js"></script>
   <script src="maps.js"></script>
   <script src="npcs.js"></script>
@@ -101,8 +109,8 @@
   <script src="historia.js"></script>
   <script src="sprites-zodiaco.js"></script>
   <script src="zodiaco.js"></script>
-  <script src="movimiento.js?v=50"></script>
-  <script src="fondos.js?v=50"></script>
-  <script src="musica.js?v=50"></script>
+  <script src="movimiento.js?v=51"></script>
+  <script src="fondos.js?v=51"></script>
+  <script src="musica.js?v=51"></script>
 </body>
 </html>
