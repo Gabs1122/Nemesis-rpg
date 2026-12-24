@@ -118,3 +118,22 @@ setInterval(() => {
     }
   }
 }, 500);
+
+// Items útiles y comida: cada uno con su uso claro.
+Object.assign(ITEMS, {
+  pan_puerto:{n:"Pan del puerto",icon:"🍞",d:"Comida · +40 PV",use:()=>{state.hp=Math.min(state.maxHp,state.hp+40);}},
+  sopa_luna:{n:"Sopa de luna",icon:"🍲",d:"Comida · +80 PV y +20 PM",use:()=>{state.hp=Math.min(state.maxHp,state.hp+80);state.essence=Math.min(maxMp(),state.essence+20);}},
+  pescado_lago:{n:"Pescado del lago",icon:"🐟",d:"Comida · grupo +60 PV",use:()=>{state.hp=Math.min(state.maxHp,state.hp+60);state.azureHp=Math.min(state.azureMaxHp,state.azureHp+60);}},
+  carne_ceniza:{n:"Carne a la ceniza",icon:"🍖",d:"Comida · PV completos",use:()=>{state.hp=state.maxHp;}},
+  te_jade:{n:"Té de jade",icon:"🍵",d:"Bebida · PM completos y cura estados",use:()=>{state.essence=maxMp();state.status={};}},
+  tienda_campana:{n:"Tienda de campaña",icon:"⛺",d:"Descanso · grupo al completo fuera de pelea",use:()=>{if(!state.inBattle){state.hp=state.maxHp;state.azureHp=state.azureMaxHp;state.essence=maxMp();}else toast("No puedes acampar en pelea");}},
+  cuerda_escape:{n:"Cuerda de escape",icon:"🪢",d:"Vuelve a Puerto Lunaria",use:()=>{if(state.w){state.w.map="puerto";state.w.x=670;state.w.y=600;if(typeof draw==="function")draw();}}},
+  repelente:{n:"Repelente lunar",icon:"🌙",d:"Aleja encuentros un buen rato",use:()=>{state.safe=Math.max(state.safe||0,120);}},
+  cebo:{n:"Cebo de almas",icon:"🪤",d:"Atrae criaturas raras",use:()=>{state.lure=(state.lure||0)+1;toast("Las criaturas raras se acercan…");}},
+  llave_bronce:{n:"Llave de bronce",icon:"🗝️",d:"Abre cofres sellados",sell:100},
+  llave_luna:{n:"Llave lunar",icon:"🔑",d:"Abre puertas de la Cámara",sell:500},
+  mapa_tesoro:{n:"Mapa del tesoro",icon:"🗺️",d:"Marca cofres ocultos cercanos",use:()=>{toast("✦ El mapa vibra cerca de un cofre…");}},
+  cristal_guardado:{n:"Cristal de guardado",icon:"💠",d:"Guarda la partida al instante",use:()=>{saveQuiet();toast("Partida guardada");}},
+});
+state.bag.pan_puerto = state.bag.pan_puerto || 2;
+state.bag.tienda_campana = state.bag.tienda_campana || 1;
