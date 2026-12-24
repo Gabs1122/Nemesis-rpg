@@ -460,3 +460,10 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
 - v55 verificada en navegador limpio: comandos de batalla legibles sin partir palabras, Nero y Azure visibles, ventana de victoria con EXP/oro/objeto y salida automática al mapa sin bloqueo. Pendientes: animación de ataque más apreciable, parpadeo de Azure a icono, botín duplicado entre ventana/aviso/registro, solapes de etiquetas junto al puente, fondo que cambia tras el primer ataque.
 - Inventario completo (v56, `equipo.js`): armas, armaduras y accesorios equipables con ATQ/DEF/PM reales, botín de equipo de jefes y criaturas raras, junto a objetos y materiales en un solo inventario.
 - v56: inventario completo (objetos, comida, materiales, armas, armaduras, accesorios con estadísticas y usos), tiendas con oro, cofres ocultos con equipo, botín exclusivo de jefes, encargos de mundo abierto, actividades estilo clásico (pesca, caza, cocina, maestros, forma verdadera), menú de inicio con cinemática de 6 escenas saltable y 3 ranuras de guardado. Pendientes conocidos: jefe Nv.9 del bosque demasiado fuerte al inicio, botín duplicado ventana/registro, parpadeo de Azure, solapes junto al puente.
+
+## Estado v59 (2026-12-24 tarde)
+- Cada jefe con su sprite (quitado el lobo forzado en world.js).
+- Combates normales de varios turnos, encuentros menos frecuentes.
+- Inventario sin cortes, botín en español, ventana de victoria 5s.
+- Pendiente: profundidad/colisiones del mapa, recompensas únicas por enemigo,
+  maquetación bonita del inventario, etiquetas solapadas.
