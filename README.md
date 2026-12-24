@@ -14,7 +14,7 @@ ataca. Tu don es **Gula**: devorar criaturas, absorber sus habilidades con su
 elemento… y los 7 fragmentos de Chronos que guardan los jefes de Aethelia,
 antes de que El Vacío, Rey del Último Instante, detenga el mundo para siempre.
 
-## Qué incluye hoy (expansión 2026-12-24, caché v22)
+## Qué incluye hoy (2026-12-24, caché v42)
 
 - **Historia completa**: arco principal de 18 misiones en actos por todo
   Aethelia — los 7 fragmentos de Chronos (Luna, Eco, Umbral, Instante,
@@ -117,3 +117,35 @@ El contexto compartido para quien trabaje en el juego —humano o IA— está en
 La partida se guarda solo en tu dispositivo (`localStorage`). Borrar los
 datos del sitio puede borrarla: exporta tu código de partida en Ajustes si
 quieres conservarla. No introduzcas datos personales.
+
+## Estado actual para otras IAs (2026-12-24, caché v42)
+
+Lee también `CONTEXTO-IA.md`: es la memoria compartida completa (historia,
+sistemas, arquitectura por capas, secretos y pendientes). Resumen de lo último:
+
+- **Reglas del creador**: todo cambio aprobado sin preguntar, excepto borrar
+  cualquier cosa (preguntar siempre). Testear jugando tras cada cambio antes
+  de darlo por bueno. Referencias de diseño: RPG de SNES/GBA (FF, Mana,
+  Zenonia, Tactics) como inspiración de sistemas e interfaz, siempre con
+  arte, textos, nombres y música propios: homenaje, no copia.
+- **Capas nuevas**: `movimiento.js` (prólogo, nueva partida con `?nueva=1`,
+  menú rápido en anillo ◉, dimensiones proporcionales, proporciones
+  realistas, enemigos de frente sin caja negra), `fondos.js` (12 fondos de
+  batalla por zona y transición con remolino) y `musica.js` (banda sonora
+  original WebAudio: clásica de cámara, escalas japonesas, armónica, koto,
+  flauta y taiko, temas por zona/batalla/jefe, botón ♪).
+- **Combate estilo clásico**: enemigo grande a la izquierda sobre el fondo
+  de la zona, grupo pequeño en columna a la derecha, ventana inferior con
+  PV/PM/ATB y comandos Atacar/Habilidades·Gula/Objetos/Huir.
+- **Encuentros justos**: monstruos a la par del nivel del jugador (±1, raros
+  ★ hasta +2) dentro del rango de la zona; entrar en zona avanzada sin
+  nivel sigue siendo peligroso.
+- **Verificado jugando**: sprites visibles y movimiento sólido, fondo de
+  batalla estable tras acciones, Azure con sprite en pelea, HUD sin solapes
+  principales. Pendientes conocidos: cifras de recompensa duplicadas entre
+  panel y registro, rótulos de salida cortados en vertical, spoilers en
+  diario/grupo desde el inicio, santuario accesible demasiado pronto y
+  pulido fino de filas PV/PM/ATB.
+- **Caché PWA**: tras cada subida, cerrar el juego del todo y reabrir; si
+  se ve una versión antigua, abrir con `?v=<caché>` (no borra la partida).
+  `?nueva=1` sí borra la partida de ese dispositivo y arranca con prólogo.
