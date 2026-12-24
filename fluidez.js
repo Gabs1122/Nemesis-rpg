@@ -129,3 +129,16 @@ fit4.textContent = `
   #sheet .item button{width:auto!important;min-width:84px!important}
 `;
 document.head.append(fit4);
+
+// Etiquetas del mapa sin solapes: jefes derrotados discretos.
+const labelStyle = document.createElement("style");
+labelStyle.textContent = `
+  .spot-label, .map-label{font-size:11px!important;max-width:38vw!important;
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+`;
+document.head.append(labelStyle);
+setInterval(() => {
+  document.querySelectorAll("#world div, .spot-label").forEach(el => {
+    if(/derrotad/i.test(el.textContent)) el.style.opacity = ".55";
+  });
+}, 1000);
