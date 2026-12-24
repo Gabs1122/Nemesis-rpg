@@ -140,11 +140,11 @@
   };
   // Tras la cinemática, si es la primera vez, escena de aparición.
   const obs = setInterval(() => {
-    if(!state.cineVista || state.introVista) return;
+    if(!state.cineVista || state.introVista || localStorage.getItem("nemesis-intro-vista")) return;
     if(document.getElementById("inicio") || document.getElementById("cine")) return;
     clearInterval(obs);
     playIntroScene(() => {
-      state.introVista = 1; saveQuiet();
+      state.introVista = 1; localStorage.setItem("nemesis-intro-vista","1"); saveQuiet();
       toast("🎯 Objetivo: habla con el anciano Oren en Puerto Lunaria");
     });
   }, 800);
