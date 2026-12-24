@@ -247,3 +247,19 @@ document.head.append(textStyle);
 const hiddenStyle = document.createElement("style");
 hiddenStyle.textContent = `.battle[hidden],#world[hidden]{display:none!important}`;
 document.head.append(hiddenStyle);
+
+// Rescate visual: si la pantalla muestra victoria con enemigo a 0 PV, salir.
+setInterval(() => {
+  const hp = document.getElementById("enemyHpText");
+  const battle = document.querySelector(".battle");
+  if(hp && battle && !battle.hidden && /^0\s*\//.test(hp.textContent.trim())){
+    state.inBattle = false;
+    if(typeof screen === "function") screen();
+    battle.hidden = true;
+    const world = document.getElementById("world");
+    if(world) world.hidden = false;
+    document.body.classList.remove("in-battle");
+    if(typeof saveQuiet === "function") saveQuiet();
+    if(typeof draw === "function") draw();
+  }
+}, 800);
