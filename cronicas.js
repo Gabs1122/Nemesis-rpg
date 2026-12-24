@@ -282,7 +282,7 @@ enemyTurn = function(){
   const d = Math.max(1, e.attack - (ally ? 0 : Math.floor((val("vit") - 8) * .4)));
   if(ally){ state.azureHp = Math.max(0, state.azureHp - d); flash("ally"); }
   else { state.hp = Math.max(0, state.hp - d); flash("hero"); vibrate(); }
-  log(`${e.name} hiere a ${ally ? "Azure" : "Jesús Gabriel"}: ${d}.`, "DAÑO");
+  log(`${e.name} hiere a ${ally ? "Azure" : "Nero"}: ${d}.`, "DAÑO");
 };
 const cronFight = fight;
 fight = function(boss){ enemyTurns = 0; state.enemyStatus = {}; cronFight(boss); };

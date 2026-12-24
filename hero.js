@@ -1,5 +1,5 @@
 // Personajes, formas, estado e inventario
-const HERO="Jesús Gabriel",cut={};var art=new Image();
+const HERO="Nero",cut={};var art=new Image();
 const HF=[["Guerrero sombrío",1,1],["Sombrío Kitsune",4,1.2],["Llama espiritual",7,1.45]];
 const AF=[["Base",1],["Luna",3],["Furia",5]];
 state.heroForm=state.heroForm||0;state.azMode=state.azMode||"auto";state.azWolf=!!state.azWolf;state.azForm=state.azForm||0;

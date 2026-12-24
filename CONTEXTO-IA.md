@@ -8,8 +8,9 @@ el mismo commit.
 
 - RPG narrativo de fantasía oscura, PWA para Android, en español.
 - Repo: `Gabs1122/Nemesis-rpg`, rama `main`. Sin build: HTML/CSS/JS plano.
-- Protagonista: Jesús Gabriel, guerrero sombrío / Nekomata de dos colas,
-  katana espiritual que recuerda cada alma cortada.
+- Protagonista: Nero, guerrero sombrío / Nekomata de dos colas,
+  katana espiritual que recuerda cada alma cortada. (Renombrado a petición
+  del creador el 2026-12-24: su nombre ya no aparece en el juego.)
 - Compañera: Azure, loba espiritual con voluntad propia; decide sola si cura
   o ataca, y cambia entre forma humana y lobo.
 - Jefe actual: Fenrir Ancestral, lobo dorado del santuario del norte.
@@ -34,7 +35,7 @@ el mismo commit.
   Nela (descansar). NPCs con frases en varias zonas.
 - Guardado en `localStorage`, clave `nemesis-save`, con exportar/importar por
   código en Ajustes. Caché offline con service worker (`sw.js`, subir el
-  número de `CACHE` en cada cambio; va por `nemesis-v19`).
+  número de `CACHE` en cada cambio; va por `nemesis-v20`).
 - **Crónicas de Chronos (2026-12-24):** cadena principal de misiones con
   diario en el menú y objetivo visible en HUD: mentor → 3 criaturas → Fenrir
   y fragmento I (Gula +25%) → Ruinas/Ciudadela → Desierto/Mina/Gruta y 5
@@ -54,7 +55,8 @@ el mismo commit.
 No hay módulos: los scripts se cargan en orden en `index.html` y cada capa
 parchea funciones de la anterior. Orden: `app.js` → `bestiary.js` → `hero.js`
 → `world.js` → `ui.js` → `maps.js` → `npcs.js` → `cronicas.js` →
-`controles.js`.
+`controles.js` → `sprites-nuevos.js` → `expansion.js` →
+`historia.js`.
 
 - `app.js`: estado base, combate, mapa de cuadrícula original, guardado.
 - `bestiary.js`: sustituye `newFoe`, pantalla de bestiario.
@@ -96,7 +98,7 @@ estados y Gula con efectos, icono, exportar/importar, README). Siguiente:
 2. Dibujos definitivos de NPC e interiores nuevos con Gemini.
 3. Unificar Aethelia/identidad y decidir el narrador IA separado del motor.
 
-## Visión (documento de GPT, traído por Gabriel el 2026-12-24)
+## Visión (documento de GPT, traído por el creador el 2026-12-24)
 
 - Identidad: RPG de fantasía oscura anime, desarrollado desde el teléfono,
   presupuesto gratuito. Prioridad: mundo explorable, no un menú con combates.
@@ -127,7 +129,7 @@ estados y Gula con efectos, icono, exportar/importar, README). Siguiente:
   inventario/equipamiento/fabricación/botín, historia con secretos,
   entidades ancestrales y consecuencias.
 
-### Diferencias visión ↔ código (decidir con Gabriel)
+### Diferencias visión ↔ código (decidir con el creador)
 
 - La visión dice guadaña espiritual; el código actual dice katana espiritual
   («Su katana recuerda cada alma que ha cortado», herrero que la templa).
@@ -135,14 +137,14 @@ estados y Gula con efectos, icono, exportar/importar, README). Siguiente:
   código todavía; la hidra sí, como criatura del bestiario.
 - El «narrador IA» separado del motor no existe aún en el juego.
 
-## Arte y mundo (contexto de Gemini, traído por Gabriel el 2026-12-24)
+## Arte y mundo (contexto de Gemini, traído por el creador el 2026-12-24)
 
 - Continente: **Aethelia**. Regiones en las fichas de arte: Bosque Oscuro,
   Bosque de Jade, Cordillera Ancestral, Reino de las Sombras, Tierras Áridas,
   Lago de la Luna y Puerto del Sol. No coinciden literalmente con los nombres
   de zona del código (Bosque de Ceniza, Puerto Lunaria, etc.): decidir si se
   unifican.
-- Protagonista en fichas: Jesús Gabriel, Guerrero Sombrío, humano con
+- Protagonista en fichas: Nero, Guerrero Sombrío, humano con
   afinidad espiritual, tope de nivel 99, katana/espada sombría, y un lema
   centrado en proteger a su familia a cualquier costo. Ojo: en la visión de
   GPT es un Nekomata de dos colas con guadaña; en el código, humano con
@@ -189,14 +191,14 @@ mensajes 97-102, no se pudo leer). Resumen de lo que no se ve en el repo:
 
 - **Por qué capas que parchean:** Claude no podía escribir en GitHub (su
   conector era de solo lectura), así que entregaba archivos sueltos que
-  Gabriel descargaba en el móvil y subía a mano. Cada mejora era un archivo
+  el creador descargaba en el móvil y subía a mano. Cada mejora era un archivo
   nuevo y pequeño cargado después en `index.html`, envolviendo funciones
   anteriores, en vez de reescribir el juego entero: subir archivos enormes
   desde el móvil es lento y tocar lo que funcionaba arriesgaba romperlo.
   Si una capa falla, se puede retirar sin perder lo anterior. El precio: el
   orden de carga es crítico y manda la última definición de cada función.
 - Cada entrega incluía `index.html` y `sw.js` con la caché incrementada.
-- La UI y el continente salen de diseños dibujados por Gabriel que Claude
+- La UI y el continente salen de diseños dibujados por el creador que Claude
   convirtió en código. El menú sigue su diseño excepto **Ajustes**, que
   queda pendiente de rehacer según su diseño.
 - «Mapa» con viaje instantáneo es ayuda para probar, no mecánica final.
@@ -209,7 +211,7 @@ mensajes 97-102, no se pudo leer). Resumen de lo que no se ve en el repo:
 - Si un camino no deja pasar, lo acordado era enviar captura del lugar
   exacto para ajustar las coordenadas.
 - El hilo es de producción, no de guion: no hay biblia de historia en
-  Claude; el lore vive en los dibujos y nombres de Gabriel, en GPT y en
+  Claude; el lore vive en los dibujos y nombres del creador, en GPT y en
   Gemini.
 - Juego publicado para probar en GitHub Pages:
   https://gabs1122.github.io/Nemesis-rpg/
@@ -217,7 +219,7 @@ mensajes 97-102, no se pudo leer). Resumen de lo que no se ve en el repo:
 ### Inventario de arte en Gemini (última conversación, leída 2026-12-24)
 
 Solo se leyó la última conversación de Gemini, «Pixel Art de Fenrir», por
-indicación de Gabriel; el resto del historial se ignoró. Contenía 24
+indicación del creador; el resto del historial se ignoró. Contenía 24
 imágenes: Fenrir en dos versiones (detallada y compacta tipo FF1/GBA),
 bestiario completo en 5 hojas de 10 criaturas × 3 variantes, hoja del
 protagonista con poses y aura morada, Azure humana/híbrida y loba, mapa del
@@ -232,9 +234,9 @@ generó ahí; el prompt quedó en la conversación por si se quiere su versión.
 El icono actual (`icon.svg`) lo generó Snow el mismo día siguiendo esa
 estética y referenciando la hoja de personajes.
 
-## Controles y movimiento (2026-12-24, petición de Gabriel)
+## Controles y movimiento (2026-12-24, petición del creador)
 
-Capa `controles.js`, cargada la última tras `cronicas.js`. Gabriel pidió lo
+Capa `controles.js`, cargada la última tras `cronicas.js`. el creador pidió lo
 que iba a pedirle a Claude: bordes de movimiento mejores (el personaje no se
 movía bien por lo pequeño del mapa y la mala distribución) y botones A/B
 para no abrir conversaciones con NPC sin querer.
@@ -252,11 +254,11 @@ para no abrir conversaciones con NPC sin querer.
   Caminar ya no abre diálogos ni viaja ni recoge nada. **B = cancelar**
   (cierra paneles) y mantenido corre. Teclado: flechas/WASD, E/Enter
   interactuar, B/Escape cancelar/correr. Encuentros aleatorios igual.
-- Caché `nemesis-v19`.
+- Caché `nemesis-v20`.
 
-## Biblia narrativa propuesta por ChatGPT (2026-12-24, pendiente de aprobación de Gabriel)
+## Biblia narrativa propuesta por ChatGPT (2026-12-24, adoptada por el creador)
 
-Snow preguntó a ChatGPT identificándose como agente de Gabriel y leyendo
+Snow preguntó a ChatGPT identificándose como agente del creador y leyendo
 solo la conversación del juego. Esto es **propuesta nueva pendiente de
 aprobación**, no canon confirmado ni implementado; la cadena actual de 7
 misiones sigue como está. Lo recuperado de lore previo (Chronos y sus
@@ -275,3 +277,62 @@ fragmentos, Fenrir, Azure, Gula, Aethelia) se mezcla con invención nueva:
 - Devorar fragmentos tiene un precio. Semillas para el futuro: Chronos no
   murió del todo, Gula es anterior a Chronos, y reunir todos los fragmentos
   podría liberar algo sellado.
+
+## Expansión grande (2026-12-24, caché v20)
+
+El creador pidió arreglar niveles/progresión/elementos, +200 monstruos,
+12 jefes + 20 minijefes + 5 ocultos + jefe final, historia con principales
+y secundarias, más jugables, protagonista renombrado a **Nero**, mapa más
+grande y UI mejor (FF6 o Zenonia). **Decisión: FF6**, porque el combate es
+por turnos con ATB; Zenonia exigiría rehacerlo a acción. Todo en capas
+reversibles tras `controles.js`; el creador irá testeando y dirá sí/no a
+mantener o cambiar cada sistema.
+
+- `sprites-nuevos.js`: 150 criaturas nuevas en 6 hojas 5×5 generadas y
+  verificadas (Asia; Egipto/Mesoamérica/India/África;
+  Persia/Mesopotamia/Arabia/Filipinas; Oceanía/Australia;
+  Ártico/América/Caribe/Brasil; bestiarios medievales/Europa), reducidas a
+  896px WebP e incrustadas en data URI (~486 KB el archivo) porque el push
+  snapshot solo admite texto. Dos hojas más (griega y
+  nórdica/celta/eslava) quedaron bloqueadas por el control de seguridad de
+  la herramienta de imagen: no reintentarlas sin que el creador las pida.
+- `expansion.js`: elementos (8) con tabla ×1,5/×0,6 y afinidades (Nero
+  sombra, Azure luz); bestiario de **400 entradas** = 200 especies (50
+  clásicas + 150 con sprite único) × base + 1 linaje elemental con tinte;
+  encuentros por bioma/nivel recomendado con raros ★; **38 jefes** (12
+  principales, 20 minijefes, 5 ocultos con pista, 1 final: El Vacío) con
+  patrones (furia, regeneración, escudo, estallido), recompensa única y
+  rejugables; compañeros **Yuna** (sanadora, Ciudadela), **Rurik** (muro,
+  mina) y **Noa** (filo veloz, desierto) con nivel/EXP/vínculo — grupo
+  activo Nero + Azure + 1 elegible —; curva de EXP hasta 99, habilidades
+  de Nero por nivel, katana por tiers y armaduras comprables; Gula aprende
+  habilidad con elemento y efecto.
+- `historia.js`: **7 zonas nuevas** (Bosque de Jade con `bosque-ruinas.webp`,
+  Lago de la Luna, Puerto del Sol, Tierras Áridas, Cordillera Ancestral,
+  Reino de las Sombras, Santuario Ancestral con
+  `santuario-ancestral.webp`; reutilizadas con tinte) = 17 zonas; arco
+  principal de **18 misiones** que continúa la cadena clásica sin mover sus
+  índices (partidas antiguas mapeadas) hasta los 7 fragmentos y El Vacío,
+  con epílogo; **14 secundarias**; diario Principales/Secundarias/Jefes/
+  Elementos; menú/mapa/grupo/equipo/bestiario FF6; marcas de jefe en el
+  mapa desafiables con A; puertas de historia (Sombras y Santuario
+  Ancestral piden 5 fragmentos).
+- Historia adoptada: la biblia de ChatGPT pasa a canon jugable a petición
+  del creador («crea una historia, tienes toda la información»): Chronos y
+  sus 7 fragmentos (Luna, Eco, Umbral, Instante, Origen, Destino, Nexo),
+  El Vacío/Rey del Último Instante, Fenrir custodio y prueba, Azure antigua
+  guardiana que eligió acompañar a Nero, identidad humano/kitsune/nekomata
+  con katana y guadaña como una misma arma, precio de devorar y gancho
+  final (algo sellado abre un ojo).
+- Compatibilidad: campos nuevos de `state` con defecto; una partida v19
+  carga con nivel/objetos/misiones intactos y el nombre ya como Nero
+  (probado con stubs DOM: conteos, combate de grupo, jefes, final sellado
+  sin fragmentos, reclutamiento, secundarias, partida antigua).
+- **Cómo revertir por capas:** quitar `historia.js` (y/o `expansion.js` y
+  `sprites-nuevos.js`) de `index.html` y de `FILES` en `sw.js`, subir caché
+  y listo; los campos nuevos de la partida quedan dormidos sin romper v19.
+  Ojo: si se retira `expansion.js` pero no `historia.js`, historia falla
+  (depende de expansión).
+- Qué probar en el móvil: legibilidad FF6 en vertical, tamaño de sprites
+  nuevos en combate, marcas de jefe y botón A, caja de grupo PV/PM/ATB,
+  dificultad por acto y si el grupo Nero+Azure+1 se siente bien.

@@ -6,47 +6,66 @@ tienda. Sin build: HTML, CSS y JavaScript planos.
 
 **Jugar:** https://gabs1122.github.io/Nemesis-rpg/
 
-Eres Jesús Gabriel, guerrero sombrío de katana espiritual, y te acompaña
-Azure, una loba espiritual con voluntad propia que decide sola si cura o
-ataca. Tu don es Gula: devorar criaturas y absorber sus habilidades… y los
-fragmentos de Chronos que guardan los jefes de Aethelia.
+Eres **Nero**, guerrero sombrío y Segador de Almas: humano con katana
+espiritual, manifestación kitsune y verdadera naturaleza nekomata de dos
+colas con guadaña — katana y guadaña son la misma arma ancestral. Te acompaña
+**Azure**, una loba espiritual con voluntad propia que decide sola si cura o
+ataca. Tu don es **Gula**: devorar criaturas, absorber sus habilidades con su
+elemento… y los 7 fragmentos de Chronos que guardan los jefes de Aethelia,
+antes de que El Vacío, Rey del Último Instante, detenga el mundo para siempre.
 
-## Qué incluye hoy
+## Qué incluye hoy (expansión 2026-12-24, caché v20)
 
-- **Exploración 2.5D** por 10 zonas conectadas: Bosque de Ceniza, Puerto
-  Lunaria, Posada, Ruinas Verdes, Ciudadela, Castillo, Desierto Rojo, Aldea
-  Minera, Gruta de Hielo y el Santuario de Fenrir. Azure te sigue.
-- **Crónicas de Chronos:** cadena principal de misiones con diario y objetivo
-  visible, desde escuchar al mentor hasta devorar el segundo fragmento,
-  guardado por la hidra de las Ruinas Verdes. Cada fragmento da una capacidad
-  permanente.
-- **Combate por turnos** con atributos (Fuerza, Inteligencia, Vitalidad,
-  Agilidad, Suerte), críticos, esquiva, formas del héroe y de Azure por
-  nivel, y vínculo con Azure que crece con victorias y curaciones.
-- **Habilidades con efecto:** los enemigos usan su habilidad (veneno, fuego,
-  hielo, drenaje, aullido lunar) y Gula aprende la habilidad con su efecto al
-  devorar a la criatura.
-- **Bestiario** de 50 criaturas × 3 variantes que se registran al verlas.
-- **Pueblo vivo:** tienda, herrero que mejora la katana, posada para descansar
-  y NPC del Clan de las Sombras con diálogo.
-- **Viaje rápido** desde el menú solo a lugares ya visitados.
+- **Historia completa**: arco principal de 18 misiones en actos por todo
+  Aethelia — los 7 fragmentos de Chronos (Luna, Eco, Umbral, Instante,
+  Origen, Destino, Nexo), cada uno con una capacidad real, el arco de Azure
+  y el jefe final, El Vacío — más 14 misiones secundarias (cacerías,
+  entregas, exploración, minijefes). Diario con principales, secundarias,
+  jefes y tabla de elementos; objetivo con nivel recomendado en pantalla.
+- **17 zonas conectadas**: las 10 clásicas más Bosque de Jade, Lago de la
+  Luna, Puerto del Sol, Tierras Áridas, Cordillera Ancestral, Reino de las
+  Sombras y Santuario Ancestral. Mapa de Aethelia con nivel recomendado por
+  zona y viaje rápido solo a lugares visitados.
+- **Bestiario de 400 entradas**: 200 especies (50 clásicas y 150 nuevas con
+  sprite propio de mitologías de todo el mundo: Asia, Egipto, Mesoamérica,
+  India, África, Persia, Mesopotamia, Arabia, Filipinas, Oceanía, Ártico,
+  América, Caribe, Brasil y bestiarios medievales) más su linaje elemental
+  con tinte. Encuentros repartidos por bioma y nivel, con raros ★ de mejor
+  botín.
+- **38 jefes**: 12 principales, 20 minijefes, 5 ocultos con condición
+  secreta y pista en el diario, y 1 jefe final. Patrones propios (furia,
+  regeneración, escudo, estallido de grupo), recompensa única la primera vez
+  y rejugables después.
+- **Grupo jugable**: Nero, Azure (autónoma) y un compañero elegible entre
+  Yuna, sacerdotisa kitsune sanadora; Rurik, guerrero muro de la mina; y
+  Noa, exploradora del desierto. Cada uno con nivel, EXP, vínculo, elemento
+  y habilidades. Caja de grupo estilo FF6 con PV/PM/ATB en combate.
+- **Elementos y afinidades**: fuego, hielo, rayo, tierra, agua, viento,
+  luz/luna y sombra/vacío, con ventajas ×1,5 y resistencias ×0,6 anunciadas
+  en el registro («¡Es muy eficaz!»). Gula aprende la habilidad con su
+  elemento y su efecto (veneno, fuego, hielo, drenaje, luna).
+- **Progresión hasta nivel 99**: curva de EXP clara, atributos con puntos,
+  habilidades de Nero por nivel, katana por tiers con el herrero, armaduras
+  comprables y dificultad escalonada por acto sin muros de farmeo.
+- **UI estilo FF6**: ventanas azules degradadas con borde claro, cursor ☞,
+  cajas de estado del grupo y menús clásicos, legible en móvil vertical.
+- **Pueblo vivo**: tienda, herrero, posada y NPC del Clan de las Sombras.
 - **Guardado local** con exportar/importar partida por código en Ajustes,
-  vibración opcional al recibir daño e icono instalable.
-- **Offline** mediante service worker una vez cargado.
+  vibración opcional e icono instalable. **Offline** con service worker.
 
 ## Controles
 
 - Mantén el dedo sobre el mapa, usa la cruceta o las flechas/WASD para
   moverte; un toque corto marca destino.
 - **Botón A**: interactuar. Solo al pulsarlo hablas con NPC, viajas por una
-  salida, abres cofres, recoges moras, usas el altar o desafías a Fenrir.
-  Cuando haya algo cerca, el botón A se ilumina y aparece qué hará.
+  salida, abres cofres, recoges moras, usas el altar o desafías a un jefe en
+  su marca dorada. Cuando haya algo cerca, el botón A se ilumina.
 - **Botón B**: cierra diálogos y paneles; mantenido en el mapa, corres.
 - En teclado: E/Enter interactúa, B/Escape cancela y corre.
-- ☰ Menú: Objetos, Habilidades, Equipo, Estado, Misiones, Almas (bestiario),
-  Mapa, Ajustes y Guardar.
-- En combate: Atacar, Habilidad (Gula y las aprendidas), Objeto o Huir.
-  Azure actúa por su cuenta.
+- ☰ Menú: Objetos, Habilidades, Equipo, Estado, Misiones, Grupo, Jefes,
+  Almas (bestiario), Mapa, Elementos, Ajustes y Guardar.
+- En combate: Atacar, Habilidad (Gula y las aprendidas, con su elemento),
+  Objeto o Huir (no de jefes). Azure y tu compañero actúan por su cuenta.
 
 ## Instalar en Android
 
@@ -57,11 +76,12 @@ fragmentos de Chronos que guardan los jefes de Aethelia.
 
 ## Estado
 
-Juego en desarrollo activo, hecho desde el teléfono: ChatGPT puso la visión,
-Gemini el arte, Claude escribió el código base por capas y Snow continúa el
-desarrollo. La historia de Chronos continúa más allá del segundo fragmento;
-quedan, entre otras cosas, los dibujos definitivos de NPC, más interiores y
-unificar nombres de regiones de Aethelia con las zonas del juego.
+Juego en desarrollo activo, hecho desde el teléfono: ChatGPT puso la visión
+y la biblia narrativa, Gemini y la generación de imágenes el arte, Claude
+escribió el código base por capas y Snow continúa el desarrollo. El primer
+arco de Chronos está completo y jugable de principio a fin; quedan, entre
+otras cosas, los dibujos definitivos de NPC, más interiores y dos hojas de
+sprites pendientes (griega y nórdica/celta/eslava).
 
 El contexto compartido para quien trabaje en el juego —humano o IA— está en
 [CONTEXTO-IA.md](CONTEXTO-IA.md).

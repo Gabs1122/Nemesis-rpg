@@ -23,7 +23,7 @@ enemyTurn=function(){
  if(!ally&&Math.random()<Math.min(.3,(val("agi")-8)*.015)){log("Esquivas el ataque.","AGILIDAD");return;}
  const d=Math.max(1,e.attack-(ally?0:Math.floor((val("vit")-8)*.4)));
  if(ally){state.azureHp=Math.max(0,state.azureHp-d);flash("ally");}else{state.hp=Math.max(0,state.hp-d);flash("hero");}
- log(`${e.name} hiere a ${ally?"Azure":"Jesús Gabriel"}: ${d}.`,"DAÑO");
+ log(`${e.name} hiere a ${ally?"Azure":"Nero"}: ${d}.`,"DAÑO");
 };
 // ventana con botones propios
 function panel(html,acts={}){
