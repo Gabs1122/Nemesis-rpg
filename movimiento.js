@@ -135,3 +135,11 @@
     if(ally && !ally.querySelector("img") && azPic())
       ally.innerHTML = `<img src="${azPic()}" alt=""><b>Azure</b>`;
   }, 600);
+
+// Red de seguridad: posición válida, panel fantasma cerrado y mapa redibujado.
+setInterval(() => {
+  if(!state.w || !MAPS[state.w.map] || !isFinite(state.w.x) || !isFinite(state.w.y))
+    state.w = {map:"forest", x:300, y:645};
+  if(sheet.open && !sheet.innerHTML.trim()) sheet.close();
+  if(!state.inBattle && typeof draw === "function") draw();
+}, 900);
