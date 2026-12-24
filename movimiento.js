@@ -218,7 +218,13 @@ setInterval(() => {
       + (e.loot ? `<br>Objeto: <b>${e.loot}</b>` : "")
       + `<br><small>Nivel ${state.level} · Almas ${state.souls}</small>`;
     document.body.append(box);
-    setTimeout(() => { box.remove(); victoryShown = false; if(state.inBattle) leave(); }, 3000);
+    setTimeout(() => { box.remove(); victoryShown = false;
+      try{ leave(); }catch(e){}
+      state.inBattle = false;
+      if(typeof screen === "function") screen();
+      document.body.classList.remove("in-battle");
+      if(typeof draw === "function") draw();
+    }, 3000);
   }
   if(!state.inBattle) victoryShown = false;
 }, 300);
