@@ -31,6 +31,14 @@ const ITEMS = {
   ojo_ouroboros:{n:"Ojo de Ouroboros",icon:"👁️",d:"Tesoros del ciclo · venta 500 oro",sell:500},
   corona_zodiaco:{n:"Corona del zodiaco",icon:"👑",d:"Tesoros celestial · venta 800 oro",sell:800},
   reloj_roto:{n:"Reloj roto",icon:"🕰️",d:"Un instante detenido · venta 300 oro",sell:300},
+  seda_arana:{n:"Seda de araña",icon:"🕸️",d:"Hilo casi irrompible · venta 55 oro",sell:55},
+  escama_dragon:{n:"Escama de dragón",icon:"🐲",d:"Dura como acero · venta 120 oro",sell:120},
+  colmillo_lobo:{n:"Colmillo de lobo lunar",icon:"🐺",d:"Brilla con la luna · venta 70 oro",sell:70},
+  cuerno:{n:"Cuerno ancestral",icon:"🦄",d:"Material noble · venta 90 oro",sell:90},
+  ojo_bestia:{n:"Ojo de bestia",icon:"👁️",d:"Ingrediente alquímico · venta 65 oro",sell:65},
+  hueso:{n:"Hueso antiguo",icon:"🦴",d:"Material de hueso · venta 35 oro",sell:35},
+  garra:{n:"Garra afilada",icon:"🐾",d:"Material de garra · venta 50 oro",sell:50},
+  perla:{n:"Perla del lago",icon:"🦪",d:"Tesoro acuático · venta 150 oro",sell:150},
 };
 const ELEM_DROP = {sombra:"colmillo",agua:"escama",rayo:"pluma_tormenta",fuego:"corazon_brasa",
   hielo:"cristal_hielo",tierra:"semilla_jade",viento:"velo_viento",luz:"lagrima_luz"};
@@ -46,7 +54,16 @@ setInterval(() => {
   if(state.inBattle && state.enemy && state.enemy.hp <= 0 && lootFor !== state.enemy){
     lootFor = state.enemy;
     const e = state.enemy;
-    if(Math.random() < .55 && ELEM_DROP[e.element]) grantItem(ELEM_DROP[e.element]);
+    const nameDrop = /araña|jorogumo|tsuchigumo/i.test(e.name) ? "seda_arana"
+      : /dragón|wyvern|lindworm|quetzal/i.test(e.name) ? "escama_dragon"
+      : /fenrir|lobo|amarok|barghest/i.test(e.name) ? "colmillo_lobo"
+      : /kirin|qilin|unicornio|almiraj/i.test(e.name) ? "cuerno"
+      : /kraken|leviatán|serpiente|hidra/i.test(e.name) ? "perla"
+      : /esqueleto|gashadokuro|hueso/i.test(e.name) ? "hueso"
+      : /tigre|león|garra|manticora|mantícora/i.test(e.name) ? "garra"
+      : /ojo|beholder|carbunc/i.test(e.name) ? "ojo_bestia" : null;
+    if(nameDrop && Math.random() < .7) grantItem(nameDrop);
+    else if(Math.random() < .55 && ELEM_DROP[e.element]) grantItem(ELEM_DROP[e.element]);
     if(Math.random() < .3) grantItem(["pocion","eter","baya_ceniza","antidoto"][Math.floor(Math.random()*4)]);
     if(e.rare && Math.random() < .5) grantItem("fragmento_esencia");
     saveQuiet();
