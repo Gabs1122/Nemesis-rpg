@@ -297,5 +297,6 @@ fixStyle.textContent = `
   .battle .fighter{display:flex!important;flex-direction:column!important;align-items:center!important;
     opacity:1!important;visibility:visible!important}
   .battle .fighter img{display:block!important;opacity:1!important;visibility:visible!important}
+  #sheet button{white-space:nowrap!important;word-break:normal!important}
 `;
 document.head.append(fixStyle);

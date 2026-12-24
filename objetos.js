@@ -81,7 +81,10 @@ openItems = function(){
   }).join("");
   const acts = {};
   for(const id of Object.keys(state.bag)){
-    acts["use:"+id] = () => { if(state.bag[id] > 0){ state.bag[id]--; ITEMS[id].use(); render(); saveQuiet(); openItems(); } };
+    acts["use:"+id] = () => { if(state.bag[id] > 0){
+      if((id==="pocion"||id==="pocion_mayor"||id==="baya_ceniza") && state.hp>=state.maxHp){ toast("PV ya están completos"); return; }
+      state.bag[id]--; ITEMS[id].use(); toast(`${ITEMS[id].icon} ${ITEMS[id].n} usado · PV ${state.hp}/${state.maxHp}`);
+      render(); saveQuiet(); openItems(); } };
     acts["sell:"+id] = () => { if(state.bag[id] > 0){ state.bag[id]--; state.gold += ITEMS[id].sell; render(); saveQuiet(); openItems(); } };
   }
   panel(`<h2>🎒 Objetos</h2><p>Oro: ${state.gold} · Almas: ${state.souls}</p>`
