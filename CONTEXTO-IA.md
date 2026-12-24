@@ -299,10 +299,10 @@ mantener o cambiar cada sistema.
 - `expansion.js`: elementos (8) con tabla ×1,5/×0,6 y afinidades (Nero
   sombra, Azure luz); bestiario de **400 entradas** = 200 especies (50
   clásicas + 150 con sprite único) × base + 1 linaje elemental con tinte;
-  encuentros por bioma/nivel recomendado con raros ★; **44 jefes** (14
-  principales, 24 minijefes mitológicos, 5 ocultos con pista, 1 final:
+  encuentros por bioma/nivel recomendado con raros ★; **45 jefes** (14
+  principales, 24 minijefes mitológicos, 6 ocultos con pista, 1 final:
   El Vacío) con
-  patrones (furia, regeneración, escudo, estallido), recompensa única y
+  patrones (furia, regeneración, escudo, estallido, ciclo), recompensa única y
   rejugables; compañeros **Yuna** (sanadora, Ciudadela), **Rurik** (muro,
   mina) y **Noa** (filo veloz, desierto) con nivel/EXP/vínculo — grupo
   activo Nero + Azure + 1 elegible —; curva de EXP hasta 99, habilidades
@@ -339,11 +339,21 @@ mantener o cambiar cada sistema.
   dificultad por acto y si el grupo Nero+Azure+1 se siente bien.
 
 - Jefes originales (decisión del creador): principales, ocultos y final con
-  sprite creado desde la historia en `sprites-jefes.js` (2 hojas: 4×3 con
+  sprite creado desde la historia en `sprites-jefes.js` (hojas: 4×3 con
   12 principales y 3×2 con final + 5 ocultos, 1024px WebP en data URI,
-  ~279 KB); minijefes con las mejores criaturas mitológicas nuevas.
-  18 jefes con sprite original nuevo + Fenrir/hidra existentes = 14
-  principales, 5 ocultos (Chronos Roto, Azure Primigenia, Nero Sellado,
-  Núcleo Ancestral, Gula Primordial) y El Vacío final. Revertir igual que
+  ~279 KB; más hoja 1×1 de Ouroboros a 768px, ~60 KB); minijefes con las
+  mejores criaturas mitológicas nuevas.
+  19 jefes con sprite original nuevo + Fenrir/hidra existentes = 14
+  principales, 6 ocultos (Chronos Roto, Azure Primigenia, Nero Sellado,
+  Núcleo Ancestral, Gula Primordial y Ouroboros) y El Vacío final.
+  **Secreto Ouroboros:** sexto oculto, el ciclo anterior/hermano de Chronos
+  con siete gemas de fragmento; aparece en el Bosque de Ceniza (marca junto
+  a la entrada) solo tras derrotar a El Vacío — volver al principio tras el
+  final —, con pista en el diario sin revelar su nombre. Nv. 34, patrón
+  «ciclo»: rota de elemento cada 3 turnos anunciándolo (con su debilidad),
+  se regenera 6% PV al cerrar el ciclo salvo interrupción con Gula o daño
+  de su debilidad actual, furia +25% ataque bajo 40% PV. Recompensa única:
+  habilidad «Ciclo Eterno» para Nero (golpea siempre a la debilidad actual
+  del enemigo y drena PV) + elixir; rejugable con botín reducido. Revertir igual que
   las demás capas (quitar de `index.html`/`sw.js` y subir caché; sin
   `sprites-jefes.js` los jefes caen a icono genérico pero el juego sigue).

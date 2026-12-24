@@ -223,7 +223,7 @@ newFoe = function(){
   };
 };
 
-// ---------- Jefes: 14 principales + 24 minijefes + 5 ocultos + 1 final ----------
+// ---------- Jefes: 14 principales + 24 minijefes + 6 ocultos + 1 final ----------
 // [id, nombre, tipo, zona, nivel, elemento, sprite, habilidad, patrón, fragmento]
 // sprite: "b<i>" = bestiario clásico, "n<i>" = especie nueva (0-49).
 const BOSS_DATA = [
@@ -274,6 +274,9 @@ const BOSS_DATA = [
   ["oculto-nero","Nero Sellado","oculto","ancestral",30,"sombra","j1-3","Tu propia guadaña","furia",0],
   ["oculto-nucleo","Núcleo Ancestral","oculto","ancestral",33,"sombra","j1-4","Corazón de antes del tiempo","escudo",0],
   ["oculto-gula","Gula Primordial","oculto","sombras",32,"sombra","j1-5","Fauces de estrellas","estallido",0],
+  // Sexto oculto: Ouroboros, el ciclo anterior a Chronos (hoja 2, sprite propio).
+  // Secreto: derrotar a El Vacío y volver al Bosque de Ceniza, donde todo empezó.
+  ["oculto-ouroboros","Ouroboros, el Ciclo Eterno","oculto","forest",34,"luz","j2-0","Ciclo que se devora","ciclo",0],
   // Final original (hoja 1, celda 0).
   ["vacio","El Vacío, Rey del Último Instante","final","sombras",32,"sombra","j1-0","El Último Instante","estallido",0],
 ];
@@ -290,6 +293,7 @@ const HIDDEN_HINTS = {
   "oculto-nero":"En el Santuario Ancestral, tu yo sellado espera a que reúnas casi todos los fragmentos.",
   "oculto-nucleo":"Tras caer El Vacío, algo más antiguo que Chronos late bajo el Santuario Ancestral.",
   "oculto-gula":"Gula existía antes que Chronos. Si devoras suficientes almas, su forma primordial vendrá a reclamarte. (Muchas almas absorbidas, en el Reino de las Sombras.)",
+  "oculto-ouroboros":"Cuando el final sea también el principio, vuelve al Bosque de Ceniza donde todo empezó: algo eterno se muerde la cola entre la ceniza.",
 };
 function hiddenUnlocked(id){
   switch(id){
@@ -298,6 +302,7 @@ function hiddenUnlocked(id){
     case "oculto-nero": return state.quest.fragments.length >= 6;
     case "oculto-nucleo": return !!state.bossesDone.vacio;
     case "oculto-gula": return state.souls >= 60;
+    case "oculto-ouroboros": return !!state.bossesDone.vacio;
     default: return true;
   }
 }
@@ -311,7 +316,8 @@ const BOSS_SPOTS = {
 };
 const BOSSES = BOSS_DATA.map(([id,name,kind,zone,level,element,spr,skill,pattern,fragment], i) => {
   const spots = BOSS_SPOTS[zone] || [[672,400]];
-  const spot = spots[BOSS_DATA.slice(0,i).filter(b => b[3] === zone).length % spots.length];
+  const spot = id === "oculto-ouroboros" ? [300,600]
+    : spots[BOSS_DATA.slice(0,i).filter(b => b[3] === zone).length % spots.length];
   const hpBase = kind === "final" ? 1100 : kind === "jefe" ? 420 : kind === "oculto" ? 380 : 220;
   return {id, name, kind, zone, level, element, spr, skill, pattern, fragment,
     x:spot[0], y:spot[1],
@@ -336,7 +342,7 @@ function bossLockReason(b){
 }
 const bossSheetImgs = (typeof SPRITES_JEFES !== "undefined" ? SPRITES_JEFES : [])
   .map(src => { const im = new Image(); im.src = src; return im; });
-const BOSS_GRID = [[4,3],[3,2]]; // [columnas, filas] por hoja
+const BOSS_GRID = [[4,3],[3,2],[1,1]]; // [columnas, filas] por hoja
 const bossSpriteCache = {};
 function bossSprite(sheet, cell){
   const key = sheet + "-" + cell;
@@ -371,11 +377,16 @@ function startBoss(id){
   state.enemy = {name:b.name, icon:img ? "" : "👹", img, hp:b.hp, maxHp:b.hp,
     attack:b.attack, skill:b.skill, element:b.element, level:b.level,
     boss:true, bossId:b.id, bossKind:b.kind, pattern:b.pattern, fragment:b.fragment,
-    exp:b.exp, gold:b.gold, hue:b.hue, zone:b.zone, chronosBoss:b.id === "hidra"};
+    exp:b.exp, gold:b.gold, hue:b.hue, zone:b.zone, chronosBoss:b.id === "hidra",
+    cycleTurns:0, cycleBroken:false};
   state.inBattle = true; state.enemyStatus = {}; enemyTurns = 0; state.bossPhase = 0;
   log(b.kind === "final"
     ? "El Vacío se levanta: «Si nada cambia, nada muere. Déjame salvarte de perder.»"
+    : b.id === "oculto-ouroboros"
+    ? "Azure se eriza: «Nero… eso no es un monstruo. Es el principio mordiendo al final. Sus siete gemas son los fragmentos antes de romperse.»"
     : `⚔ ${b.name} (Nv. ${b.level} · ${ELEM[b.element].n}) te cierra el paso.`, "JEFE");
+  if(b.id === "oculto-ouroboros")
+    log("Ouroboros rota de elemento cada 3 turnos y se regenera al cerrar el ciclo, salvo que lo interrumpas con Gula o con su debilidad actual.", "JEFE");
   screen(); finish(); $("turn").scrollIntoView({block:"start"});
   return true;
 }
@@ -505,6 +516,11 @@ hit = function(d, s){
   pendingElement = null;
   const mult = elemMult(el, e.element);
   if(mult !== 1) d = Math.max(1, Math.round(d * mult));
+  if(e.pattern === "ciclo" && e.hp > 0 && !e.cycleBroken
+      && (mult > 1 || s === "Ciclo Eterno" || (s && s.startsWith("Gula")))){
+    e.cycleBroken = true;
+    log("¡El ciclo se rompe! Ouroboros no podrá regenerarse al cerrarlo.", "JEFE");
+  }
   if(e.pattern === "escudo" && e.hp > e.maxHp * .5 && d > 1){
     d = Math.max(1, Math.round(d * .55));
     log(`${e.name} amortigua el golpe con su escudo.`, "JEFE");
@@ -545,6 +561,13 @@ hit = function(d, s){
           log(`Gula devora el fragmento ${foe.fragment} de Chronos, ${FRAGMENT_NAMES[foe.fragment]}: ${FRAGMENT_POWER[foe.fragment]}.`, "GULA");
           toast("☽ Fragmento de Chronos: " + FRAGMENT_NAMES[foe.fragment]);
         }
+        if(foe.bossId === "oculto-ouroboros"){
+          if(!state.skills.includes("Ciclo Eterno")) state.skills.push("Ciclo Eterno");
+          state.skillFx["Ciclo Eterno"] = "drenaje";
+          state.skillElement["Ciclo Eterno"] = "luz";
+          log("Azure mira el anillo abierto: «Se ha soltado la cola. Por primera vez en eones, el ciclo puede elegir no repetirse.»", "AZURE");
+          log("🏆 Recompensa única: Nero aprende «Ciclo Eterno» (golpea siempre a la debilidad del enemigo y drena PV).", "JEFE");
+        }
         if(foe.bossId === "vacio"){
           state.storyFlags.vacioDown = 1;
           log("El Vacío se deshace en instantes que por fin pueden pasar. Chronos susurra: «Devorador… gracias. Y perdón.»", "HISTORIA");
@@ -570,7 +593,9 @@ gula = function(){
 };
 const expApplySkillFx = applySkillFx;
 applySkillFx = function(skill){
-  pendingElement = elementForSkill(skill);
+  pendingElement = skill === "Ciclo Eterno" && state.enemy && state.enemy.element
+    ? (ELEM_KEYS.find(el => ELEM[el].strong.includes(state.enemy.element)) || "luz")
+    : elementForSkill(skill);
   expApplySkillFx(skill);
 };
 // Fragmento IV (Instante): habilidades 3 MP más baratas. Se ajusta el menú.
@@ -709,6 +734,28 @@ enemyTurn = function(){
     const heal = Math.round(e.maxHp * .03);
     e.hp = Math.min(e.maxHp, e.hp + heal);
     log(`${e.name} se regenera: +${heal} PV.`, "JEFE");
+  }
+  if(e.pattern === "ciclo"){
+    e.cycleTurns = (e.cycleTurns || 0) + 1;
+    if(!state.bossPhase && e.hp < e.maxHp * .4){
+      state.bossPhase = 1; e.attack = Math.round(e.attack * 1.25);
+      log("¡Ouroboros se muerde con más fuerza! Su ataque crece. Azure: «¡Cuidado, Nero!»", "JEFE");
+    }
+    if(e.cycleTurns % 3 === 0){
+      if(e.cycleBroken){
+        log("El ciclo se cierra roto: Ouroboros no se regenera.", "JEFE");
+      } else if(e.hp < e.maxHp){
+        const heal = Math.round(e.maxHp * .06);
+        e.hp = Math.min(e.maxHp, e.hp + heal);
+        log(`El ciclo se cierra y Ouroboros se regenera: +${heal} PV.`, "JEFE");
+      }
+      e.cycleBroken = false;
+      e.element = ELEM_KEYS[(ELEM_KEYS.indexOf(e.element) + 1) % ELEM_KEYS.length];
+      e.hue = ELEM[e.element].hue;
+      const weak = ELEM_KEYS.find(el => ELEM[el].strong.includes(e.element));
+      log(`Ouroboros rota: ahora es de ${ELEM[e.element].icon} ${ELEM[e.element].n}`
+        + (weak ? ` (débil a ${ELEM[weak].n}).` : "."), "JEFE");
+    }
   }
   if(e.pattern === "furia" && !state.bossPhase && e.hp < e.maxHp * .5){
     state.bossPhase = 1; e.attack = Math.round(e.attack * 1.25);
