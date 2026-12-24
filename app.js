@@ -120,3 +120,26 @@ function drawMap(){
 }
 document.querySelectorAll(".pad button").forEach(b=>b.onclick=()=>step(...b.dataset.d.split(",").map(Number)));
 mapReady=true;screen();render();
+
+// Pantalla de estado y objetos (botón Personaje)
+const sheet=document.createElement("dialog");sheet.id="sheet";document.body.append(sheet);
+function openSheet(){
+ const s=state,no=s.inBattle||!s.hp;
+ sheet.innerHTML=`<h2>Estado</h2>
+ <h3>Nekomata, Segador de Almas</h3>
+ <p>Nivel ${s.level} · EXP ${s.xp}/${s.xpNext}<br>PV ${s.hp}/${s.maxHp}<br>Esencia ${s.essence}<br>Ataque ${14+s.level*2} · Gula ${24+s.level*3}<br>Almas devoradas: ${s.souls}</p>
+ <h3>Azure</h3><p>Nivel ${s.azureLevel} · PV ${s.azureHp}/${s.azureMaxHp}<br>Ataque ${7+s.azureLevel*2}</p>
+ <h3>Habilidades</h3><p>${["Gula",...s.skills].map(escapeHtml).join(", ")}</p>
+ <h3>Objetos</h3>
+ <button data-i="potion" ${no||!s.items.potion||s.hp>=s.maxHp?"disabled":""}>Usar poción (+40 PV): quedan ${s.items.potion}</button>
+ <button data-i="ether" ${no||!s.items.ether?"disabled":""}>Usar éter (+25 esencia): quedan ${s.items.ether}</button>
+ ${s.inBattle?"<p>En batalla, usa el botón Objeto.</p>":""}
+ <button data-i="close">Cerrar</button>`;
+ sheet.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  const i=b.dataset.i;if(i==="close")return sheet.close();
+  s.items[i]--;if(i==="potion")s.hp=Math.min(s.maxHp,s.hp+40);else s.essence+=25;
+  render();saveQuiet();openSheet();
+ });
+ if(!sheet.open)sheet.showModal();
+}
+$("characterBtn").onclick=openSheet;
