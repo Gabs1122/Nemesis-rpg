@@ -201,11 +201,24 @@ battleUiStyle.textContent = `
 `;
 document.head.append(battleUiStyle);
 
-// Salida automática del combate al vencer: sin pulsar ningún botón.
-let autoLeaveAt = 0;
+// Victoria estilo clásico: mensajes de recompensa y salida automática.
+let victoryShown = false;
 setInterval(() => {
-  if(state.inBattle && state.enemy && state.enemy.hp <= 0){
-    if(!autoLeaveAt) autoLeaveAt = Date.now() + 1600;
-    else if(Date.now() >= autoLeaveAt){ autoLeaveAt = 0; leave(); }
-  } else autoLeaveAt = 0;
+  if(state.inBattle && state.enemy && state.enemy.hp <= 0 && !victoryShown){
+    victoryShown = true;
+    const e = state.enemy;
+    const box = document.createElement("div");
+    box.id = "victoryBox";
+    box.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:18dvh;z-index:30;"
+      + "width:min(88dvw,420px);padding:14px 18px;color:#fff;text-align:left;"
+      + "background:linear-gradient(180deg,#2e46b8ee,#0b174fee);border:3px solid #f2f2ff;"
+      + "border-radius:10px;box-shadow:0 10px 34px #000c;font-size:17px;line-height:1.7";
+    box.innerHTML = `<b>☽ ¡Victoria!</b><br>EXP ganada: <b>${e.exp || 0}</b>`
+      + `<br>Oro ganado: <b>${e.gold || 0}</b>`
+      + (e.loot ? `<br>Objeto: <b>${e.loot}</b>` : "")
+      + `<br><small>Nivel ${state.level} · Almas ${state.souls}</small>`;
+    document.body.append(box);
+    setTimeout(() => { box.remove(); victoryShown = false; if(state.inBattle) leave(); }, 3000);
+  }
+  if(!state.inBattle) victoryShown = false;
 }, 300);
