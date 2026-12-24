@@ -46,11 +46,7 @@ function draw(){
  const bridge = Math.hypot(w.x-760, w.y-528) < 90;
  if(bridge){ c.fillStyle="#0006"; c.beginPath();
    c.ellipse((w.x-ox)*k,(w.y-oy)*k,26*k,7*k,0,0,7); c.fill(); }
- c.save(); c.globalAlpha = .92;
- const fgY = Math.max(0, w.y - 120);
- c.drawImage(m.image, ox, fgY, vw, Math.max(0, w.y - 40 - fgY),
-   0, (fgY - oy) * k, cv.width, Math.max(0, w.y - 40 - fgY) * k);
- c.restore();
+ if(w.map==="forest" && typeof FOREST_FG!=="undefined" && FOREST_FG.complete && FOREST_FG.naturalWidth) c.drawImage(FOREST_FG,ox,oy,vw,vh,0,0,cv.width,cv.height);
 }
 drawMap=draw;
 function use(){
