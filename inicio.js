@@ -59,7 +59,7 @@
     document.body.append(el);
     el.querySelectorAll("button").forEach(b => b.onclick = () => {
       const a = b.dataset.a;
-      if(a === "cine"){ cinematic(() => {}); return; }
+      if(a === "cine"){ cinematic(() => { state.cineVista = 1; saveQuiet(); }); return; }
       el.remove();
       if(a === "new" && hasSave && !confirm("¿Empezar de cero? Se borrará la partida guardada.")){ startMenu(); return; }
       if(a === "new" && hasSave){ localStorage.removeItem("nemesis-save"); location.reload(); return; }
