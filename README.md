@@ -14,7 +14,7 @@ ataca. Tu don es **Gula**: devorar criaturas, absorber sus habilidades con su
 elemento… y los 7 fragmentos de Chronos que guardan los jefes de Aethelia,
 antes de que El Vacío, Rey del Último Instante, detenga el mundo para siempre.
 
-## Qué incluye hoy (expansión 2026-12-24, caché v20)
+## Qué incluye hoy (expansión 2026-12-24, caché v22)
 
 - **Historia completa**: arco principal de 18 misiones en actos por todo
   Aethelia — los 7 fragmentos de Chronos (Luna, Eco, Umbral, Instante,
@@ -32,7 +32,7 @@ antes de que El Vacío, Rey del Último Instante, detenga el mundo para siempre.
   América, Caribe, Brasil y bestiarios medievales) más su linaje elemental
   con tinte. Encuentros repartidos por bioma y nivel, con raros ★ de mejor
   botín.
-- **45 jefes**: 14 principales (12 con sprite original creado desde la
+- **57 jefes**: 14 principales (12 con sprite original creado desde la
   historia — Custodio del Instante, Tejedora del Destino, Devorador del
   Nexo, General del Vacío… — más Fenrir e hidra), 24 minijefes de las
   mejores criaturas mitológicas (Tiamat, Azi Dahaka, Quetzalcóatl, Pele,
@@ -42,10 +42,22 @@ antes de que El Vacío, Rey del Último Instante, detenga el mundo para siempre.
   principio) y 1 jefe final original, El Vacío. Patrones propios
   (furia, regeneración, escudo, estallido de grupo, ciclo elemental),
   recompensa única la primera vez y rejugables después.
-- **Grupo jugable**: Nero, Azure (autónoma) y un compañero elegible entre
-  Yuna, sacerdotisa kitsune sanadora; Rurik, guerrero muro de la mina; y
-  Noa, exploradora del desierto. Cada uno con nivel, EXP, vínculo, elemento
-  y habilidades. Caja de grupo estilo FF6 con PV/PM/ATB en combate.
+- **Grupo jugable**: 7 permanentes — Nero, Azure (autónoma) y un compañero
+  elegible entre Yuna, sacerdotisa kitsune sanadora; Rurik, guerrero muro de
+  la mina; Noa, exploradora del desierto; Selene, arquera lunar del Lago de
+  la Luna; y Kael, lancero de tormenta de la Cordillera Ancestral — más
+  **12 compañeros temporales** que se unen en tramos concretos de la historia
+  y se marchan al avanzar. Cada uno con nivel, EXP, vínculo, elemento y
+  habilidades. Caja de grupo estilo FF6 con PV/PM/ATB en combate.
+- **Armas definitivas del Zodiaco**: Guadaña del Zodiaco, Garras de Luna
+  Primigenia, Báculo de Virgo, Martillo de Tauro, Filos de Géminis, Arco de
+  Sagitario y Lanza de Acuario, con efecto real en combate y gestión en
+  Equipo.
+- **Habilidades de Gula con nombre propio**: cada criatura enseña una
+  habilidad evocadora según su elemento y efecto —«Aullido y hambre de
+  Fenrir», «Aguja venenosa de Mantícora», «Eco de Behemoth de tormenta»…—,
+  sin repetir plantilla y sin duplicados. Las aprendidas antes se renombran
+  solas conservando elemento y efecto.
 - **Elementos y afinidades**: fuego, hielo, rayo, tierra, agua, viento,
   luz/luna y sombra/vacío, con ventajas ×1,5 y resistencias ×0,6 anunciadas
   en el registro («¡Es muy eficaz!»). Gula aprende la habilidad con su
@@ -53,16 +65,24 @@ antes de que El Vacío, Rey del Último Instante, detenga el mundo para siempre.
 - **Progresión hasta nivel 99**: curva de EXP clara, atributos con puntos,
   habilidades de Nero por nivel, katana por tiers con el herrero, armaduras
   comprables y dificultad escalonada por acto sin muros de farmeo.
-- **UI estilo FF6**: ventanas azules degradadas con borde claro, cursor ☞,
-  cajas de estado del grupo y menús clásicos, legible en móvil vertical.
+- **UI JRPG clásica de diseño original**: ventanas azules degradadas con
+  doble borde claro, cursor ☞, combate con enemigos a un lado y grupo al
+  otro, cajas PV/PM/ATB, ventana de comandos y menú con grupo a la izquierda
+  y opciones a la derecha, legible en móvil vertical. Solo convenciones
+  genéricas del género, sin assets ni arte de terceros.
+  Sprites de batalla grandes, nítidos (pixel-perfect), sin deformar, con
+  sombra de suelo y respiración sutil; jefes aún más grandes.
 - **Pueblo vivo**: tienda, herrero, posada y NPC del Clan de las Sombras.
 - **Guardado local** con exportar/importar partida por código en Ajustes,
   vibración opcional e icono instalable. **Offline** con service worker.
 
 ## Controles
 
-- Mantén el dedo sobre el mapa, usa la cruceta o las flechas/WASD para
-  moverte; un toque corto marca destino.
+- **Joystick analógico** abajo a la izquierda: 8 direcciones con velocidad
+  según cuánto lo empujes. También cruceta, flechas/WASD o mantener el dedo
+  sobre el mapa; un toque corto marca destino. Colisiones más permisivas,
+  con deslizamiento por los bordes, e indicadores hacia salidas y objetivos
+  fuera de vista.
 - **Botón A**: interactuar. Solo al pulsarlo hablas con NPC, viajas por una
   salida, abres cofres, recoges moras, usas el altar o desafías a un jefe en
   su marca dorada. Cuando haya algo cerca, el botón A se ilumina.

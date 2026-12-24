@@ -56,7 +56,7 @@ No hay módulos: los scripts se cargan en orden en `index.html` y cada capa
 parchea funciones de la anterior. Orden: `app.js` → `bestiary.js` → `hero.js`
 → `world.js` → `ui.js` → `maps.js` → `npcs.js` → `cronicas.js` →
 `controles.js` → `sprites-nuevos.js` → `sprites-jefes.js` → `expansion.js` →
-`historia.js`.
+`historia.js` → `sprites-zodiaco.js` → `zodiaco.js`.
 
 - `app.js`: estado base, combate, mapa de cuadrícula original, guardado.
 - `bestiary.js`: sustituye `newFoe`, pantalla de bestiario.
@@ -357,3 +357,92 @@ mantener o cambiar cada sistema.
   del enemigo y drena PV) + elixir; rejugable con botín reducido. Revertir igual que
   las demás capas (quitar de `index.html`/`sw.js` y subir caché; sin
   `sprites-jefes.js` los jefes caen a icono genérico pero el juego sigue).
+
+
+## Zodiaco, personajes y pulido (2026-12-24, caché v22)
+
+Petición del creador tras testear: mazmorra secreta con 12 jefes del
+zodiaco y las mejores armas al final, al menos 6 jugables, unos 12
+temporales por tramos de historia, UI mejor, movimiento que aún costaba y
+sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
+`zodiaco.js`, capas reversibles tras `historia.js`. No se borró nada.
+
+- `sprites-zodiaco.js` (~347 KB): hoja 4×3 de jefes del Zodiaco y hoja 4×2
+  de personajes, generadas y verificadas, reducidas a 1280px WebP en data
+  URI (push snapshot solo admite texto).
+- **Cámara del Zodiaco** (zona `zodiaco`, la 18ª): acceso secreto pulsando A
+  junto a la estatua de Chronos del Santuario Ancestral con **5 fragmentos**
+  reunidos; pista en Diario → Jefes sin revelar salas antes de descubrirla.
+  12 salas en orden zodiacal (Aries Nv.30 fuego furia, Tauro tierra escudo,
+  Géminis viento estallido, Cáncer agua regen, Leo fuego furia, Virgo tierra
+  regen, Libra luz escudo, Escorpio sombra furia, Sagitario viento
+  estallido, Capricornio hielo escudo, Acuario agua regen, Piscis Nv.41 luz
+  estallido), solo desafiable el siguiente signo, progreso guardado en
+  `state.bossesDone`, fuente de estrellas que cura al grupo, objetivo HUD
+  propio e indicador hacia el siguiente signo.
+- **Armas definitivas** (`state.weapons.owned/equipped`): tras Piscis, la
+  Cámara de armas al fondo (A) entrega una sola vez el arma de cada jugable
+  permanente, gestionable en Equipo: Nero Guadaña del Zodiaco (+35% y drena
+  15%), Azure Garras de Luna Primigenia (+30%, Nero +4 PV), Yuna Báculo de
+  Virgo (+30%, Nero +5 PV tras su turno), Rurik Martillo de Tauro (+30% y
+  guardia), Noa Filos de Géminis (+30%, 25% golpe doble crítico), Selene
+  Arco de Sagitario (+40% a la debilidad), Kael Lanza de Acuario (+30%,
+  30% congela).
+- **7 jugables permanentes**: Nero, Azure y elegible entre Yuna, Rurik, Noa,
+  **Selene** (arquera lunar, luz, Lago de la Luna Nv.13) y **Kael** (lancero
+  de tormenta, rayo, Cordillera Ancestral Nv.17), con sprite propio de la
+  hoja de personajes. Grupo activo Nero + Azure + 1 elegible + temporal.
+- **12 temporales** (`state.tempParty`, registro en Diario → Principales y
+  en Grupo): Anciano Oren (pasos 0-1), Recolectora (2-3), Niña Sol (4-5),
+  Guardia Teo (6-7), Mireia alquimista (8-9), Ondina cantora (10), Bram
+  herrero de hielo (11), Alba paladín (12), Ren ladrón temporal (13),
+  Garrick domador (14), Huérfano (15) y Pescadora del Lago (16). Se unen y
+  se marchan con diálogo al avanzar la historia, atacan/curan/protegen en
+  combate y pueden ser objetivo enemigo; si la partida ya superó su tramo,
+  quedan marcados como «ya te acompañó» sin bloquear nada.
+- **Nombres de habilidades de Gula**: sistema generador determinista por
+  especie/linaje, elemento y efecto — sustantivo según efecto (colmillo,
+  aliento, lamento, manto, juicio, hambre, eco, garra, velo, corona…),
+  adjetivo del elemento con concordancia y rasgo de la criatura, 8
+  plantillas rotando — aplicado a las 400 entradas del bestiario sin
+  duplicados ni plantilla dominante (probado: primera palabra más repetida
+  <20%). Ejemplos: «Aullido y hambre de Fenrir», «Aguja venenosa de
+  Mantícora». Las habilidades guardadas con nombre antiguo («Llama de X»,
+  «Furia de X») se migran al nombre nuevo conservando `skillFx` y
+  `skillElement`, sin duplicarse; los jefes conservan su habilidad propia.
+- **Movimiento**: joystick analógico virtual abajo a la izquierda (base y
+  pomo, zona muerta pequeña, 8 direcciones, velocidad por magnitud), cruceta
+  oculta en pantallas táctiles, A/B más grandes sin solapar, radio de camino
+  ×1,18 + 3 extra, deslizamiento perpendicular y tirón al camino más
+  generosos, velocidad 0,19 (correr 0,30 con B), indicadores con flecha y
+  nombre hacia salidas y objetivo fuera de vista. Tap-to-move intacto.
+- **Sprites de batalla**: causa de que se vieran mal — `styles.css` tenía
+  reglas contradictorias para `.foe img` y la última forzaba
+  `image-rendering:auto` al escalar celdas pequeñas (borroso), sin límite de
+  alto ni sombra: un rectángulo oscuro pegado. Ahora recorte por celda con
+  margen seguro sin vecinos (5×5, jefes 4×3/3×2, Ouroboros 1×1,
+  `monsters.webp` 164×92), aspecto sin deformar, `image-rendering:pixelated`,
+  enemigo grande centrado con sombra elíptica de suelo, jefes más grandes,
+  respiración sutil y destello al golpear (`.hit`) sin tocar turnos.
+- **UI JRPG clásica, diseño original**: solo convenciones genéricas del
+  género (ventanas azules degradadas con doble borde claro propio, cursor de
+  mano ☞, enemigos a un lado y grupo al otro, cajas de estado con barras
+  PV/PM/ATB legibles, ventana de comandos Atacar/Habilidades · Gula/Objetos/
+  Huir, menú principal con grupo a la izquierda y opciones a la derecha,
+  Estado/Equipo/Objetos/Habilidades con la misma gramática visual y
+  tipografía del sistema sin fuentes con licencia incompatible). Ningún
+  asset, texto, nombre, música ni arte de Square Enix ni de terceros: es
+  diseño propio de NÉMESIS inspirado en convenciones del género. Botones
+  ≥48px, registro mayor, objetivo discreto y pista A clara, sin tapar
+  sprites ni controles en móvil vertical.
+- Conteos: **57 jefes** (14 principales, 24 minijefes, 6 ocultos, 12
+  zodiaco, 1 final), 7 jugables permanentes, 12 temporales, 18 zonas.
+  Caché `nemesis-v22`. Probado con stubs DOM: mazmorra bloqueada/accesible,
+  orden de salas, primero/último lanzables, armas una sola vez con efecto,
+  reclutar Selene/Kael, temporal une/marcha y ataca, joystick 8 direcciones,
+  colisión que no atasca, recortes dentro de límites, nombres de Gula
+  únicos sin plantilla dominante, migración de habilidad antigua y partida
+  v21 intacta. Falta el ojo del creador en el móvil: joystick, tamaño de
+  sprites y dificultad del Zodiaco. Cerrar del todo y reabrir para v22.
+- Revertir: quitar `sprites-zodiaco.js`/`zodiaco.js` de `index.html` y
+  `sw.js`, subir caché; los campos nuevos quedan dormidos en la partida.
