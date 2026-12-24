@@ -1,27 +1,19 @@
-// Sprite de la Araña Monstruosa, capa independiente y última.
-setInterval(() => {
+// Cada jefe con su sprite, nunca el lobo por defecto.
+function fixBossSprite(){
   try {
-    if(state.inBattle && state.enemy && /Araña Monstruosa/.test(state.enemy.name)
-       && typeof bossSprite === "function"){
-      const img = bossSprite(0, 3);
-      if(img){
-        state.enemy.img = img;
-        const el = document.querySelector("#foeIcon img");
-        if(el && el.src !== img) el.src = img;
-      }
-    }
-  } catch(e) {}
-}, 400);
-
-// Antes de cada repintado, la araña ya es araña: sin parpadeo a lobo.
-const aranaRender = render;
-render = function(){
-  try {
-    if(state.inBattle && state.enemy && /Araña Monstruosa/.test(state.enemy.name)
-       && typeof bossSprite === "function"){
-      const img = bossSprite(0, 3);
+    if(state.inBattle && state.enemy && state.enemy.bossId
+       && typeof bossById === "function" && typeof bossImg === "function"){
+      const b = bossById(state.enemy.bossId);
+      const img = b && bossImg(b);
       if(img) state.enemy.img = img;
     }
   } catch(e) {}
-  aranaRender();
-};
+}
+const bossRender = render;
+render = function(){ fixBossSprite(); bossRender(); };
+setInterval(() => {
+  fixBossSprite();
+  const el = document.querySelector("#foeIcon img");
+  if(el && state.enemy && state.enemy.img && el.src !== state.enemy.img
+     && state.enemy.bossId) el.src = state.enemy.img;
+}, 400);
