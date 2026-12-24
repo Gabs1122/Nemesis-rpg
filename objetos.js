@@ -1,0 +1,72 @@
+// Objetos de NÉMESIS: consumibles, materiales de monstruo y tesoros.
+// Con 400 criaturas, el botín tiene que dar para mucho: cada elemento y
+// cada zona sueltan lo suyo, y todo sirve para algo.
+const ITEMS = {
+  // Curación y PM
+  pocion:{n:"Poción",icon:"🧪",d:"+60 PV a Nero",use:()=>{state.hp=Math.min(state.maxHp,state.hp+60);}},
+  pocion_mayor:{n:"Poción mayor",icon:"🍶",d:"+160 PV a Nero",use:()=>{state.hp=Math.min(state.maxHp,state.hp+160);}},
+  elixir_lunar:{n:"Elixir lunar",icon:"🌙",d:"PV y PM completos",use:()=>{state.hp=state.maxHp;state.essence=maxMp();}},
+  eter:{n:"Éter",icon:"💧",d:"+35 PM",use:()=>{state.essence=Math.min(maxMp(),state.essence+35);}},
+  eter_mayor:{n:"Éter mayor",icon:"🌊",d:"PM completos",use:()=>{state.essence=maxMp();}},
+  baya_ceniza:{n:"Baya de ceniza",icon:"🫐",d:"+30 PV y +10 PM",use:()=>{state.hp=Math.min(state.maxHp,state.hp+30);state.essence=Math.min(maxMp(),state.essence+10);}},
+  miel_jade:{n:"Miel de jade",icon:"🍯",d:"Cura a todo el grupo +50 PV",use:()=>{state.hp=Math.min(state.maxHp,state.hp+50);state.azureHp=Math.min(state.azureMaxHp,state.azureHp+50);}},
+  // Estados y apoyo
+  antidoto:{n:"Antídoto",icon:"🌿",d:"Cura veneno",use:()=>{if(state.status)state.status.poison=0;}},
+  panacea:{n:"Panacea",icon:"✨",d:"Cura todos los estados",use:()=>{state.status={};}},
+  pluma_fenix:{n:"Pluma de fénix",icon:"🪶",d:"Revive a Azure con mitad de PV",use:()=>{if(!state.azureHp)state.azureHp=Math.round(state.azureMaxHp/2);}},
+  humo_escape:{n:"Bomba de humo",icon:"💨",d:"Huye de la pelea",use:()=>{if(state.inBattle)leave();}},
+  talisman_luna:{n:"Talismán lunar",icon:"☽",d:"Vínculo con Azure +5",use:()=>{state.bond=Math.min(100,(state.bond||0)+5);}},
+  incienso:{n:"Incienso de santuario",icon:"🕯️",d:"Aleja encuentros un rato",use:()=>{state.safe=Math.max(state.safe||0,40);}},
+  // Materiales por elemento
+  colmillo:{n:"Colmillo sombrío",icon:"🦷",d:"Material de sombra · venta 40 oro",sell:40},
+  escama:{n:"Escama abisal",icon:"🐚",d:"Material de agua · venta 40 oro",sell:40},
+  pluma_tormenta:{n:"Pluma de tormenta",icon:"⚡",d:"Material de rayo · venta 45 oro",sell:45},
+  corazon_brasa:{n:"Corazón de brasa",icon:"🔥",d:"Material de fuego · venta 45 oro",sell:45},
+  cristal_hielo:{n:"Cristal de hielo",icon:"❄️",d:"Material de hielo · venta 45 oro",sell:45},
+  semilla_jade:{n:"Semilla de jade",icon:"🌱",d:"Material de tierra · venta 40 oro",sell:40},
+  velo_viento:{n:"Velo de viento",icon:"🍃",d:"Material de viento · venta 40 oro",sell:40},
+  lagrima_luz:{n:"Lágrima de luz",icon:"💎",d:"Material de luz · venta 60 oro",sell:60},
+  // Tesoros raros
+  fragmento_esencia:{n:"Fragmento de esencia",icon:"✦",d:"+20 PM y un alma",use:()=>{state.essence=Math.min(maxMp(),state.essence+20);state.souls++;}},
+  ojo_ouroboros:{n:"Ojo de Ouroboros",icon:"👁️",d:"Tesoros del ciclo · venta 500 oro",sell:500},
+  corona_zodiaco:{n:"Corona del zodiaco",icon:"👑",d:"Tesoros celestial · venta 800 oro",sell:800},
+  reloj_roto:{n:"Reloj roto",icon:"🕰️",d:"Un instante detenido · venta 300 oro",sell:300},
+};
+const ELEM_DROP = {sombra:"colmillo",agua:"escama",rayo:"pluma_tormenta",fuego:"corazon_brasa",
+  hielo:"cristal_hielo",tierra:"semilla_jade",viento:"velo_viento",luz:"lagrima_luz"};
+state.bag = state.bag || {pocion:3, eter:2, baya_ceniza:2, antidoto:1};
+function grantItem(id, qty){
+  if(!ITEMS[id]) return;
+  state.bag[id] = (state.bag[id] || 0) + (qty || 1);
+  toast(`${ITEMS[id].icon} Obtienes: ${ITEMS[id].n}`);
+}
+// Botín al vencer: material del elemento del enemigo y, a veces, consumible.
+let lootFor = null;
+setInterval(() => {
+  if(state.inBattle && state.enemy && state.enemy.hp <= 0 && lootFor !== state.enemy){
+    lootFor = state.enemy;
+    const e = state.enemy;
+    if(Math.random() < .55 && ELEM_DROP[e.element]) grantItem(ELEM_DROP[e.element]);
+    if(Math.random() < .3) grantItem(["pocion","eter","baya_ceniza","antidoto"][Math.floor(Math.random()*4)]);
+    if(e.rare && Math.random() < .5) grantItem("fragmento_esencia");
+    saveQuiet();
+  }
+  if(!state.inBattle) lootFor = null;
+}, 400);
+// Panel de objetos con uso directo.
+const prevOpenItems = openItems;
+openItems = function(){
+  const rows = Object.entries(state.bag).filter(([,q]) => q > 0).map(([id,q]) => {
+    const it = ITEMS[id]; if(!it) return "";
+    return `<div class="item"><span>${it.icon}</span><div><b>${it.n} × ${q}</b>`
+      + `<small>${it.d}</small></div>`
+      + (it.use ? btn("use:"+id, "Usar") : btn("sell:"+id, `Vender ${it.sell}`)) + `</div>`;
+  }).join("");
+  const acts = {};
+  for(const id of Object.keys(state.bag)){
+    acts["use:"+id] = () => { if(state.bag[id] > 0){ state.bag[id]--; ITEMS[id].use(); render(); saveQuiet(); openItems(); } };
+    acts["sell:"+id] = () => { if(state.bag[id] > 0){ state.bag[id]--; state.gold += ITEMS[id].sell; render(); saveQuiet(); openItems(); } };
+  }
+  panel(`<h2>🎒 Objetos</h2><p>Oro: ${state.gold} · Almas: ${state.souls}</p>`
+    + (rows || "<p>La mochila está vacía. Caza criaturas para conseguir botín.</p>"), acts);
+};
