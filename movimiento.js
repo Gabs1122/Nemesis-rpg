@@ -143,3 +143,13 @@ setInterval(() => {
   if(sheet.open && !sheet.innerHTML.trim()) sheet.close();
   if(!state.inBattle && typeof draw === "function") draw();
 }, 900);
+
+  // Enemigos de frente al grupo y sin caja negra: volteo horizontal y
+  // fusión de luz que disuelve el fondo negro de la hoja de sprites.
+  const foeStyle = document.createElement("style");
+  foeStyle.textContent = `
+    .foe img{transform:scaleX(-1)!important;animation:none!important;
+      mix-blend-mode:screen;background:transparent!important}
+    .fighter img{mix-blend-mode:screen;background:transparent!important}
+  `;
+  document.head.append(foeStyle);
