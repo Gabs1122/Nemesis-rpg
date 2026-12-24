@@ -1,0 +1,84 @@
+// Interfaz a pantalla completa, estadísticas, pueblo y tiendas
+const css=document.createElement("style");css.textContent=`
+.topbar,.hero-panel,.companion-card,.inventory-section,.bottom-nav,#world .section-heading,#hint{display:none!important}
+#world{position:fixed;inset:0;margin:0;background:#0b0912}#map{width:100%;height:100%;border:0;border-radius:0;box-shadow:none}
+#world .pad{position:absolute;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));grid-template-columns:repeat(3,52px);opacity:.65}#world .pad button{height:48px}
+#menuBtn{position:fixed;z-index:6;right:12px;top:calc(12px + env(safe-area-inset-top));padding:10px 16px;color:#fff;background:#17131edd;border:2px solid #8a6fd0;border-radius:10px}`;
+document.body.append(css);
+state.st=state.st||{fue:8,int:8,vit:8,agi:8,sue:8,spent:0};state.gold=state.gold??100;state.weapon=state.weapon||0;
+const NAMES_ST={fue:"Fuerza",int:"Inteligencia",vit:"Vitalidad",agi:"Agilidad",sue:"Suerte"};
+const val=k=>state.st[k]+state.level-1,points=()=>(state.level-1)*3-state.st.spent;
+const uiHit=hit;hit=function(d,s){
+ if(!s.startsWith("Azure")){
+  const phys=s.startsWith("Tu ");d*=1+((phys?val("fue")+state.weapon*3:val("int"))-8)*.03;
+  if(Math.random()<val("sue")/150){d*=1.6;log("¡Golpe crítico!","SUERTE");}
+  if(phys)s="Tu katana corta";
+ }
+ const alive=state.enemy.hp>0;uiHit(Math.round(d),s);
+ if(alive&&!state.enemy.hp){const g=Math.round(state.enemy.maxHp/4*(1+val("sue")*.01));state.gold+=g;log(`Ganas ${g} de oro.`,"BOTÍN");}
+};
+enemyTurn=function(){
+ const e=state.enemy;if(!e.hp)return;
+ const ally=state.azureHp&&Math.random()<.3;
+ if(!ally&&Math.random()<Math.min(.3,(val("agi")-8)*.015)){log("Esquivas el ataque.","AGILIDAD");return;}
+ const d=Math.max(1,e.attack-(ally?0:Math.floor((val("vit")-8)*.4)));
+ if(ally){state.azureHp=Math.max(0,state.azureHp-d);flash("ally");}else{state.hp=Math.max(0,state.hp-d);flash("hero");}
+ log(`${e.name} hiere a ${ally?"Azure":"Jesús Gabriel"}: ${d}.`,"DAÑO");
+};
+// ventana con botones propios
+function panel(html,acts={}){
+ sheet.innerHTML=html+`<button data-x="close">Cerrar</button>`;
+ sheet.querySelectorAll("button").forEach(b=>b.onclick=()=>b.dataset.x==="close"?sheet.close():acts[b.dataset.x]());
+ if(!sheet.open)sheet.showModal();
+}
+const btn=(x,t,off)=>`<button data-x="${x}" ${off?"disabled":""}>${t}</button>`;
+const uiStatus=openStatus;openStatus=function(){
+ uiStatus();
+ const div=document.createElement("div");
+ div.innerHTML=`<h3>Atributos (puntos libres: ${points()})</h3>`+Object.entries(NAMES_ST).map(([k,n])=>`<button data-k="${k}" ${points()>0?"":"disabled"}>${n}: ${val(k)} ＋</button>`).join("")+`<p>Ataque ${14+state.level*2+state.weapon*3} · Defensa ${Math.floor((val("vit")-8)*.4)} · Crítico ${Math.round(val("sue")/1.5)}%<br>Oro: ${state.gold}</p>`;
+ sheet.append(div);
+ div.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;state.st[k]++;state.st.spent++;if(k==="vit"){state.maxHp+=6;state.hp+=6;}render();saveQuiet();openStatus();});
+};
+const menu2=document.createElement("button");menu2.id="menuBtn";menu2.textContent="☰ Menú";document.body.append(menu2);
+menu2.onclick=()=>panel(`<h2>Menú</h2><p>Oro: ${state.gold}</p>`+btn("s","Estado")+btn("i","Inventario")+btn("b","Bestiario")+btn("g","Guardar"),{s:openStatus,i:openItems,b:openBestiary,g:()=>{save();sheet.close();}});
+// Pueblo de Lunaria (dibujado con código)
+const town=document.createElement("canvas");town.width=1344;town.height=756;town.complete=true;
+const t=town.getContext("2d");
+const R=(x,y,w,h,c)=>{t.fillStyle=c;t.fillRect(x,y,w,h);},O=(x,y,r,c)=>{t.fillStyle=c;t.beginPath();t.arc(x,y,r,0,7);t.fill();};
+R(0,0,1344,756,"#16213f");for(let i=0;i<1400;i++)R(i*97%1344,i*53%756,5,3,i%3?"#22325a":"#2c2450");
+R(150,390,1194,80,"#5a4a52");R(630,190,80,450,"#5a4a52");O(670,430,110,"#6a6270");
+for(let i=0;i<500;i++)R(150+i*71%1180,394+i*29%70,14,8,"#75657066");
+const PEOPLE=[["Mira, tendera",330,400,"#c06090"],["Borin, herrero",1000,400,"#b07040"],["Posadera Nela",670,230,"#60a080"],["Anciano Oren",610,470,"#909090"],["Niña Sol",790,455,"#e0c050"],["Guardia Teo",1210,440,"#5070c0"]];
+for(const[x,label]of[[240,"OBJETOS"],[910,"ARMAS"],[580,"POSADA"]]){
+ const y=label==="POSADA"?70:240;R(x,y+50,180,90,"#6b6675");
+ t.fillStyle="#4a2d6e";t.beginPath();t.moveTo(x-20,y+55);t.lineTo(x+90,y-15);t.lineTo(x+200,y+55);t.fill();
+ R(x+72,y+90,36,50,"#2a1c24");R(x+20,y+80,30,28,"#ffd27a");R(x+130,y+80,30,28,"#ffd27a");
+ t.fillStyle="#fff";t.font="bold 22px serif";t.textAlign="center";t.fillText(label,x+90,y+74);
+}
+for(let i=0;i<46;i++){const x=i*137%1340,y=i%2?560+i*31%180:30+i*47%130;if(x>540&&x<800&&y<300)continue;R(x-5,y,10,30,"#4a2c38");O(x,y-8,30,"#14245a");O(x-10,y-18,18,"#253d82");O(x+18,y+20,5,"#a050d0");}
+for(const x of[540,800,200,1150]){R(x,350,8,40,"#4a4458");O(x+4,344,20,"#b060ff44");O(x+4,344,8,"#e0b0ff");}
+for(const[n,x,y,c]of PEOPLE){O(x,y+2,14,"#0006");R(x-10,y-28,20,30,c);O(x,y-36,11,"#e8c0a0");R(x-11,y-50,22,10,"#3a2630");}
+MAPS.village={img:town.toDataURL(),image:town,r:38,paths:["160,430 1330,430","670,230 670,620"]};
+MAPS.village.seg=MAPS.village.paths.flatMap(p=>{const q=p.split(" ").map(a=>a.split(",").map(Number));return [[q[0],q[1]]];});
+const talk={
+ 0:()=>shop("Mira: «¡Pociones frescas!»",[["potion","Poción",30],["ether","Éter",45],["elixir","Elixir",150]]),
+ 1:()=>panel(`<h2>Borin, herrero</h2><p>«Puedo templar tu katana.» Oro: ${state.gold}</p>`+btn("u",`Mejorar (+3 fuerza): ${80*(state.weapon+1)} oro`,state.gold<80*(state.weapon+1)),{u:()=>{state.gold-=80*++state.weapon;saveQuiet();talk[1]();}}),
+ 2:()=>panel(`<h2>Posadera Nela</h2><p>«Una cama caliente son 20 de oro.»</p>`+btn("r","Descansar",state.gold<20),{r:()=>{state.gold-=20;state.hp=state.maxHp;state.azureHp=state.azureMaxHp;state.essence=maxMp();render();saveQuiet();sheet.close();toast("Has descansado.");}}),
+ 3:()=>panel("<h2>Anciano Oren</h2><p>«El lobo dorado despierta en el santuario del norte. Sus cadenas ya no aguantan.»</p>"),
+ 4:()=>panel("<h2>Niña Sol</h2><p>«¿Esa loba es tuya? ¿Puedo acariciarla?»</p>"),
+ 5:()=>panel("<h2>Guardia Teo</h2><p>«El Bosque de Ceniza queda al este. No vayas sin pociones.»</p>")
+};
+function shop(title,list){panel(`<h2>${title}</h2><p>Oro: ${state.gold}</p>`+list.map(([k,n,c])=>btn(k,`${n}: ${c} oro (tienes ${state.items[k]})`,state.gold<c)).join(""),Object.fromEntries(list.map(([k,n,c])=>[k,()=>{state.gold-=c;state.items[k]++;saveQuiet();shop(title,list);}])));}
+let near=-1;
+const uiUse=use;use=function(){
+ const w=state.w;
+ if(w.map==="village"){
+  if(w.x>1300){travel({map:"forest",x:240,y:645},"Bosque de Ceniza");return;}
+  const i=PEOPLE.findIndex(([,x,y])=>Math.hypot(w.x-x,w.y-y)<50);
+  if(i>=0&&i!==near){dir=target=null;talk[i]();}near=i;return;
+ }
+ if(w.map==="forest"&&w.x<215&&w.y>625){travel({map:"village",x:1260,y:430},"Pueblo de Lunaria");return;}
+ uiUse();
+};
+addEventListener("resize",()=>{size();draw();});
+render();

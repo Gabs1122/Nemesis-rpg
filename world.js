@@ -9,13 +9,15 @@ state.w=state.w||{...HOME};state.found=state.found||{};
 function walkable(m,x,y){
  return m.seg.some(([[ax,ay],[bx,by]])=>{const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));return Math.hypot(x-ax-t*dx,y-ay-t*dy)<=m.r;});
 }
-const cv=$("map");cv.width=1056;cv.height=1260;cv.style.touchAction="none";
+const cv=$("map");let vw=440,vh=525;
+function size(){const a=(window.innerWidth||400)/(window.innerHeight||800);vh=a<1?600:440;vw=vh*a;cv.width=Math.min(1200,Math.round(vw*2.6));cv.height=Math.round(cv.width/a);}
+size();cv.style.touchAction="none";
 let face=1,dir=null,target=null,walked=0,trail=[],last=0,saved=0;
 function draw(){
  if(state.pos===null){state.w={...HOME};delete state.pos;trail=[];}
- const w=state.w,m=MAPS[w.map],c=cv.getContext("2d"),vw=440,vh=525,k=cv.width/vw;
+ const w=state.w,m=MAPS[w.map],c=cv.getContext("2d"),k=cv.width/vw;
  const ox=Math.max(0,Math.min(1344-vw,w.x-vw/2)),oy=Math.max(0,Math.min(756-vh,w.y-vh/2));
- if(!m.image.complete)return;
+ if(!m||!m.image.complete)return;
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";
  c.drawImage(m.image,ox,oy,vw,vh,0,0,cv.width,cv.height);
  if(w.map==="forest")for(const[t,x,y]of SPOTS){if(state.found[x]&&t!=="altar")continue;c.fillStyle=t==="chest"?"#ffd45a":t==="altar"?"#fff":"#d060ff";c.shadowColor=c.fillStyle;c.shadowBlur=12;c.beginPath();c.arc((x-ox)*k,(y-oy-8)*k,12,0,7);c.fill();c.shadowBlur=0;}
@@ -57,7 +59,7 @@ function use(){
 }
 function loop(now){
  const dt=Math.min(40,now-last);last=now;
- if(!state.inBattle&&!loading){
+ if(!state.inBattle&&!loading&&MAPS[state.w.map]&&!sheet.open){
   const w=state.w,m=MAPS[w.map];let dx=0,dy=0;
   if(dir)[dx,dy]=dir;
   else if(target){dx=target.x-w.x;dy=target.y-w.y;const d=Math.hypot(dx,dy);if(d<6)dx=dy=0;else{dx/=d;dy/=d;}}
@@ -76,7 +78,7 @@ document.querySelectorAll(".pad button").forEach(b=>{
  b.onpointerdown=()=>{dir=b.dataset.d.split(",").map(Number);target=null;};
  b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{dir=null;};
 });
-const aim=e=>{const r=cv.getBoundingClientRect(),w=state.w;target={x:Math.max(0,Math.min(904,w.x-220))+(e.clientX-r.left)/r.width*440,y:Math.max(0,Math.min(231,w.y-262))+(e.clientY-r.top)/r.height*525};};
+const aim=e=>{const r=cv.getBoundingClientRect(),w=state.w;target={x:Math.max(0,Math.min(1344-vw,w.x-vw/2))+(e.clientX-r.left)/r.width*vw,y:Math.max(0,Math.min(756-vh,w.y-vh/2))+(e.clientY-r.top)/r.height*vh};};
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);aim(e);};cv.onpointermove=e=>{if(target)aim(e);};cv.onpointerup=cv.onpointercancel=()=>{target=null;};
 $("hint").textContent="Mantén el dedo sobre el mapa o usa las flechas. El templo del norte lleva a Fenrir.";
 requestAnimationFrame(loop);
@@ -96,5 +98,12 @@ const worldRender=render;render=function(){
  const s=document.querySelector(".stage").style,boss=state.enemy.boss;
  s.backgroundImage=`linear-gradient(#0b091233,#0b091277),url(${boss?"arena.webp":"forest.webp"})`;
  s.backgroundSize=boss?"cover":"260%";s.backgroundPosition=boss?"50% 45%":"35% 75%";s.minHeight="260px";
+};
+render();
+// Fenrir recortado: sin marco, y corrige partidas guardadas con la imagen antigua
+const fenrirRender=render;render=function(){
+ if(state.enemy.boss)state.enemy.img="fenrir.webp";
+ fenrirRender();
+ const f=document.querySelector("#foeIcon img");if(f)f.style.boxShadow=state.enemy.boss?"none":"";
 };
 render();
