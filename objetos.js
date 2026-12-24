@@ -87,3 +87,31 @@ openItems = function(){
   panel(`<h2>🎒 Objetos</h2><p>Oro: ${state.gold} · Almas: ${state.souls}</p>`
     + (rows || "<p>La mochila está vacía. Caza criaturas para conseguir botín.</p>"), acts);
 };
+
+// Cofres y objetos ocultos por los mapas, como en los clásicos: brillos
+// discretos en rincones; al acercarte, se abren una sola vez.
+const HIDDEN = {
+  forest:[[115,235,"pocion_mayor"],[1226,232,"elixir_lunar"],[598,266,"talisman_luna"]],
+  jade:[[300,300,"miel_jade"],[1000,500,"semilla_jade"]],
+  ruins:[[400,300,"reloj_roto"],[900,450,"pocion_mayor"]],
+  lago:[[460,610,"perla"],[800,300,"lagrima_luz"]],
+  desert:[[250,590,"corazon_brasa"],[1000,350,"eter_mayor"]],
+  mines:[[830,640,"cristal_hielo"],[400,400,"ojo_bestia"]],
+  sombras:[[670,620,"colmillo"],[300,300,"panacea"]],
+  cordillera:[[830,640,"pluma_tormenta"],[350,350,"pluma_fenix"]],
+  zodiaco:[[1230,300,"corona_zodiaco"]],
+};
+state.hiddenFound = state.hiddenFound || {};
+setInterval(() => {
+  if(state.inBattle || !state.w) return;
+  for(const [x,y,id] of HIDDEN[state.w.map] || []){
+    const key = state.w.map + ":" + x + "," + y;
+    if(state.hiddenFound[key]) continue;
+    if(Math.hypot(state.w.x - x, state.w.y - y) < 42){
+      state.hiddenFound[key] = 1;
+      toast("✦ ¡Cofre oculto!");
+      grantItem(id);
+      saveQuiet();
+    }
+  }
+}, 500);
