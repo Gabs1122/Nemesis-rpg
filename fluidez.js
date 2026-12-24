@@ -151,3 +151,21 @@ fight = function(boss){
   lastFightAt = Date.now();
   return prevFight2(boss);
 };
+
+// Azure siempre con su sprite, nunca el símbolo ☽.
+const azureRender = render;
+render = function(){
+  azureRender();
+  try {
+    const ally = document.getElementById("ally");
+    if(ally && typeof azPic === "function" && azPic()
+       && !ally.querySelector("img"))
+      ally.innerHTML = `<img src="${azPic()}" alt=""><b>Azure</b>`;
+  } catch(e) {}
+};
+setInterval(() => {
+  const ally = document.getElementById("ally");
+  if(ally && state.inBattle && typeof azPic === "function" && azPic()
+     && !ally.querySelector("img"))
+    ally.innerHTML = `<img src="${azPic()}" alt=""><b>Azure</b>`;
+}, 200);
