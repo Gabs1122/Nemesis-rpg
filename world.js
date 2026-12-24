@@ -55,7 +55,7 @@ function use(){
    else{state.hp=state.maxHp;state.azureHp=state.azureMaxHp;state.essence=50+state.level*10;toast("El altar restaura tus fuerzas");}
    render();
   }
-  if(walked>700&&Math.random()<.008){walked=0;target=dir=null;state.found={...state.found};for(const[t,x]of SPOTS)if(t!=="chest"&&Math.random()<.4)delete state.found[x];fight(false);}
+  if(walked>2600&&Math.random()<.005){walked=0;target=dir=null;state.found={...state.found};for(const[t,x]of SPOTS)if(t!=="chest"&&Math.random()<.4)delete state.found[x];fight(false);}
  }else{
   if(w.y>728){travel({map:"forest",x:466,y:215},"Bosque de Ceniza");}
   else if(!state.fenrirDown&&Math.hypot(w.x-672,w.y-330)<60){state.w.y=450;trail=[];target=dir=null;fight(true);}

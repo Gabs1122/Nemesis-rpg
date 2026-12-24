@@ -143,14 +143,14 @@ use = function(){ return pressA(); };
 function tickEncounters(){
   const w = state.w;
   if(w.map === "forest"){
-    if(walked > 700 && Math.random() < .008){
+    if(walked > 2600 && Math.random() < .005){
       walked = 0; target = dir = null;
       state.found = {...state.found};
       for(const [t,x] of SPOTS) if(t !== "chest" && Math.random() < .4) delete state.found[x];
       fight(false);
     }
   } else if(!["city","castle","village","inn","arena"].includes(w.map)
-      && walked > 800 && Math.random() < .008){
+      && walked > 3000 && Math.random() < .005){
     walked = 0; target = dir = null; fight(false);
   }
 }
