@@ -173,9 +173,10 @@ setInterval(() => {
 // antigua los pise: enemigo grande, sin caja negra, ♪ fuera y PM.
 setInterval(() => {
   const mb = document.getElementById("musicBtn");
-  if(mb) mb.style.display = state.inBattle ? "none" : "";
+  if(mb){ const d = state.inBattle ? "none" : ""; if(mb.style.display !== d) mb.style.display = d; }
   const img = document.querySelector("#foeIcon img");
-  if(img && state.inBattle){
+  if(img && state.inBattle && img.dataset.sized !== "1"){
+    img.dataset.sized = "1";
     img.style.width = "min(66vw,380px)";
     img.style.height = "min(48dvh,380px)";
     img.style.objectFit = "contain";
