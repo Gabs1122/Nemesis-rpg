@@ -32,7 +32,6 @@ const prevUse=use;use=function(){
 const mapDraw=draw;draw=function(){
  mapDraw();if(state.w.map!=="village")return;
  const w=state.w,c=cv.getContext("2d"),k=cv.width/vw,ox=Math.max(0,Math.min(1344-vw,w.x-vw/2)),oy=Math.max(0,Math.min(756-vh,w.y-vh/2));
- for(const[n,x,y,color]of PEOPLE){const a=(x-ox)*k,b=(y-oy)*k;c.fillStyle=color;c.fillRect(a-7*k,b-22*k,14*k,22*k);c.beginPath();c.fillStyle="#e8c0a0";c.arc(a,b-29*k,8*k,0,7);c.fill();c.fillStyle="#fff";c.font=`${11*k}px serif`;c.fillText(n.split(",")[0],a,b-45*k);}
 };
 drawMap=draw;
 const mapRender=render;render=function(){
