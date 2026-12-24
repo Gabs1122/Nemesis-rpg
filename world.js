@@ -46,7 +46,7 @@ function draw(){
  const bridge = Math.hypot(w.x-760, w.y-528) < 90;
  if(bridge){ c.fillStyle="#0006"; c.beginPath();
    c.ellipse((w.x-ox)*k,(w.y-oy)*k,26*k,7*k,0,0,7); c.fill(); }
- const fgImg = w.map==="forest" ? (typeof FOREST_FG!=="undefined" ? FOREST_FG : null) : w.map==="village" ? (typeof PUERTO_FG!=="undefined" ? PUERTO_FG : null) : (typeof ARENA_FG!=="undefined" ? ARENA_FG : null);
+ const fgImg = w.map==="forest" ? (typeof FOREST_FG!=="undefined" ? FOREST_FG : null) : w.map==="village" ? (typeof PUERTO_FG!=="undefined" ? PUERTO_FG : null) : w.map==="jade" ? (typeof JADE_FG!=="undefined" ? JADE_FG : null) : (typeof ARENA_FG!=="undefined" ? ARENA_FG : null);
  if(fgImg && fgImg.complete && fgImg.naturalWidth) { c.save();c.globalAlpha=.55;c.drawImage(fgImg,ox,oy,vw,vh,0,0,cv.width,cv.height);c.restore(); }
  if(false && typeof FOREST_FG!=="undefined" && FOREST_FG.complete && FOREST_FG.naturalWidth) c.save();c.globalAlpha=.55;c.drawImage(FOREST_FG,ox,oy,vw,vh,0,0,cv.width,cv.height);c.restore();
 }
@@ -67,6 +67,9 @@ function use(){
   if(walked>2600&&Math.random()<.005){walked=0;target=dir=null;state.found={...state.found};for(const[t,x]of SPOTS)if(t!=="chest"&&Math.random()<.4)delete state.found[x];fight(false);}
  }else if(w.map==="village"){
   if(w.x<130&&w.y>600){travel({map:"forest",x:1200,y:260},"Bosque de Ceniza");}
+  if(w.x>1210&&w.y>600){travel({map:"jade",x:150,y:650},"Bosque de Jade");}
+ }else if(w.map==="jade"){
+  if(w.x<130&&w.y>600){travel({map:"village",x:1200,y:650},"Puerto Lunaria");}
  }else{
   if(w.y>728){travel({map:"forest",x:466,y:215},"Bosque de Ceniza");}
   else if(!state.fenrirDown&&Math.hypot(w.x-672,w.y-330)<60){state.w.y=450;trail=[];target=dir=null;fight(true);}
