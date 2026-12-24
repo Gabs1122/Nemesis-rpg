@@ -121,3 +121,11 @@ hit = function(dmg, source){
     dmg = Math.min(dmg, Math.ceil(state.enemy.maxHp * .4));
   return prevHit2(dmg, source);
 };
+
+const fit4 = document.createElement("style");
+fit4.textContent = `
+  #sheet, #sheet *{box-sizing:border-box!important}
+  #sheet{width:min(92vw,480px)!important;padding:14px!important}
+  #sheet .item button{width:auto!important;min-width:84px!important}
+`;
+document.head.append(fit4);
