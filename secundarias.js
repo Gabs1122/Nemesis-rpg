@@ -1,6 +1,6 @@
 // Mundo abierto: encargos, cacerías, recolección y actividades además
 // de la historia principal. Siempre hay algo que hacer en Aethelia.
-const SIDE_QUESTS = [
+const ENCARGOS_MUNDO = [
   {id:"caza_lobos",n:"Cacería: lobos del bosque",d:"Derrota 5 criaturas en el Bosque de Ceniza",goal:5,type:"kills",zone:"forest",reward:{gold:200,item:"pocion_mayor"}},
   {id:"caza_jade",n:"Cacería: bestias de jade",d:"Derrota 5 criaturas en el Bosque de Jade",goal:5,type:"kills",zone:"jade",reward:{gold:350,item:"miel_jade"}},
   {id:"caza_desierto",n:"Cacería: calor rojo",d:"Derrota 6 criaturas en el Desierto Rojo",goal:6,type:"kills",zone:"desert",reward:{gold:500,item:"anillo_fuego"}},
@@ -15,7 +15,7 @@ const SIDE_QUESTS = [
   {id:"explorador",n:"Explorador de Aethelia",d:"Visita 8 zonas distintas",goal:8,type:"zones",reward:{gold:800,item:"cuerda_escape"}},
 ];
 state.side = state.side || {};
-function sideProgress(q){
+function encargoProgress(q){
   if(q.type === "kills") return Math.min(q.goal, (state.sideKills||{})[q.zone] || 0);
   if(q.type === "souls") return Math.min(q.goal, state.souls);
   if(q.type === "chests") return Math.min(q.goal, Object.keys(state.hiddenFound||{}).length);
@@ -38,9 +38,9 @@ setInterval(() => {
   if(!state.inBattle) sideKillFor = null;
 }, 470);
 window.openSideQuests = function(){
-  const rows = SIDE_QUESTS.map(q => {
+  const rows = ENCARGOS_MUNDO.map(q => {
     const done = state.side[q.id] === "done";
-    const p = sideProgress(q);
+    const p = encargoProgress(q);
     const ready = !done && p >= q.goal;
     const rew = [q.reward.gold ? q.reward.gold + " oro" : "", q.reward.item ? (ITEMS[q.reward.item]?.n || EQUIP[q.reward.item]?.n || q.reward.item) : ""].filter(Boolean).join(" + ");
     return `<div class="item"><div><b>${done ? "✓ " : ""}${q.n}</b>`
@@ -48,8 +48,8 @@ window.openSideQuests = function(){
       + (ready ? btn("claim:"+q.id,"Cobrar") : btn("noop", done ? "Hecha" : "En curso")) + `</div>`;
   }).join("");
   const acts = {noop:()=>{}};
-  for(const q of SIDE_QUESTS) acts["claim:"+q.id] = () => {
-    if(state.side[q.id] === "done" || sideProgress(q) < q.goal) return;
+  for(const q of ENCARGOS_MUNDO) acts["claim:"+q.id] = () => {
+    if(state.side[q.id] === "done" || encargoProgress(q) < q.goal) return;
     state.side[q.id] = "done";
     if(q.reward.gold) state.gold += q.reward.gold;
     if(q.reward.item){

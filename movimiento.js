@@ -310,3 +310,14 @@ setInterval(() => {
     img.style.cssText += ";height:96px;width:auto;opacity:1;visibility:visible";
   });
 }, 600);
+
+// Fichas y botones sin cortes en pantallas estrechas.
+const fitStyle = document.createElement("style");
+fitStyle.textContent = `
+  #sheet{max-width:min(96vw,560px)!important;box-sizing:border-box!important}
+  #sheet .item{display:flex!important;gap:8px!important;align-items:center!important;flex-wrap:wrap!important}
+  #sheet .item>div{flex:1 1 160px!important;min-width:0!important}
+  #sheet button{flex:0 1 auto!important;max-width:100%!important}
+  #sheet *{overflow-wrap:break-word!important;word-break:normal!important}
+`;
+document.head.append(fitStyle);

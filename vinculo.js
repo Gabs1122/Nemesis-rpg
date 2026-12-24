@@ -1,5 +1,5 @@
 // Vínculo con Azure: 7 niveles con experiencia y recompensas reales.
-const BOND_LEVELS = [
+const VINCULO_NIVELES = [
   {n:1,name:"Conocidos",need:0,reward:"Azure te sigue"},
   {n:2,name:"Compañeros",need:50,reward:"Habilidad: Garra lunar"},
   {n:3,name:"Confianza",need:140,reward:"Arma: Garras de plata lunar"},
@@ -9,16 +9,16 @@ const BOND_LEVELS = [
   {n:7,name:"Eternidad lunar",need:1150,reward:"Forma primigenia desbloqueable en el Lago"},
 ];
 state.bondExp = state.bondExp ?? Math.round((state.bond || 0) * 4);
-function bondLevel(){
-  let lv = BOND_LEVELS[0];
-  for(const b of BOND_LEVELS) if(state.bondExp >= b.need) lv = b;
+function vinculoNivel(){
+  let lv = VINCULO_NIVELES[0];
+  for(const b of VINCULO_NIVELES) if(state.bondExp >= b.need) lv = b;
   return lv;
 }
 function gainBond(amount, why){
-  const before = bondLevel().n;
+  const before = vinculoNivel().n;
   state.bondExp += amount;
   state.bond = Math.min(100, Math.round(state.bondExp / 11.5));
-  const after = bondLevel();
+  const after = vinculoNivel();
   if(after.n > before){
     toast(`🐺 ¡Vínculo nivel ${after.n}: ${after.name}! ${after.reward}`);
     if(after.n === 3 && !state.gear.includes("garras_plata")) state.gear.push("garras_plata");
@@ -43,9 +43,9 @@ setInterval(() => {
   if(!state.inBattle) bondLootFor = null;
 }, 480);
 window.openBond = function(){
-  const lv = bondLevel();
-  const next = BOND_LEVELS[lv.n] || null;
-  const rows = BOND_LEVELS.map(b =>
+  const lv = vinculoNivel();
+  const next = VINCULO_NIVELES[lv.n] || null;
+  const rows = VINCULO_NIVELES.map(b =>
     `<div class="item"><div><b>${b.n <= lv.n ? "✓" : "○"} Nivel ${b.n} · ${b.name}</b>`
     + `<small>${b.need} EXP de vínculo — ${b.reward}</small></div></div>`).join("");
   panel(`<h2>🐺 Vínculo con Azure</h2>`
