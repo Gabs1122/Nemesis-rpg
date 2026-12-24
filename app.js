@@ -16,27 +16,27 @@ const FOES=[
  {name:"Goblin carroñero",icon:"👺",maxHp:60,attack:9,skill:"Puñalada sucia"},
  {name:"Lobo de ceniza",icon:"🐺",maxHp:75,attack:11,skill:"Mordisco ígneo"},
  {name:"Espectro de las ruinas",icon:"👻",maxHp:95,attack:13,skill:"Lamento helado"}];
-let view="main",busy=false;
+let view="main",busy=false,mapReady=false;
 state.skills=state.skills||[];state.items=state.items||{potion:3,ether:2};state.foe=state.foe||0;
-if(!state.enemy.icon)newFoe();
+if(!state.enemy.icon&&!state.enemy.img)newFoe();
 function newFoe(){const f=FOES[state.foe%FOES.length];state.enemy={...f,hp:f.maxHp};}
 function render(){
  const e=state.enemy;
  $("level").textContent=state.level;$("xpText").textContent=`${state.xp} / ${state.xpNext}`;$("xpBar").style.width=`${100*state.xp/state.xpNext}%`;
  $("hpText").textContent=`${state.hp} / ${state.maxHp}`;$("hpBar").style.width=`${100*state.hp/state.maxHp}%`;$("essenceText").textContent=state.essence;$("essenceInventory").textContent=state.essence;
  $("azureLevel").textContent=`Nv. ${state.azureLevel}`;$("azureHp").textContent=`${state.azureHp} PV`;$("soulCount").textContent=`${state.souls} almas`;
- $("enemyName").textContent=e.name;$("foeIcon").textContent=e.icon;$("enemyHpText").textContent=`${e.hp} / ${e.maxHp} PV`;$("enemyHpBar").style.width=`${100*e.hp/e.maxHp}%`;
+ $("enemyName").textContent=e.name;$("foeIcon").textContent=e.icon;if(e.img)$("foeIcon").innerHTML=`<img src="${e.img}" alt="${e.name}">`;$("enemyHpText").textContent=`${e.hp} / ${e.maxHp} PV`;$("enemyHpBar").style.width=`${100*e.hp/e.maxHp}%`;
  $("foe").style.opacity=e.hp?1:.3;$("hero").style.opacity=state.hp?1:.3;$("ally").style.opacity=state.azureHp?1:.3;
  $("turn").textContent=!state.hp?"Derrota":!e.hp?"Victoria":busy?"Espera…":"Tu turno";
- menu();renderLog();
+ menu();renderLog();if(mapReady)drawMap();
 }
 function menu(){
  let list;
- if(!state.hp)list=[["Levantarse",()=>{state.hp=state.maxHp;state.azureHp=state.azureMaxHp;state.essence=Math.max(state.essence,30);newFoe();finish();}]];
- else if(!state.enemy.hp)list=[["Siguiente combate",()=>{state.foe++;newFoe();state.azureHp=state.azureMaxHp;log(`Aparece: ${state.enemy.name}.`);finish();}]];
+ if(!state.hp)list=[["Levantarse",()=>{state.hp=state.maxHp;state.essence=Math.max(state.essence,30);state.pos=null;leave();}]];
+ else if(!state.enemy.hp)list=[["Volver al mapa",leave]];
  else if(view==="skill")list=[["Gula (15 esencia)",gula,state.essence<15],...state.skills.map(s=>[`${s} (10)`,()=>act(()=>{state.essence-=10;hit(30+state.level*3,s);}),state.essence<10]),["Volver",()=>go("main")]];
  else if(view==="item")list=[[`Poción: +40 PV (${state.items.potion})`,()=>act(()=>{state.items.potion--;state.hp=Math.min(state.maxHp,state.hp+40);log("Usas una poción.","OBJETO");}),!state.items.potion],[`Éter: +25 esencia (${state.items.ether})`,()=>act(()=>{state.items.ether--;state.essence+=25;log("Usas un éter.","OBJETO");}),!state.items.ether],["Volver",()=>go("main")]];
- else list=[["⚔ Atacar",()=>act(()=>{state.essence+=3;hit(14+state.level*2,"Tu guadaña corta");})],["◉ Habilidad",()=>go("skill")],["✚ Objeto",()=>go("item")],["↩ Huir",()=>{state.foe++;newFoe();log("Huyes. Otro enemigo te sale al paso.");finish();}]];
+ else list=[["⚔ Atacar",()=>act(()=>{state.essence+=3;hit(14+state.level*2,"Tu guadaña corta");})],["◉ Habilidad",()=>go("skill")],["✚ Objeto",()=>go("item")],["↩ Huir",()=>{log("Huyes del combate.");leave();}]];
  $("menu").replaceChildren(...list.map(([text,fn,off])=>{const b=document.createElement("button");b.className="action";b.textContent=text;b.disabled=busy||!!off;b.onclick=fn;return b;}));
 }
 function go(v){view=v;render();}
@@ -44,7 +44,7 @@ function finish(){view="main";busy=false;render();saveQuiet();}
 function flash(id){const el=$(id);el.classList.remove("hit");void el.offsetWidth;el.classList.add("hit");}
 function hit(dmg,source){
  const e=state.enemy,d=Math.min(dmg,e.hp);if(!d)return;e.hp-=d;flash("foe");log(`${source}: ${d} de daño.`,"COMBATE");
- if(!e.hp){const xp=35+10*(state.foe%FOES.length);state.xp+=xp;state.souls++;state.kills++;state.essence+=5;log(`${e.name} cae. +${xp} EXP.`,"VICTORIA");if(state.kills%3===0){state.items.potion++;log("Encuentras una poción.","BOTÍN");}levelCheck();}
+ if(!e.hp){if(e.boss){state.fenrirDown=true;state.items.potion+=3;log("El santuario queda libre.","VICTORIA");}const xp=35+10*(state.foe%FOES.length);state.xp+=xp;state.souls++;state.kills++;state.essence+=5;log(`${e.name} cae. +${xp} EXP.`,"VICTORIA");if(state.kills%3===0){state.items.potion++;log("Encuentras una poción.","BOTÍN");}levelCheck();}
 }
 function gula(){act(()=>{state.essence-=15;const s=state.enemy.skill;hit(24+state.level*3,"Gula devora");if(!state.enemy.hp){state.essence+=12;if(!state.skills.includes(s)){state.skills.push(s);log(`Gula aprende «${s}».`,"GULA");}}});}
 function azureTurn(){
@@ -66,7 +66,57 @@ function saveQuiet(){localStorage.setItem("nemesis-save",JSON.stringify(state));
 $("saveBtn").onclick=save;
 $("characterBtn").onclick=()=>toast(`Nekomata · Segador de Almas · Nivel ${state.level}`);
 $("journalBtn").onclick=()=>toast(`${state.kills} enemigos derrotados · ${state.souls} almas absorbidas`);
-render();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 
 function levelCheck(){while(state.xp>=state.xpNext){state.xp-=state.xpNext;state.level++;state.xpNext=Math.round(state.xpNext*1.35);state.maxHp+=12;state.hp=state.maxHp;state.essence+=8;log(`¡Has alcanzado el nivel ${state.level}!`,"NIVEL");}}
+
+// Mapa: T árbol, . hierba, p sendero, b moras, c cofre, r ruina, f suelo del santuario, B jefe
+const N=36,S=32,VIEW=11,START={x:18,y:33};
+const grid=[...Array(N)].map((_,y)=>[...Array(N)].map((_,x)=>x<2||y<2||x>N-3||y>N-3||(x*37+y*91+x*y*13)%11<4?"T":"."));
+function box(x1,y1,x2,y2,t){for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++)grid[y][x]=t;}
+[[17,26,19,33],[6,26,19,27],[6,17,7,27],[6,17,17,18],[17,10,18,18],[19,26,30,27],[29,14,30,27],[18,14,30,15],[4,8,5,18],[4,8,9,9],[26,5,27,14]].forEach(r=>box(...r,"p"));
+box(10,2,25,11,"r");box(11,3,24,10,"f");box(17,11,18,11,"f");
+[[14,5],[21,5],[14,8],[21,8]].forEach(([x,y])=>grid[y][x]="r");
+[[16,29],[20,31],[8,25],[5,19],[13,16],[31,20],[28,25],[22,16],[3,11],[9,7],[28,8],[16,23]].forEach(([x,y])=>grid[y][x]="b");
+[[9,8],[27,5],[31,27]].forEach(([x,y])=>grid[y][x]="c");
+grid[4][17]="B";
+state.got=state.got||{};state.inBattle=state.inBattle||false;
+const at=(x,y)=>state.got[x+","+y];
+function screen(){$("world").hidden=state.inBattle;document.querySelector(".battle").hidden=!state.inBattle;}
+function leave(){state.inBattle=false;state.azureHp=state.azureMaxHp;screen();finish();}
+function fight(boss){
+ if(boss)state.enemy={name:"Fenrir Ancestral",icon:"",img:"fenrir.jpg",hp:260,maxHp:260,attack:17,skill:"Aullido dorado",boss:true};
+ else{state.foe=Math.floor(Math.random()*3);newFoe();}
+ state.inBattle=true;state.safe=5;log(`Aparece: ${state.enemy.name}.`);screen();finish();$("turn").scrollIntoView({block:"start"});
+}
+function step(dx,dy){
+ if(state.inBattle)return;
+ if(!state.hp){state.hp=state.maxHp;}
+ const p=state.pos||{...START},x=p.x+dx,y=p.y+dy,t=grid[y][x],k=x+","+y;
+ if(t==="T"||t==="r")return;
+ if(t==="b"){if(!at(x,y)){state.got[k]=1;state.hp=Math.min(state.maxHp,state.hp+25);state.essence+=8;toast("Moras: +25 PV y +8 esencia");render();saveQuiet();}return;}
+ if(t==="c"){if(!at(x,y)){state.got[k]=1;state.items.potion+=2;state.items.ether++;toast("Cofre: 2 pociones y 1 éter");render();saveQuiet();}return;}
+ if(t==="B"&&!state.fenrirDown){fight(true);return;}
+ state.pos={x,y};state.safe=(state.safe||0)-1;
+ if(state.safe<=0&&t!=="f"&&Math.random()<.08){fight(false);return;}
+ if(state.safe<-40){for(const i in state.got){const[a,b]=i.split(",");if(grid[b][a]==="b")delete state.got[i];}state.safe=0;}
+ render();saveQuiet();
+}
+function drawMap(){
+ const c=$("map").getContext("2d"),p=state.pos||START,cam=v=>Math.max(0,Math.min(N-VIEW,v-5)),ox=cam(p.x),oy=cam(p.y);
+ const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,7);c.fill();};
+ const icon=(e,x,y)=>{c.font="24px serif";c.textAlign="center";c.textBaseline="middle";c.fillStyle="#fff";c.fillText(e,x+16,y+18);};
+ for(let j=0;j<VIEW;j++)for(let i=0;i<VIEW;i++){
+  const gx=i+ox,gy=j+oy,t=grid[gy][gx],x=i*S,y=j*S;
+  c.fillStyle=t==="p"?"#2a2138":t==="r"?"#4a4458":t==="f"||t==="B"?"#211d2c":"#141022";c.fillRect(x,y,S,S);
+  if(t==="T"){dot(x+16,y+15,15,"#0f1b45");dot(x+11,y+11,9,"#1b2c66");dot(x+20,y+9,6,"#263b7c");}
+  if(t==="r"){c.strokeStyle="#6c6480";c.strokeRect(x+2,y+2,S-4,S-4);}
+  if(t==="."&&(gx*7+gy*5)%13===0){dot(x+16,y+16,14,"#8a4fd022");dot(x+16,y+16,7,"#a870ee44");dot(x+16,y+16,2,"#d9b8ff");}
+  if(t==="b"){dot(x+16,y+18,12,"#1d3b3a");if(!at(gx,gy))[[10,14],[19,12],[15,21],[23,20]].forEach(([a,b])=>dot(x+a,y+b,3.5,"#b04ad0"));}
+  if(t==="c")icon(at(gx,gy)?"📭":"🎁",x,y);
+  if(t==="B"&&!state.fenrirDown){dot(x+16,y+16,16,"#ffcc4477");icon("🐺",x,y);}
+ }
+ const x=(p.x-ox)*S,y=(p.y-oy)*S;dot(x+16,y+16,14,"#c9a0ff55");icon("🐈‍⬛",x,y);
+}
+document.querySelectorAll(".pad button").forEach(b=>b.onclick=()=>step(...b.dataset.d.split(",").map(Number)));
+mapReady=true;screen();render();

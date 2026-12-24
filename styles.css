@@ -8,3 +8,7 @@
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.menu button{min-height:52px;font-size:13px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px}.menu button:disabled{opacity:.4}
 .hit{animation:hit .35s}@keyframes hit{25%{transform:translateX(-9px);filter:brightness(2)}75%{transform:translateX(9px)}}
 @media(prefers-reduced-motion:reduce){.hit{animation:none}}
+
+[hidden]{display:none!important}#map{width:100%;height:auto;border:1px solid #72598a;border-radius:12px;box-shadow:0 0 22px #8a4fd055}#hint{font-size:12px;color:var(--muted);text-align:center}
+.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-areas:". u ." "l . r" ". d .";gap:6px;justify-content:center;touch-action:manipulation}.pad button{height:56px;font-size:20px;color:var(--text);background:var(--panel2);border:1px solid #72598a;border-radius:14px}.up{grid-area:u}.left{grid-area:l}.right{grid-area:r}.down{grid-area:d}
+.foe img{width:100%;border-radius:12px;box-shadow:0 0 20px #e8b84a88;display:block}

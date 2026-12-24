@@ -47,18 +47,11 @@
         <div class="companion-hp"><span id="azureHp">80 PV</span><small>VITALIDAD</small></div>
       </section>
 
-      <section class="section">
-        <div class="section-heading">
-          <div><div class="eyebrow">REGIÓN ACTUAL</div><h2>El Bosque de Ceniza</h2></div>
-          <span class="location-mark">◆ ZONA 01</span>
-        </div>
-        <div class="scene-card">
-          <div class="scene-moon">☾</div>
-          <div class="scene-copy">
-            <p>Los árboles se retuercen bajo una niebla gris. Algo observa desde las ruinas.</p>
-            <span class="tag muted">PELIGRO MODERADO</span>
-          </div>
-        </div>
+      <section class="section" id="world">
+        <div class="section-heading"><h2>Bosque de Ceniza</h2></div>
+        <canvas id="map" width="352" height="352" aria-label="Mapa del bosque"></canvas>
+        <p id="hint">Busca el santuario en ruinas, al norte.</p>
+        <div class="pad"><button data-d="0,-1" class="up" aria-label="Arriba">▲</button><button data-d="-1,0" class="left" aria-label="Izquierda">◀</button><button data-d="1,0" class="right" aria-label="Derecha">▶</button><button data-d="0,1" class="down" aria-label="Abajo">▼</button></div>
       </section>
 
       <section class="section battle">
