@@ -220,8 +220,8 @@ newFoe = function(){
     hp: Math.round(hp * (rare ? 1.5 : 1)), maxHp: Math.round(hp * (rare ? 1.5 : 1)),
     attack: Math.round((6 + lvl * 1.55) * (rare ? 1.25 : 1)), skill: e.skill,
     element: e.element, level: lvl, entryId: e.id, hue: e.hue,
-    exp: Math.round((16 + lvl * 7) * (rare ? 2.5 : 1)),
-    gold: Math.round((8 + lvl * 4) * (rare ? 2.5 : 1)),
+    exp: Math.round((16 + lvl * 7) * (1 + (e.species % 7) * .12) * (rare ? 2.5 : 1)),
+    gold: Math.round((8 + lvl * 4) * (1 + (e.species % 5) * .15) * (rare ? 2.5 : 1)),
     loot: e.loot, lootChance: rare ? .8 : e.lootChance, rare: !!rare, zone,
   };
 };
