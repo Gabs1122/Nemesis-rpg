@@ -46,13 +46,15 @@ function draw(){
  const bridge = Math.hypot(w.x-760, w.y-528) < 90;
  if(bridge){ c.fillStyle="#0006"; c.beginPath();
    c.ellipse((w.x-ox)*k,(w.y-oy)*k,26*k,7*k,0,0,7); c.fill(); }
- const fgImg = w.map==="forest" ? (typeof FOREST_FG!=="undefined" ? FOREST_FG : null) : w.map==="village" ? (typeof PUERTO_FG!=="undefined" ? PUERTO_FG : null) : w.map==="jade" ? (typeof JADE_FG!=="undefined" ? JADE_FG : null) : w.map==="lago" ? (typeof LAGO_FG!=="undefined" ? LAGO_FG : null) : w.map==="desierto" ? (typeof DESIERTO_FG!=="undefined" ? DESIERTO_FG : null) : w.map==="ciudadela" ? (typeof CIUDADELA_FG!=="undefined" ? CIUDADELA_FG : null) : (typeof ARENA_FG!=="undefined" ? ARENA_FG : null);
+ const fgImg = w.map==="forest" ? (typeof FOREST_FG!=="undefined" ? FOREST_FG : null) : w.map==="village" ? (typeof PUERTO_FG!=="undefined" ? PUERTO_FG : null) : w.map==="jade" ? (typeof JADE_FG!=="undefined" ? JADE_FG : null) : w.map==="lago" ? (typeof LAGO_FG!=="undefined" ? LAGO_FG : null) : w.map==="desierto" ? (typeof DESIERTO_FG!=="undefined" ? DESIERTO_FG : null) : w.map==="ciudadela" ? (typeof CIUDADELA_FG!=="undefined" ? CIUDADELA_FG : null) : w.map==="cordillera" ? (typeof CORDILLERA_FG!=="undefined" ? CORDILLERA_FG : null) : (typeof ARENA_FG!=="undefined" ? ARENA_FG : null);
  if(fgImg && fgImg.complete && fgImg.naturalWidth) { c.save();c.globalAlpha=.55;c.drawImage(fgImg,ox,oy,vw,vh,0,0,cv.width,cv.height);c.restore(); }
  if(false && typeof FOREST_FG!=="undefined" && FOREST_FG.complete && FOREST_FG.naturalWidth) c.save();c.globalAlpha=.55;c.drawImage(FOREST_FG,ox,oy,vw,vh,0,0,cv.width,cv.height);c.restore();
 }
 drawMap=draw;
 function use(){
  const w=state.w;
+ if(w.map==="ciudadela"&&w.x>1210&&w.y>600){travel({map:"cordillera",x:150,y:650},"Cordillera Ancestral");return;}
+ if(w.map==="cordillera"&&w.x<130&&w.y>600){travel({map:"ciudadela",x:1200,y:650},"Ciudadela");return;}
  if(w.map==="desierto"&&w.x>1210&&w.y>600){travel({map:"ciudadela",x:150,y:650},"Ciudadela");return;}
  if(w.map==="ciudadela"&&w.x<130&&w.y>600){travel({map:"desierto",x:1200,y:650},"Desierto Rojo");return;}
  if(w.map==="lago"&&w.x>1210&&w.y>600){travel({map:"desierto",x:150,y:650},"Desierto Rojo");return;}
