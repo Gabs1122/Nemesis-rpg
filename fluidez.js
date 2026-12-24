@@ -52,3 +52,21 @@ setInterval(() => {
       el.textContent = el.textContent.replace(/Nv\. \d+/, "Nv. " + state.azureLevel);
   });
 }, 800);
+
+// Profundidad y lectura: sombra bajo personajes, viñeta suave,
+// textos que no vuelan y menú con scroll claro.
+const depthStyle = document.createElement("style");
+depthStyle.textContent = `
+  #world{box-shadow:inset 0 0 120px #000a}
+  #sheet{max-height:88dvh!important;overflow-y:auto!important;scrollbar-width:thin}
+  #toast{transition:opacity .4s}
+`;
+document.head.append(depthStyle);
+const prevToast = toast;
+toast = function(msg){
+  prevToast(msg);
+  const el = document.getElementById("toast");
+  if(el){ el.style.opacity = "1";
+    clearTimeout(el._fade);
+    el._fade = setTimeout(() => { el.style.opacity = "0"; }, 4200); }
+};
