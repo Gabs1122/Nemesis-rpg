@@ -34,8 +34,8 @@ function menu(){
  let list;
  if(!state.hp)list=[["Levantarse",()=>{state.hp=state.maxHp;state.essence=Math.max(state.essence,30);state.pos=null;leave();}]];
  else if(!state.enemy.hp)list=[["Volver al mapa",leave]];
- else if(view==="skill")list=[["Gula (15 esencia)",gula,state.essence<15],...state.skills.map(s=>[`${s} (10)`,()=>act(()=>{state.essence-=10;hit(30+state.level*3,s);}),state.essence<10]),["Volver",()=>go("main")]];
- else if(view==="item")list=[[`Poción: +40 PV (${state.items.potion})`,()=>act(()=>{state.items.potion--;state.hp=Math.min(state.maxHp,state.hp+40);log("Usas una poción.","OBJETO");}),!state.items.potion],[`Éter: +25 esencia (${state.items.ether})`,()=>act(()=>{state.items.ether--;state.essence+=25;log("Usas un éter.","OBJETO");}),!state.items.ether],["Volver",()=>go("main")]];
+ else if(view==="skill")list=[["Gula (15 MP)",gula,state.essence<15],...state.skills.map(s=>[`${s} (10)`,()=>act(()=>{state.essence-=10;hit(30+state.level*3,s);}),state.essence<10]),["Volver",()=>go("main")]];
+ else if(view==="item")list=[[`Poción: +40 PV (${state.items.potion})`,()=>act(()=>{state.items.potion--;state.hp=Math.min(state.maxHp,state.hp+40);log("Usas una poción.","OBJETO");}),!state.items.potion],[`Éter: +25 MP (${state.items.ether})`,()=>act(()=>{state.items.ether--;state.essence+=25;log("Usas un éter.","OBJETO");}),!state.items.ether],["Volver",()=>go("main")]];
  else list=[["⚔ Atacar",()=>act(()=>{state.essence+=3;hit(14+state.level*2,"Tu guadaña corta");})],["◉ Habilidad",()=>go("skill")],["✚ Objeto",()=>go("item")],["↩ Huir",()=>{log("Huyes del combate.");leave();}]];
  $("menu").replaceChildren(...list.map(([text,fn,off])=>{const b=document.createElement("button");b.className="action";b.textContent=text;b.disabled=busy||!!off;b.onclick=fn;return b;}));
 }
@@ -95,7 +95,7 @@ function step(dx,dy){
  const p=state.pos||{...START},x=p.x+dx,y=p.y+dy,t=grid[y][x],k=x+","+y;
  if(t==="T"||t==="r")return;
  if(t==="b"){if(!at(x,y)){state.got[k]=1;state.hp=Math.min(state.maxHp,state.hp+25);state.essence+=8;toast("Moras: +25 PV y +8 esencia");render();saveQuiet();}return;}
- if(t==="c"){if(!at(x,y)){state.got[k]=1;state.items.potion+=2;state.items.ether++;toast("Cofre: 2 pociones y 1 éter");render();saveQuiet();}return;}
+ if(t==="c"){if(!at(x,y)){state.got[k]=1;state.items.potion+=2;state.items.ether++;state.items.elixir++;toast("Cofre: 2 pociones, 1 éter y 1 elixir");render();saveQuiet();}return;}
  if(t==="B"&&!state.fenrirDown){fight(true);return;}
  state.pos={x,y};state.safe=(state.safe||0)-1;
  if(state.safe<=0&&t!=="f"&&Math.random()<.08){fight(false);return;}
@@ -116,7 +116,7 @@ function drawMap(){
   if(t==="c")icon(at(gx,gy)?"📭":"🎁",x,y);
   if(t==="B"&&!state.fenrirDown){dot(x+16,y+16,16,"#ffcc4477");icon("🐺",x,y);}
  }
- const x=(p.x-ox)*S,y=(p.y-oy)*S;dot(x+16,y+16,14,"#c9a0ff55");icon("🐈‍⬛",x,y);
+ const x=(p.x-ox)*S,y=(p.y-oy)*S;dot(x+16,y+16,14,"#c9a0ff55");if(typeof art!=="undefined"&&art.naturalWidth)c.drawImage(art,(state.heroForm||0)*240,0,240,320,x+1,y-9,30,40);else icon("🐈‍⬛",x,y);
 }
 document.querySelectorAll(".pad button").forEach(b=>b.onclick=()=>step(...b.dataset.d.split(",").map(Number)));
 mapReady=true;screen();render();
