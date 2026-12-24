@@ -188,7 +188,7 @@ for(const k of Object.keys(state.seen2 || {})){
 }
 function zonePool(zone, rare){
   const z = ZONE_INFO[zone] || ZONE_INFO.forest;
-  const lo = z.min - 1, hi = rare ? z.max + 6 : z.max + 2;
+  const lo = z.min - 1, hi = rare ? z.max + 1 : z.max;
   let pool = BESTIARIO.filter(e => e.level >= lo && e.level <= hi && (!rare || e.level > z.max + 1));
   if(pool.length < 14) // zonas altas: ensancha hacia abajo para no repetir siempre las mismas
     pool = BESTIARIO.filter(e => e.level >= lo - 5 && e.level <= hi && (!rare || e.level > z.max + 1));
@@ -207,10 +207,13 @@ newFoe = function(){
   const e = pool[Math.floor(Math.random() * pool.length)];
   const img = entryImg(e);
   state.seen3[e.id] = 1;
-  // En zonas altas, las especies se presentan como ejemplares más fuertes:
-  // el nivel del encuentro nunca baja del recomendado de la zona.
+  // Nivel del encuentro justo: dentro del rango de la zona y cerca del
+  // nivel del jugador (±1; los raros ★, +1 extra como mucho). Nada de
+  // monstruos de nivel 6 contra un jugador de nivel 1 en el bosque inicial.
   const z = ZONE_INFO[zone] || ZONE_INFO.forest;
-  const lvl = Math.min(z.max + 2, Math.max(e.level, z.min));
+  const swing = Math.floor(Math.random() * 3) - 1; // -1, 0 o +1
+  const target = state.level + swing + (rare ? 1 : 0);
+  const lvl = Math.max(z.min, Math.min(z.max + (rare ? 1 : 0), target));
   const hp = Math.round((42 + lvl * 15) * (1 + (e.species % 5) * .06));
   state.enemy = {
     name: (rare ? "★ " : "") + e.name, icon: img ? "" : "👾", img,
