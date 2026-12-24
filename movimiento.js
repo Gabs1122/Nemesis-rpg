@@ -80,8 +80,8 @@
     .battle #partyBox .prow{grid-template-columns:1fr auto auto!important;
       border-bottom:1px solid #ffffff26;padding:3px 2px}
     .battle .menu{grid-template-columns:1fr 1fr!important}
-    #objectiveHud{margin-left:58px}
-    #ringBtn{left:42%}
+    #objectiveHud{transform:translateX(58px);max-width:52dvw}
+    #ringBtn{left:38%}
   `;
   document.head.append(css2);
   const ring = document.createElement("button");
