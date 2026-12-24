@@ -91,3 +91,17 @@ fight = function(boss){
   }
   return r;
 };
+
+// Aguante aplicado en vivo y panel siempre dentro de pantalla.
+setInterval(() => {
+  const sh = document.getElementById("sheet");
+  if(sh && sh.innerHTML){ sh.style.width = "min(92vw,520px)";
+    sh.style.maxWidth = "92vw"; sh.style.overflowX = "hidden";
+    sh.style.left = "50%"; sh.style.transform = "translateX(-50%)"; }
+  if(state.inBattle && state.enemy && !state.enemy.boss && !state.enemy._tanky){
+    state.enemy._tanky = 1;
+    state.enemy.maxHp = Math.round(state.enemy.maxHp * 2.2);
+    state.enemy.hp = state.enemy.maxHp;
+    if(typeof render === "function") render();
+  }
+}, 350);
