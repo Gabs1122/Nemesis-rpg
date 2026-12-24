@@ -280,7 +280,7 @@ loop = function(now){
       if(tryMove(m, w, dx, dy, s)){
         walked += s;
         trail.push({x:w.x, y:w.y});
-        if(trail.length > 16) trail.shift();
+        if(trail.length > 7) trail.shift();
         tickEncounters();
         if(now - saved > 1000){ saved = now; saveQuiet(); }
       } else if(target && !iv){

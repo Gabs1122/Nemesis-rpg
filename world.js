@@ -81,7 +81,7 @@ function loop(now){
   if(dx||dy){
    const s=dt*.13,nx=w.x+dx*s,ny=w.y+dy*s*.85;let moved=true;
    if(walkable(m,nx,ny)){w.x=nx;w.y=ny;}else if(dx&&walkable(m,nx,w.y))w.x=nx;else if(dy&&walkable(m,w.x,ny))w.y=ny;else moved=false;
-   if(moved){walked+=s;trail.push({x:w.x,y:w.y});if(trail.length>16)trail.shift();use();if(now-saved>1000){saved=now;saveQuiet();}}
+   if(moved){walked+=s;trail.push({x:w.x,y:w.y});if(trail.length>7)trail.shift();use();if(now-saved>1000){saved=now;saveQuiet();}}
   }
   draw();
  }
