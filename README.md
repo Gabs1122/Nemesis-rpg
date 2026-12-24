@@ -32,10 +32,15 @@ antes de que El Vacío, Rey del Último Instante, detenga el mundo para siempre.
   América, Caribe, Brasil y bestiarios medievales) más su linaje elemental
   con tinte. Encuentros repartidos por bioma y nivel, con raros ★ de mejor
   botín.
-- **38 jefes**: 12 principales, 20 minijefes, 5 ocultos con condición
-  secreta y pista en el diario, y 1 jefe final. Patrones propios (furia,
-  regeneración, escudo, estallido de grupo), recompensa única la primera vez
-  y rejugables después.
+- **44 jefes**: 14 principales (12 con sprite original creado desde la
+  historia — Custodio del Instante, Tejedora del Destino, Devorador del
+  Nexo, General del Vacío… — más Fenrir e hidra), 24 minijefes de las
+  mejores criaturas mitológicas (Tiamat, Azi Dahaka, Quetzalcóatl, Pele,
+  Kanaloa, Amarok…), 5 ocultos originales con condición secreta y pista en
+  el diario (Chronos Roto, Azure Primigenia, Nero Sellado, Núcleo Ancestral
+  y Gula Primordial) y 1 jefe final original, El Vacío. Patrones propios
+  (furia, regeneración, escudo, estallido de grupo), recompensa única la
+  primera vez y rejugables después.
 - **Grupo jugable**: Nero, Azure (autónoma) y un compañero elegible entre
   Yuna, sacerdotisa kitsune sanadora; Rurik, guerrero muro de la mina; y
   Noa, exploradora del desierto. Cada uno con nivel, EXP, vínculo, elemento

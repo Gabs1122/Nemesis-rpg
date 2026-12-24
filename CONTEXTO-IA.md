@@ -55,7 +55,7 @@ el mismo commit.
 No hay módulos: los scripts se cargan en orden en `index.html` y cada capa
 parchea funciones de la anterior. Orden: `app.js` → `bestiary.js` → `hero.js`
 → `world.js` → `ui.js` → `maps.js` → `npcs.js` → `cronicas.js` →
-`controles.js` → `sprites-nuevos.js` → `expansion.js` →
+`controles.js` → `sprites-nuevos.js` → `sprites-jefes.js` → `expansion.js` →
 `historia.js`.
 
 - `app.js`: estado base, combate, mapa de cuadrícula original, guardado.
@@ -299,8 +299,9 @@ mantener o cambiar cada sistema.
 - `expansion.js`: elementos (8) con tabla ×1,5/×0,6 y afinidades (Nero
   sombra, Azure luz); bestiario de **400 entradas** = 200 especies (50
   clásicas + 150 con sprite único) × base + 1 linaje elemental con tinte;
-  encuentros por bioma/nivel recomendado con raros ★; **38 jefes** (12
-  principales, 20 minijefes, 5 ocultos con pista, 1 final: El Vacío) con
+  encuentros por bioma/nivel recomendado con raros ★; **44 jefes** (14
+  principales, 24 minijefes mitológicos, 5 ocultos con pista, 1 final:
+  El Vacío) con
   patrones (furia, regeneración, escudo, estallido), recompensa única y
   rejugables; compañeros **Yuna** (sanadora, Ciudadela), **Rurik** (muro,
   mina) y **Noa** (filo veloz, desierto) con nivel/EXP/vínculo — grupo
@@ -336,3 +337,13 @@ mantener o cambiar cada sistema.
 - Qué probar en el móvil: legibilidad FF6 en vertical, tamaño de sprites
   nuevos en combate, marcas de jefe y botón A, caja de grupo PV/PM/ATB,
   dificultad por acto y si el grupo Nero+Azure+1 se siente bien.
+
+- Jefes originales (decisión del creador): principales, ocultos y final con
+  sprite creado desde la historia en `sprites-jefes.js` (2 hojas: 4×3 con
+  12 principales y 3×2 con final + 5 ocultos, 1024px WebP en data URI,
+  ~279 KB); minijefes con las mejores criaturas mitológicas nuevas.
+  18 jefes con sprite original nuevo + Fenrir/hidra existentes = 14
+  principales, 5 ocultos (Chronos Roto, Azure Primigenia, Nero Sellado,
+  Núcleo Ancestral, Gula Primordial) y El Vacío final. Revertir igual que
+  las demás capas (quitar de `index.html`/`sw.js` y subir caché; sin
+  `sprites-jefes.js` los jefes caen a icono genérico pero el juego sigue).

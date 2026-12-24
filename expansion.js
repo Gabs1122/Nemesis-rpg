@@ -223,52 +223,59 @@ newFoe = function(){
   };
 };
 
-// ---------- Jefes: 12 principales + 20 minijefes + 5 ocultos + 1 final ----------
+// ---------- Jefes: 14 principales + 24 minijefes + 5 ocultos + 1 final ----------
 // [id, nombre, tipo, zona, nivel, elemento, sprite, habilidad, patrón, fragmento]
 // sprite: "b<i>" = bestiario clásico, "n<i>" = especie nueva (0-49).
 const BOSS_DATA = [
-  // Principales (los de fragmento llevan el número de fragmento de Chronos)
+  // Principales con sprite original creado desde la historia (sprites-jefes.js,
+  // hoja 0) + Fenrir e hidra existentes. Fragmento = número de Chronos.
   ["fenrir","Fenrir Ancestral","jefe","arena",12,"luz","b0","Aullido dorado","furia",1],
   ["hidra","Hidra de Chronos","jefe","ruins",14,"tierra","b21","Veneno de las nueve cabezas","regen",2],
-  ["quetzal-jade","Quetzal de Jade","jefe","jade",10,"viento","b1","Vendaval de plumas de jade","estallido",0],
-  ["roc-sol","Roc del Puerto del Sol","jefe","sol",12,"fuego","n67","Picado solar","furia",0],
-  ["rey-nunca","El Rey que Nunca Existió","jefe","castle",16,"sombra","b42","Decreto borrado","escudo",3],
-  ["arana-arenas","Araña de las Arenas Eternas","jefe","desert",18,"tierra","n7","Red de instantes","regen",4],
-  ["leviatan-luna","Leviatán del Lago de la Luna","jefe","lago",17,"agua","b39","Marea de luna llena","estallido",0],
-  ["eco-azure","Eco de Azure","jefe","ice",20,"hielo","b45","Aullido que recuerda","furia",5],
-  ["behemoth-aridas","Behemoth de las Tierras Áridas","jefe","aridas",22,"tierra","b3","Terremoto de sed","escudo",0],
-  ["fafnir-cordillera","Fafnir de la Cordillera","jefe","cordillera",24,"fuego","b49","Aliento del tesoro","furia",6],
-  ["guardian-nexo","Guardián del Nexo","jefe","sombras",28,"sombra","n32","Umbral devorador","estallido",7],
-  ["kirin-ancestral","Kirin Ancestral","jefe","ancestral",30,"luz","b4","Juicio sereno","regen",0],
-  // Minijefes: guardianes y cacerías
+  ["arana-monstruosa","Araña Monstruosa del Bosque de Ceniza","jefe","forest",9,"sombra","j0-9","Red de fases lunares","regen",0],
+  ["raiz-origen","Raíz del Origen","jefe","jade",11,"tierra","j0-4","Corazón de savia dorada","regen",0],
+  ["eco-chronos","Eco de Chronos","jefe","ruins",15,"luz","j0-1","Reloj que se muerde la cola","estallido",0],
+  ["rey-nunca","Rey Sin Nombre del Castillo","jefe","castle",16,"sombra","j0-8","Decreto borrado","escudo",0],
+  ["guardian-umbral","Guardián del Umbral","jefe","castle",17,"sombra","j0-2","Puerta de estrellas","escudo",3],
+  ["custodio-instante","Custodio del Instante","jefe","desert",18,"rayo","j0-0","Arena que cae hacia arriba","furia",4],
+  ["leviatan-luna","Leviatán del Lago de la Luna","jefe","lago",17,"agua","j0-10","Marea de luna llena","estallido",0],
+  ["sacerdotisa-luna","Sacerdotisa de la Luna","jefe","ice",20,"luz","j0-5","Guadaña creciente","furia",5],
+  ["tejedora-destino","Tejedora del Destino","jefe","cordillera",24,"sombra","j0-3","Hilos de lo que será","estallido",6],
+  ["dragon-cordillera","Dragón de la Cordillera Ancestral","jefe","cordillera",25,"hielo","j0-11","Espinas de cristal","furia",0],
+  ["devorador-nexo","Devorador del Nexo","jefe","sombras",28,"sombra","j0-6","Fauces de almas","estallido",7],
+  ["general-vacio","General del Vacío","jefe","sombras",29,"sombra","j0-7","Capa de nada","escudo",0],
+  // Minijefes: las mejores criaturas mitológicas nuevas, guardianes/cacerías.
   ["mini-tanuki","Tanuki Tramposo","mini","forest",4,"tierra","n0","Engaño de hojas","furia",0],
   ["mini-kappa","Kappa del Puente","mini","village",5,"agua","n1","Agarre del río","regen",0],
-  ["mini-bakeneko","Bakeneko de Dos Colas","mini","forest",7,"sombra","n24","Zarpa espectral","furia",0],
-  ["mini-tengu","Tengu del Jade","mini","jade",8,"viento","n2","Abanico de tormenta","estallido",0],
   ["mini-oni","Oni del Puerto","mini","sol",10,"fuego","n3","Garrote ígneo","furia",0],
-  ["mini-gargola","Pazuzu de la Ciudadela","mini","city",11,"viento","n57","Viento de la peste","escudo",0],
   ["mini-yuki","Yuki-onna del Paso","mini","mines",12,"hielo","n4","Aliento de ventisca","estallido",0],
-  ["mini-jorogumo","Manananggal de las Ruinas","mini","ruins",12,"sombra","n72","Vuelo sin torso","regen",0],
-  ["mini-dokkaebi","Dokkaebi del Mercado","mini","city",12,"fuego","n20","Maza de la suerte","furia",0],
-  ["mini-raiju","Raiju de la Mina","mini","mines",13,"rayo","n10","Salto de centella","estallido",0],
-  ["mini-bastet","Bastet del Templo","mini","desert",13,"luz","n26","Zarpa solar","furia",0],
-  ["mini-ahuizotl","Ahuizotl del Lago","mini","lago",14,"agua","n36","Mano de la cola","regen",0],
-  ["mini-nagual","Nagual del Castillo","mini","castle",15,"sombra","n37","Forma robada","furia",0],
-  ["mini-sobek","Sobek de las Arenas","mini","aridas",16,"agua","n27","Mandíbula del Nilo seco","escudo",0],
   ["mini-gumiho","Gumiho de Nueve Colas","mini","jade",16,"luz","n21","Fuego de zorro","estallido",0],
-  ["mini-camatzotz","Camazotz de la Gruta","mini","ice",17,"sombra","n34","Ala de obsidiana","furia",0],
+  ["mini-anubis","Anubis del Desierto","mini","desert",18,"sombra","n25","Juicio del corazón","furia",0],
+  ["mini-quetzalcoatl","Quetzalcóatl de Jade","mini","jade",19,"viento","n31","Serpiente emplumada","estallido",0],
+  ["mini-ahpuch","Ah Puch del Reino","mini","sombras",22,"sombra","n33","Aliento de muerte","furia",0],
+  ["mini-camazotz","Camazotz de la Gruta","mini","ice",17,"sombra","n34","Ala de obsidiana","furia",0],
+  ["mini-garuda","Garuda del Puerto del Sol","mini","sol",18,"viento","n38","Garra del amanecer","furia",0],
   ["mini-naga","Naga del Lago Profundo","mini","lago",18,"agua","n39","Espiral de mareas","regen",0],
-  ["mini-bulgasari","Bulgasari Devorador de Hierro","mini","cordillera",19,"tierra","n22","Mordisco de forja","escudo",0],
   ["mini-rakshasa","Rakshasa del Reino","mini","sombras",22,"sombra","n40","Ilusión carnívora","furia",0],
   ["mini-asura","Asura de la Cordillera","mini","cordillera",23,"fuego","n41","Seis brazos de guerra","estallido",0],
-  // Ocultos: condición secreta con pista en el diario
-  ["oculto-lobo","Lobo Sin Luna","oculto","lago",18,"hielo","n102","Aullido sin luna","furia",0],
-  ["oculto-madre","Madre de las Moras","oculto","forest",9,"tierra","b46","Raíces dulces","regen",0],
-  ["oculto-forjador","Forjador Oscuro","oculto","mines",16,"fuego","b29","Martillo del abismo","escudo",0],
-  ["oculto-reina","Reina Ajolote","oculto","lago",15,"agua","b32","Corona de branquias","regen",0],
-  ["oculto-espejo","Nero del Espejo","oculto","ancestral",27,"sombra","n24","Tu propia guadaña","furia",0],
-  // Final
-  ["vacio","El Vacío, Rey del Último Instante","final","sombras",32,"sombra","b41","El Último Instante","estallido",0],
+  ["mini-impundulu","Impundulu de la Tormenta","mini","cordillera",19,"rayo","n48","Pájaro relámpago","estallido",0],
+  ["mini-azi","Azi Dahaka de las Áridas","mini","aridas",20,"fuego","n55","Tres cabezas de mentira","furia",0],
+  ["mini-tiamat","Tiamat de las Tierras Áridas","mini","aridas",22,"agua","n60","Madre de monstruos","regen",0],
+  ["mini-bakunawa","Bakunawa Devorador de Lunas","mini","lago",20,"agua","n74","Bocado a la luna","estallido",0],
+  ["mini-kanaloa","Kanaloa del Puerto del Sol","mini","sol",19,"agua","n85","Tentáculos del abismo","regen",0],
+  ["mini-pele","Pele del Volcán Dormido","mini","aridas",19,"fuego","n86","Cabello de lava","estallido",0],
+  ["mini-amarok","Amarok de la Gruta","mini","ice",16,"hielo","n102","Caza solitaria","furia",0],
+  ["mini-trueno","Pájaro de Trueno","mini","cordillera",20,"rayo","n106","Trueno de alas","estallido",0],
+  ["mini-mishipeshu","Mishipeshu del Lago","mini","lago",18,"agua","n108","Pantera de las aguas","furia",0],
+  ["mini-boitata","Boitatá del Bosque","mini","forest",15,"fuego","n123","Serpiente de fuego","furia",0],
+  ["mini-mapinguari","Mapinguari de Jade","mini","jade",18,"tierra","n124","Boca en el vientre","escudo",0],
+  // Ocultos originales (hoja 1): condición secreta con pista en el diario.
+  ["oculto-chronos","Chronos Roto","oculto","ancestral",31,"luz","j1-1","Arena de dios","regen",0],
+  ["oculto-azure","Azure Primigenia","oculto","lago",29,"luz","j1-2","Aullido galaxia","estallido",0],
+  ["oculto-nero","Nero Sellado","oculto","ancestral",30,"sombra","j1-3","Tu propia guadaña","furia",0],
+  ["oculto-nucleo","Núcleo Ancestral","oculto","ancestral",33,"sombra","j1-4","Corazón de antes del tiempo","escudo",0],
+  ["oculto-gula","Gula Primordial","oculto","sombras",32,"sombra","j1-5","Fauces de estrellas","estallido",0],
+  // Final original (hoja 1, celda 0).
+  ["vacio","El Vacío, Rey del Último Instante","final","sombras",32,"sombra","j1-0","El Último Instante","estallido",0],
 ];
 const FRAGMENT_NAMES = {1:"Luna",2:"Eco",3:"Umbral",4:"Instante",5:"Origen",6:"Destino",7:"Nexo"};
 const FRAGMENT_POWER = {
@@ -278,19 +285,19 @@ const FRAGMENT_POWER = {
   7:"Nexo: compañeros +20% de daño y el vínculo crece el doble",
 };
 const HIDDEN_HINTS = {
-  "oculto-lobo":"Dicen que un lobo sin luna solo se muestra a quien Azure ama de verdad. (Vínculo con Azure alto, junto al Lago de la Luna.)",
-  "oculto-madre":"La recolectora jura que las moras tienen madre, y que despierta tras muchas cacerías en el bosque.",
-  "oculto-forjador":"Borin murmura que un forjador oscuro solo respeta una katana bien templada. (Mejora tu katana y busca en la mina.)",
-  "oculto-reina":"En el Lago de la Luna coronan a quien ha devorado muchas almas. (Almas absorbidas.)",
-  "oculto-espejo":"En el Santuario Ancestral, tu reflejo espera a que reúnas casi todos los fragmentos.",
+  "oculto-chronos":"En el Santuario Ancestral, un dios de mármol agrietado espera a que reúnas los 7 fragmentos.",
+  "oculto-azure":"Dicen que Azure tiene una forma primigenia que solo se muestra a quien la ama de verdad. (Vínculo con Azure muy alto, junto al Lago de la Luna.)",
+  "oculto-nero":"En el Santuario Ancestral, tu yo sellado espera a que reúnas casi todos los fragmentos.",
+  "oculto-nucleo":"Tras caer El Vacío, algo más antiguo que Chronos late bajo el Santuario Ancestral.",
+  "oculto-gula":"Gula existía antes que Chronos. Si devoras suficientes almas, su forma primordial vendrá a reclamarte. (Muchas almas absorbidas, en el Reino de las Sombras.)",
 };
 function hiddenUnlocked(id){
   switch(id){
-    case "oculto-lobo": return state.bond >= 50;
-    case "oculto-madre": return state.kills >= 50;
-    case "oculto-forjador": return state.weapon >= 4;
-    case "oculto-reina": return state.souls >= 25;
-    case "oculto-espejo": return state.quest.fragments.length >= 6;
+    case "oculto-chronos": return state.quest.fragments.length >= 7;
+    case "oculto-azure": return state.bond >= 80;
+    case "oculto-nero": return state.quest.fragments.length >= 6;
+    case "oculto-nucleo": return !!state.bossesDone.vacio;
+    case "oculto-gula": return state.souls >= 60;
     default: return true;
   }
 }
@@ -327,8 +334,29 @@ function bossLockReason(b){
   if(b.kind === "oculto") return HIDDEN_HINTS[b.id] || "Condición secreta.";
   return "";
 }
+const bossSheetImgs = (typeof SPRITES_JEFES !== "undefined" ? SPRITES_JEFES : [])
+  .map(src => { const im = new Image(); im.src = src; return im; });
+const BOSS_GRID = [[4,3],[3,2]]; // [columnas, filas] por hoja
+const bossSpriteCache = {};
+function bossSprite(sheet, cell){
+  const key = sheet + "-" + cell;
+  if(bossSpriteCache[key]) return bossSpriteCache[key];
+  const im = bossSheetImgs[sheet];
+  if(!im || !im.complete || !im.naturalWidth) return "";
+  const [cols, rows] = BOSS_GRID[sheet];
+  const cw = Math.floor(im.naturalWidth / cols), ch = Math.floor(im.naturalHeight / rows);
+  const c = document.createElement("canvas");
+  c.width = cw; c.height = ch;
+  c.getContext("2d").drawImage(im, (cell % cols) * cw, Math.floor(cell / cols) * ch,
+    cw, ch, 0, 0, cw, ch);
+  return bossSpriteCache[key] = c.toDataURL();
+}
 function bossImg(b){
   if(b.id === "fenrir") return "fenrir.jpg";
+  if(b.spr[0] === "j"){
+    const [sheet, cell] = b.spr.slice(1).split("-").map(Number);
+    return bossSprite(sheet, cell);
+  }
   const n = +b.spr.slice(1);
   return b.spr[0] === "n"
     ? newSprite(Math.floor(n / 25), n % 25)
