@@ -169,3 +169,11 @@ setInterval(() => {
      && !ally.querySelector("img"))
     ally.innerHTML = `<img src="${azPic()}" alt=""><b>Azure</b>`;
 }, 200);
+
+// Profundidad visual: sombras suaves y atmósfera por zona.
+const depth2 = document.createElement("style");
+depth2.textContent = `
+  #world canvas{filter:saturate(1.08) contrast(1.04)}
+  #hero img,#ally img{filter:drop-shadow(0 6px 6px #0009)}
+`;
+document.head.append(depth2);
