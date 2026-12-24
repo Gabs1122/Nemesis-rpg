@@ -153,3 +153,18 @@ setInterval(() => {
     .fighter img{mix-blend-mode:screen;background:transparent!important}
   `;
   document.head.append(foeStyle);
+
+  const foeStyle2 = document.createElement("style");
+  foeStyle2.textContent = `
+    .battle .stage{isolation:auto!important}
+    .battle .foe{z-index:auto!important;position:static!important}
+    #foeIcon{position:static!important}
+    #foeIcon img{height:min(48dvh,380px)!important;width:auto!important;
+      max-width:66vw!important;mix-blend-mode:screen!important}
+    body.in-battle #musicBtn{display:none!important}
+  `;
+  document.head.append(foeStyle2);
+  setInterval(() => {
+    const pb = document.getElementById("partyBox");
+    if(pb && pb.textContent.includes("MP")) pb.innerHTML = pb.innerHTML.replace(/\bMP\b/g, "PM");
+  }, 700);
