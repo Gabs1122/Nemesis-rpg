@@ -114,3 +114,38 @@
   }, 500);
   setTimeout(() => clearInterval(obs), 60000);
 })();
+
+// Escena de aparición: Nero despierta, Azure habla y aprendes a moverte.
+(function(){
+  const SCENE = [
+    ["🌑","Oscuridad. Un latido. Otro. El suelo frío del Bosque de Ceniza bajo tu espalda."],
+    ["🐈‍⬛","Nero abre los ojos. No recuerda su nombre… solo una guadaña y un hambre antigua: Gula."],
+    ["🐺","Azure: «Por fin despiertas, Segador. Te he esperado bajo esta luna más tiempo del que recuerdas.»"],
+    ["🐺","Azure: «El anciano Oren te busca en Puerto Lunaria. Él sabe qué son los fragmentos… y por qué te persiguen.»"],
+    ["🎮","Muévete con el joystick. Pulsa A para hablar e interactuar. Tu objetivo siempre estará arriba."],
+    ["☽","Azure: «Vamos, Nero. La luna se está apagando.»"],
+  ];
+  window.playIntroScene = function(done){
+    let i = 0;
+    const el = document.createElement("div"); el.id = "cine";
+    document.body.append(el);
+    const render = () => {
+      el.innerHTML = `<button class="skip">Saltar ≫</button><div class="art">${SCENE[i][0]}</div>`
+        + `<p>${SCENE[i][1]}</p><button class="next">${i === SCENE.length-1 ? "⚔ Tomar el control" : "Seguir"}</button>`
+        + `<small>${i+1} / ${SCENE.length}</small>`;
+      el.querySelector(".next").onclick = () => { i++; if(i >= SCENE.length){ el.remove(); done(); } else render(); };
+      el.querySelector(".skip").onclick = () => { el.remove(); done(); };
+    };
+    render();
+  };
+  // Tras la cinemática, si es la primera vez, escena de aparición.
+  const obs = setInterval(() => {
+    if(!state.cineVista || state.introVista) return;
+    if(document.getElementById("inicio") || document.getElementById("cine")) return;
+    clearInterval(obs);
+    playIntroScene(() => {
+      state.introVista = 1; saveQuiet();
+      toast("🎯 Objetivo: habla con el anciano Oren en Puerto Lunaria");
+    });
+  }, 800);
+})();
