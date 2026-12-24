@@ -15,6 +15,9 @@ function battleBackground(){
   const name = (state.enemy && state.enemy.name) || "";
   if(/Vacío|Ouroboros|Chronos Roto|Núcleo Ancestral/.test(name)) bg = [1,5];
   const [sheet, cell] = bg;
+  const key = sheet + "-" + cell;
+  if(stage.dataset.bg === key) return; // sin parpadeo: solo cambia al cambiar de zona
+  stage.dataset.bg = key;
   const col = cell % 3, row = Math.floor(cell / 3);
   stage.style.backgroundImage = `url(${BATTLE_BG_SHEETS[sheet]})`;
   stage.style.backgroundSize = "300% 200%";

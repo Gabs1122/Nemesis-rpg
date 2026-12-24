@@ -55,7 +55,7 @@
       display:flex;flex-direction:column;box-sizing:border-box;overflow:auto}
     .battle .stage{flex:1 1 auto;min-height:38dvh;width:100%;box-sizing:border-box}
     .fighter img{width:clamp(42px,12vw,64px)!important;height:auto!important;max-height:18dvh;object-fit:contain!important}
-    .foe img{width:min(64vw,340px)!important;height:auto!important;max-height:44dvh;object-fit:contain!important}
+    .foe img{width:auto!important;height:min(46dvh,360px)!important;max-width:64vw!important;object-fit:contain!important}
     .menu button{min-height:clamp(46px,7dvh,60px);font-size:clamp(13px,3.8vw,16px)}
     #sheet{width:min(94dvw,560px);max-height:92dvh;box-sizing:border-box;font-size:clamp(14px,4vw,17px)}
     #sheet button{min-height:48px;font-size:clamp(14px,4vw,16px)}
@@ -125,3 +125,13 @@
   // Espera a que el resto de capas termine de cargar antes de abrir.
   setTimeout(show, 600);
 })();
+
+  // Azure y Nero siempre con sprite en batalla, aunque el arte cargue tarde.
+  setInterval(() => {
+    if(!state.inBattle || typeof pic !== "function") return;
+    const hero = document.getElementById("hero"), ally = document.getElementById("ally");
+    if(hero && !hero.querySelector("img") && pic(0, state.heroForm))
+      hero.innerHTML = `<img src="${pic(0, state.heroForm)}" alt=""><b>Nero</b>`;
+    if(ally && !ally.querySelector("img") && azPic())
+      ally.innerHTML = `<img src="${azPic()}" alt=""><b>Azure</b>`;
+  }, 600);

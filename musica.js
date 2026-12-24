@@ -12,9 +12,9 @@
   // y carácter instrumental.
   const THEMES = {
     menu:    {bpm:66,  root:220.00, scale:[0,1,5,7,8],  chords:[0,3,2,4], lead:"harmonica",
-              melody:[0,-1,2,-1,4,-1,3,2, 1,-1,0,-1,-1,-1,-1,-1]},
+              melody:[0,-1,2,-1,4,-1,3,2, 1,-1,0,-1,2,-1,-1,-1, 0,-1,2,-1,4,-1,5,4, 3,2,1,-1,0,-1,-1,-1]},
     bosque:  {bpm:76,  root:196.00, scale:[0,2,3,7,9],  chords:[0,2,3,1], lead:"koto",
-              melody:[4,-1,3,2, 0,-1,2,-1, 3,-1,2,1, 0,-1,-1,-1]},
+              melody:[4,-1,3,2, 0,-1,2,-1, 3,-1,2,1, 0,-1,-1,-1, 4,-1,3,2, 5,-1,4,3, 2,-1,1,2, 0,-1,-1,-1]},
     pueblo:  {bpm:92,  root:261.63, scale:[0,2,4,7,9],  chords:[0,3,1,4], lead:"harmonica",
               melody:[0,2,4,-1, 3,2,1,-1, 0,2,3,-1, 2,1,0,-1]},
     lago:    {bpm:60,  root:174.61, scale:[0,1,5,7,8],  chords:[0,2,4,3], lead:"flauta",
@@ -26,7 +26,7 @@
     batalla: {bpm:132, root:164.81, scale:[0,2,3,7,8],  chords:[0,0,3,4], lead:"koto", drums:true,
               melody:[0,0,2,0, 3,2,0,-1, 0,0,4,3, 2,1,0,-1]},
     jefe:    {bpm:142, root:146.83, scale:[0,1,5,7,8],  chords:[0,4,3,4], lead:"harmonica", drums:true, taiko:true,
-              melody:[4,-1,4,3, 2,-1,1,2, 4,-1,3,2, 1,0,1,-1]},
+              melody:[4,-1,4,3, 2,-1,1,2, 4,-1,3,2, 1,0,1,-1, 5,-1,4,3, 4,-1,2,3, 1,-1,2,1, 0,-1,1,-1]},
     zodiaco: {bpm:72,  root:233.08, scale:[0,2,4,6,9],  chords:[0,2,4,1], lead:"flauta",
               melody:[0,-1,2,4, -1,3,-1,2, 4,-1,-1,3, 2,-1,0,-1]},
   };
@@ -93,8 +93,9 @@
       const chordDeg = t.chords[bar];
       const chordSemi = t.scale[chordDeg % t.scale.length] + 12 * Math.floor(chordDeg / t.scale.length);
       if(step % 16 === 0) pad(nextTime, t.root, chordSemi, spb * 16);
+      if(step % 4 === 2) tone(nextTime, freq(t.root, chordSemi + [0,7,12,16][(step>>2)%4]), spb*1.6, "triangle", 0.045); // arpegio de arpa
       if(step % 8 === 0) tone(nextTime, freq(t.root / 2, chordSemi), spb * 7, "sine", 0.12); // bajo
-      const deg = t.melody[step % 16];
+      const deg = t.melody[step % t.melody.length];
       if(deg >= 0){
         const semi = t.scale[deg % t.scale.length] + 12 * Math.floor(deg / t.scale.length);
         leadNote(nextTime, freq(t.root, semi + 12), spb * 1.9, t.lead);
@@ -126,7 +127,11 @@
     ctx = new AC();
     master = ctx.createGain(); master.gain.value = 0.9;
     const comp = ctx.createDynamicsCompressor();
+    const echo = ctx.createDelay(1); echo.delayTime.value = 0.34;
+    const fb = ctx.createGain(); fb.gain.value = 0.32;
+    const wet = ctx.createGain(); wet.gain.value = 0.22;
     master.connect(comp).connect(ctx.destination);
+    master.connect(echo); echo.connect(fb).connect(echo); echo.connect(wet).connect(comp);
     current = null; play(wantedTheme());
   }
   // La música arranca con el primer toque, como exige el navegador.
