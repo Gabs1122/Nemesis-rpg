@@ -215,7 +215,7 @@ setInterval(() => {
       + "border-radius:10px;box-shadow:0 10px 34px #000c;font-size:17px;line-height:1.7";
     box.innerHTML = `<b>☽ ¡Victoria!</b><br>EXP ganada: <b>${e.exp || 0}</b>`
       + `<br>Oro ganado: <b>${e.gold || 0}</b>`
-      + (e.loot ? `<br>Objeto: <b>${e.loot}</b>` : "")
+      + (e.loot ? `<br>Objeto: <b>${({potion:"Poción",ether:"Éter",elixir:"Elixir lunar"})[e.loot] || e.loot}</b>` : "")
       + `<br><small>Nivel ${state.level} · Almas ${state.souls}</small>`;
     document.body.append(box);
     setTimeout(() => { box.remove(); victoryShown = false;

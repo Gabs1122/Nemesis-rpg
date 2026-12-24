@@ -44,3 +44,11 @@
     return prevLog(msg, tag);
   };
 })();
+
+// Azure: su nivel en pantalla siempre al día.
+setInterval(() => {
+  document.querySelectorAll(".prow, #partyBox div").forEach(el => {
+    if(/AZURE/.test(el.textContent))
+      el.textContent = el.textContent.replace(/Nv\. \d+/, "Nv. " + state.azureLevel);
+  });
+}, 800);
