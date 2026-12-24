@@ -46,6 +46,7 @@ state.bag = state.bag || {pocion:3, eter:2, baya_ceniza:2, antidoto:1};
 function grantItem(id, qty){
   if(!ITEMS[id]) return;
   state.bag[id] = (state.bag[id] || 0) + (qty || 1);
+  if(state.enemy) state.enemy.loot = ITEMS[id].n;
   toast(`${ITEMS[id].icon} Obtienes: ${ITEMS[id].n}`);
 }
 // Botín al vencer: material del elemento del enemigo y, a veces, consumible.
