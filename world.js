@@ -106,7 +106,6 @@ const worldRender=render;render=function(){
 render();
 // Fenrir recortado: sin marco, y corrige partidas guardadas con la imagen antigua
 const fenrirRender=render;render=function(){
- if(state.enemy.boss)state.enemy.img="fenrir.jpg";
  fenrirRender();
  const f=document.querySelector("#foeIcon img");if(f)f.style.boxShadow=state.enemy.boss?"none":"";
 };
