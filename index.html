@@ -95,8 +95,8 @@
   }catch(e){}
   // Actualización forzada una vez por versión: fuera caché antigua.
   try{
-    if(localStorage.getItem("nemesis-build")!=="59"){
-      localStorage.setItem("nemesis-build","59");
+    if(localStorage.getItem("nemesis-build")!=="60"){
+      localStorage.setItem("nemesis-build","60");
       const jobs=[];
       if("caches" in window)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))));
       if("serviceWorker" in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))));
@@ -107,7 +107,7 @@
   <script src="app.js"></script>
   <script src="bestiary.js"></script>
   <script src="hero.js"></script>
-  <script src="world.js?v=59"></script>
+  <script src="world.js?v=60"></script>
   <script src="ui.js"></script>
   <script src="maps.js"></script>
   <script src="npcs.js"></script>
@@ -119,20 +119,20 @@
   <script src="historia.js"></script>
   <script src="sprites-zodiaco.js"></script>
   <script src="zodiaco.js"></script>
-  <script src="movimiento.js?v=59"></script>
-  <script src="fondos.js?v=59"></script>
-  <script src="musica.js?v=59"></script>
-  <script src="objetos.js?v=59"></script>
-  <script src="equipo.js?v=59"></script>
-  <script src="secundarias.js?v=59"></script>
-  <script src="actividades.js?v=59"></script>
-  <script src="inicio.js?v=59"></script>
-  <script src="incognita.js?v=59"></script>
-  <script src="vinculo.js?v=59"></script>
-  <script src="mundo.js?v=59"></script>
-  <script src="evento-nochebuena.js?v=59"></script>
-  <script src="atributos.js?v=59"></script>
-  <script src="arana.js?v=59"></script>
-  <script src="fluidez.js?v=59"></script>
+  <script src="movimiento.js?v=60"></script>
+  <script src="fondos.js?v=60"></script>
+  <script src="musica.js?v=60"></script>
+  <script src="objetos.js?v=60"></script>
+  <script src="equipo.js?v=60"></script>
+  <script src="secundarias.js?v=60"></script>
+  <script src="actividades.js?v=60"></script>
+  <script src="inicio.js?v=60"></script>
+  <script src="incognita.js?v=60"></script>
+  <script src="vinculo.js?v=60"></script>
+  <script src="mundo.js?v=60"></script>
+  <script src="evento-nochebuena.js?v=60"></script>
+  <script src="atributos.js?v=60"></script>
+  <script src="arana.js?v=60"></script>
+  <script src="fluidez.js?v=60"></script>
 </body>
 </html>
