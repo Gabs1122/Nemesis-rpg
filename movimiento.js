@@ -263,3 +263,25 @@ setInterval(() => {
     if(typeof draw === "function") draw();
   }
 }, 800);
+
+// Animación de ataque estilo clásico: el personaje avanza hacia el enemigo,
+// golpea y vuelve a su sitio; el enemigo se sacude al recibir.
+const atkStyle = document.createElement("style");
+atkStyle.textContent = `
+  @keyframes atkLunge{0%{transform:translateX(0)}35%{transform:translateX(-46px) scale(1.08)}
+    55%{transform:translateX(-52px) scale(1.1)}100%{transform:translateX(0)}}
+  @keyframes foeShake{0%,100%{transform:scaleX(-1) translateX(0)}
+    25%{transform:scaleX(-1) translateX(10px)}55%{transform:scaleX(-1) translateX(-8px)}
+    80%{transform:scaleX(-1) translateX(5px)}}
+  .atk-lunge{animation:atkLunge .55s ease-in-out}
+  .foe-shake{animation:foeShake .45s ease-in-out}
+`;
+document.head.append(atkStyle);
+const prevHitAnim = hit;
+hit = function(dmg, source){
+  const heroImg = document.querySelector("#hero img");
+  const foeImg = document.querySelector("#foeIcon img");
+  if(heroImg){ heroImg.classList.remove("atk-lunge"); void heroImg.offsetWidth; heroImg.classList.add("atk-lunge"); }
+  if(foeImg){ foeImg.classList.remove("foe-shake"); void foeImg.offsetWidth; foeImg.classList.add("foe-shake"); }
+  return prevHitAnim(dmg, source);
+};

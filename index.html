@@ -95,8 +95,8 @@
   }catch(e){}
   // Actualización forzada una vez por versión: fuera caché antigua.
   try{
-    if(localStorage.getItem("nemesis-build")!=="53"){
-      localStorage.setItem("nemesis-build","53");
+    if(localStorage.getItem("nemesis-build")!=="54"){
+      localStorage.setItem("nemesis-build","54");
       const jobs=[];
       if("caches" in window)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))));
       if("serviceWorker" in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))));
@@ -107,7 +107,7 @@
   <script src="app.js"></script>
   <script src="bestiary.js"></script>
   <script src="hero.js"></script>
-  <script src="world.js?v=53"></script>
+  <script src="world.js?v=54"></script>
   <script src="ui.js"></script>
   <script src="maps.js"></script>
   <script src="npcs.js"></script>
@@ -119,8 +119,8 @@
   <script src="historia.js"></script>
   <script src="sprites-zodiaco.js"></script>
   <script src="zodiaco.js"></script>
-  <script src="movimiento.js?v=53"></script>
-  <script src="fondos.js?v=53"></script>
-  <script src="musica.js?v=53"></script>
+  <script src="movimiento.js?v=54"></script>
+  <script src="fondos.js?v=54"></script>
+  <script src="musica.js?v=54"></script>
 </body>
 </html>
