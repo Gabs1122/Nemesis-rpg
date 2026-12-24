@@ -242,3 +242,8 @@ textStyle.textContent = `
   .combat-log p{white-space:normal}
 `;
 document.head.append(textStyle);
+
+// Oculto significa oculto, también en la pantalla de batalla.
+const hiddenStyle = document.createElement("style");
+hiddenStyle.textContent = `.battle[hidden],#world[hidden]{display:none!important}`;
+document.head.append(hiddenStyle);
