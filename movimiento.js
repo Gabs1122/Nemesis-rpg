@@ -54,8 +54,8 @@
     .battle{position:fixed;inset:0;width:100dvw;height:100dvh;margin:0;padding:8px;
       display:flex;flex-direction:column;box-sizing:border-box;overflow:auto}
     .battle .stage{flex:1 1 auto;min-height:38dvh;width:100%;box-sizing:border-box}
-    .fighter img{width:clamp(42px,12vw,64px);height:auto;max-height:18dvh;object-fit:contain}
-    .foe img{width:min(64vw,340px);max-height:44dvh;object-fit:contain}
+    .fighter img{width:clamp(42px,12vw,64px)!important;height:auto!important;max-height:18dvh;object-fit:contain!important}
+    .foe img{width:min(64vw,340px)!important;height:auto!important;max-height:44dvh;object-fit:contain!important}
     .menu button{min-height:clamp(46px,7dvh,60px);font-size:clamp(13px,3.8vw,16px)}
     #sheet{width:min(94dvw,560px);max-height:92dvh;box-sizing:border-box;font-size:clamp(14px,4vw,17px)}
     #sheet button{min-height:48px;font-size:clamp(14px,4vw,16px)}

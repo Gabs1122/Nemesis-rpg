@@ -44,3 +44,6 @@ fight = function(boss){
   battleFx.classList.add("on");
   fxPrevFight(boss);
 };
+
+// Refuerzo: cualquier vía que inicie una pelea (jefes incluidos) pone su fondo.
+setInterval(() => { if(state.inBattle) battleBackground(); }, 700);
