@@ -32,7 +32,7 @@
 setInterval(() => {
   if(state.inBattle && state.enemy && /Araña Monstruosa/.test(state.enemy.name)
      && typeof bossSprite === "function"){
-    const img = bossSprite(0, 9);
+    const img = bossSprite(0, 3);
     if(img) state.enemy.img = img;
     if(typeof render === "function") render();
   }

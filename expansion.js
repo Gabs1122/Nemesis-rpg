@@ -234,7 +234,7 @@ const BOSS_DATA = [
   // hoja 0) + Fenrir e hidra existentes. Fragmento = número de Chronos.
   ["fenrir","Fenrir Ancestral","jefe","arena",12,"luz","b0","Aullido dorado","furia",1],
   ["hidra","Hidra de Chronos","jefe","ruins",14,"tierra","b21","Veneno de las nueve cabezas","regen",2],
-  ["arana-monstruosa","Araña Monstruosa del Bosque de Ceniza","jefe","forest",9,"sombra","j0-9","Red de fases lunares","regen",0],
+  ["arana-monstruosa","Araña Monstruosa del Bosque de Ceniza","jefe","forest",9,"sombra","j0-3","Red de fases lunares","regen",0],
   ["raiz-origen","Raíz del Origen","jefe","jade",11,"tierra","j0-4","Corazón de savia dorada","regen",0],
   ["eco-chronos","Eco de Chronos","jefe","ruins",15,"luz","j0-1","Reloj que se muerde la cola","estallido",0],
   ["rey-nunca","Rey Sin Nombre del Castillo","jefe","castle",16,"sombra","j0-8","Decreto borrado","escudo",0],
