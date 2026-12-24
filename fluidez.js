@@ -142,3 +142,12 @@ setInterval(() => {
     if(/derrotad/i.test(el.textContent)) el.style.opacity = ".55";
   });
 }, 1000);
+
+// Encuentros con respiro: mínimo 25 segundos entre peleas normales.
+let lastFightAt = 0;
+const prevFight2 = fight;
+fight = function(boss){
+  if(!boss && Date.now() - lastFightAt < 25000) return;
+  lastFightAt = Date.now();
+  return prevFight2(boss);
+};
