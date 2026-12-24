@@ -61,25 +61,17 @@
         </div>
       </section>
 
-      <section class="section encounter">
-        <div class="section-heading"><div><div class="eyebrow">ENCUENTRO</div><h2 id="enemyName">Goblin carroñero</h2></div><span class="enemy-state" id="enemyState">HOSTIL</span></div>
-        <div class="enemy-row">
-          <div class="enemy-icon">☠</div>
-          <div class="enemy-details">
-            <div class="stat-line"><span>PV enemigo</span><b id="enemyHpText">45 / 45</b></div>
-            <div class="bar enemy-bar"><i id="enemyHpBar"></i></div>
-            <p id="enemyDescription">Una criatura oportunista armada con una hoja oxidada.</p>
+      <section class="section battle">
+        <div class="section-heading"><h2>Batalla</h2><span class="enemy-state" id="turn">Tu turno</span></div>
+        <div class="stage">
+          <div class="fighter foe" id="foe"><span id="foeIcon">👺</span><b id="enemyName"></b><small id="enemyHpText"></small><div class="bar hp"><i id="enemyHpBar"></i></div></div>
+          <div class="party">
+            <div class="fighter" id="hero"><span>🐈‍⬛</span><b>Nekomata</b></div>
+            <div class="fighter" id="ally"><span>🧝‍♀️</span><b>Azure</b></div>
           </div>
         </div>
-        <div class="combat-log" id="log" aria-live="polite">
-          <p><span class="log-time">SISTEMA</span> Un goblin bloquea el sendero. Azure espera tu señal.</p>
-        </div>
-        <div class="action-grid">
-          <button class="action primary" id="attackBtn"><span>⚔</span><b>Atacar</b><small>Guadaña espiritual</small></button>
-          <button class="action" id="gulaBtn"><span>◉</span><b>Gula</b><small>Consume 15 esencia</small></button>
-          <button class="action" id="azureBtn"><span>✧</span><b>Ordenar a Azure</b><small>Ataque coordinado</small></button>
-          <button class="action" id="restBtn"><span>♧</span><b>Concentrarse</b><small>Recuperar esencia</small></button>
-        </div>
+        <div class="menu" id="menu"></div>
+        <div class="combat-log" id="log" aria-live="polite"></div>
       </section>
 
       <section class="section inventory-section">
