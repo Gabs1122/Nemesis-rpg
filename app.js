@@ -98,7 +98,7 @@ function step(dx,dy){
  if(t==="c"){if(!at(x,y)){state.got[k]=1;state.items.potion+=2;state.items.ether++;state.items.elixir++;toast("Cofre: 2 pociones, 1 éter y 1 elixir");render();saveQuiet();}return;}
  if(t==="B"&&!state.fenrirDown){fight(true);return;}
  state.pos={x,y};state.safe=(state.safe||0)-1;
- if(state.safe<=0&&t!=="f"&&Math.random()<.08){fight(false);return;}
+ if(state.safe<=0&&t!=="f"&&Math.random()<.004){fight(false);return;}
  if(state.safe<-40){for(const i in state.got){const[a,b]=i.split(",");if(grid[b][a]==="b")delete state.got[i];}state.safe=0;}
  render();saveQuiet();
 }

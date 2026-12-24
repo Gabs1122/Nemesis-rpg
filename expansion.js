@@ -832,7 +832,7 @@ fight = function(boss){
 tickEncounters = function(){
   const z = ZONE_INFO[state.w.map];
   if(!z || z.safe || state.w.map === "arena") return;
-  if(walked > 280 && Math.random() < .02){
+  if(walked > 3000 && Math.random() < .005){
     walked = 0; target = dir = null;
     if(state.w.map === "forest"){
       state.found = {...state.found};

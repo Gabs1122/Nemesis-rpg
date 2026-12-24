@@ -27,7 +27,7 @@ const prevUse=use;use=function(){
  if(w.map==="forest"||w.map==="arena")return prevUse();
  if(w.map==="village"){const i=PEOPLE.findIndex(([,x,y])=>Math.hypot(w.x-x,w.y-y)<34);if(i>=0&&i!==near){dir=target=null;talk[i]();}near=i;return;}
  if(w.map==="inn"){if(Math.hypot(w.x-920,w.y-600)<40){if(near!==9){dir=target=null;talk[2]();}near=9;}else near=-1;return;}
- if(!["city","castle"].includes(w.map)&&walked>300&&Math.random()<.02){walked=0;dir=target=null;fight(false);}
+ if(!["city","castle"].includes(w.map)&&walked>3000&&Math.random()<.005){walked=0;dir=target=null;fight(false);}
 };
 const mapDraw=draw;draw=function(){
  mapDraw();if(state.w.map!=="village")return;
