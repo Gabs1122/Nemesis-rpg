@@ -70,3 +70,24 @@ toast = function(msg){
     clearTimeout(el._fade);
     el._fade = setTimeout(() => { el.style.opacity = "0"; }, 4200); }
 };
+
+// Menú e inventario que caben sin scroll horizontal.
+const fit2 = document.createElement("style");
+fit2.textContent = `
+  #sheet{width:min(94vw,520px)!important;overflow-x:hidden!important}
+  #sheet .item{max-width:100%!important}
+  #sheet button{max-width:100%!important}
+`;
+document.head.append(fit2);
+
+// Combates con tensión: enemigos normales con más aguante.
+const prevFight = fight;
+fight = function(boss){
+  const r = prevFight(boss);
+  if(state.inBattle && state.enemy && !state.enemy.boss){
+    state.enemy.maxHp = Math.round(state.enemy.maxHp * 1.8);
+    state.enemy.hp = state.enemy.maxHp;
+    if(typeof render === "function") render();
+  }
+  return r;
+};
