@@ -213,7 +213,7 @@ newFoe = function(){
   const z = ZONE_INFO[zone] || ZONE_INFO.forest;
   const swing = Math.floor(Math.random() * 3) - 1; // -1, 0 o +1
   const target = state.level + swing + (rare ? 1 : 0);
-  const lvl = Math.max(z.min, Math.min(z.max + (rare ? 1 : 0), target, state.level + 1));
+  const lvl = Math.max(z.min, Math.min(z.max + (rare ? 1 : 0), target, state.level + 2));
   const hp = Math.round((42 + lvl * 15) * (1 + (e.species % 5) * .06));
   state.enemy = {
     name: (rare ? "★ " : "") + e.name, icon: img ? "" : "👾", img,
