@@ -189,7 +189,7 @@ setInterval(() => {
 // ventana inferior partida en comandos (izquierda) y grupo (derecha).
 const battleUiStyle = document.createElement("style");
 battleUiStyle.textContent = `
-  .battle{display:grid!important;grid-template-columns:36% 64%;
+  .battle{display:grid!important;grid-template-columns:42% 58%;
     grid-template-rows:minmax(0,54dvh) auto minmax(0,1fr);gap:6px;padding:6px}
   .battle .section-heading{display:none!important}
   .battle .stage{grid-column:1/-1;grid-row:1;min-height:0!important;height:100%}
@@ -273,8 +273,8 @@ atkStyle.textContent = `
   @keyframes foeShake{0%,100%{transform:scaleX(-1) translateX(0)}
     25%{transform:scaleX(-1) translateX(10px)}55%{transform:scaleX(-1) translateX(-8px)}
     80%{transform:scaleX(-1) translateX(5px)}}
-  .atk-lunge{animation:atkLunge .55s ease-in-out}
-  .foe-shake{animation:foeShake .45s ease-in-out}
+  .atk-lunge{animation:atkLunge .95s ease-in-out}
+  .foe-shake{animation:foeShake .8s ease-in-out}
 `;
 document.head.append(atkStyle);
 const prevHitAnim = hit;
