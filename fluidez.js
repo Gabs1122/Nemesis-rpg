@@ -100,8 +100,16 @@ setInterval(() => {
     sh.style.left = "50%"; sh.style.transform = "translateX(-50%)"; }
   if(state.inBattle && state.enemy && !state.enemy.boss && !state.enemy._tanky){
     state.enemy._tanky = 1;
-    state.enemy.maxHp = Math.round(state.enemy.maxHp * 2.2);
+    state.enemy.maxHp = Math.round(state.enemy.maxHp * 4);
     state.enemy.hp = state.enemy.maxHp;
     if(typeof render === "function") render();
   }
 }, 350);
+
+const fit3 = document.createElement("style");
+fit3.textContent = `
+  #sheet .item{display:grid!important;grid-template-columns:1fr auto!important;gap:8px!important;width:100%!important;box-sizing:border-box!important}
+  #sheet .item>div{min-width:0!important;overflow:hidden!important}
+  #sheet .item button{width:auto!important;flex:none!important;padding:6px 10px!important}
+`;
+document.head.append(fit3);
