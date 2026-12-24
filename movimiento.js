@@ -33,6 +33,34 @@
     const world = document.getElementById("world");
     if(world) setTimeout(() => world.scrollIntoView({block:"start"}), 50);
   }
+
+  // Interfaz de movimiento inspirada en clásicos de acción RPG (diseño
+  // propio): menú en anillo rápido estilo Mana, botones de acción en arco
+  // estilo Zenonia y HUD limpio que se retira en combate.
+  const css2 = document.createElement("style");
+  css2.textContent = `
+    #ringBtn{position:fixed;z-index:7;left:50%;transform:translateX(-50%);
+      bottom:calc(18px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;
+      background:linear-gradient(180deg,#2b3fa8ee,#0b1448ee);border:3px solid #e6e6f5;
+      color:#ffe08a;font-size:24px;box-shadow:0 4px 14px #000a}
+    body.in-battle #ringBtn,body.in-battle #objectiveHud,body.in-battle #menuBtn{display:none!important}
+    #sheet{scroll-behavior:auto}
+  `;
+  document.head.append(css2);
+  const ring = document.createElement("button");
+  ring.id = "ringBtn"; ring.textContent = "◉"; ring.setAttribute("aria-label", "Menú rápido");
+  ring.onclick = () => panel(`<h2>◉ Menú rápido</h2>`
+    + btn("j","▤ Diario y misiones") + btn("i","🎒 Objetos") + btn("s","♙ Estado")
+    + btn("g","☽ Grupo") + btn("m","🗺 Mapa") + btn("a","⚙ Ajustes"),
+    {j:openJournal, i:openItems, s:openStatus, g:openParty, m:openMap, a:openSettings});
+  document.body.append(ring);
+  setInterval(() => document.body.classList.toggle("in-battle", !!state.inBattle), 300);
+  // Los paneles siempre abren arriba del todo, sin heredar scroll anterior.
+  const prevPanel = panel;
+  panel = function(html, acts){ prevPanel(html, acts); sheet.scrollTop = 0; };
+  // Registro de combate limpio en cada pelea nueva.
+  const prevFight = fight;
+  fight = function(boss){ const logEl = document.getElementById("log"); if(logEl) logEl.innerHTML = ""; prevFight(boss); };
   // Prólogo solo en partida recién empezada y una sola vez.
   if(state.prologoVisto || state.level > 1 || state.kills > 0) return;
   const pages = [
