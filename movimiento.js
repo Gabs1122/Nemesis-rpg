@@ -285,3 +285,17 @@ hit = function(dmg, source){
   if(foeImg){ foeImg.classList.remove("foe-shake"); void foeImg.offsetWidth; foeImg.classList.add("foe-shake"); }
   return prevHitAnim(dmg, source);
 };
+
+// Correcciones de la captura de Gabriel: comandos en una columna legible,
+// sin partir palabras, y Nero y Azure visibles en su columna.
+const fixStyle = document.createElement("style");
+fixStyle.textContent = `
+  .battle .action-grid{grid-template-columns:1fr!important}
+  .battle .action{display:block!important;white-space:nowrap!important;word-break:normal!important;
+    overflow-wrap:normal!important;text-align:left!important;font-size:17px!important;
+    min-height:0!important;padding:12px 10px!important}
+  .battle .fighter{display:flex!important;flex-direction:column!important;align-items:center!important;
+    opacity:1!important;visibility:visible!important}
+  .battle .fighter img{display:block!important;opacity:1!important;visibility:visible!important}
+`;
+document.head.append(fixStyle);
