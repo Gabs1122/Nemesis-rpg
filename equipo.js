@@ -140,7 +140,7 @@ openItems = function(){
   prevOpenItemsShop();
   const b = document.createElement("button");
   b.textContent = "🛒 Tienda"; b.onclick = () => openShop();
-  sheet.append(b);
+  sheet.prepend(b);
 };
 // Cofres ocultos con equipo.
 const GEAR_HIDDEN = {ruins:[[600,250,"colgante_eco"]], sombras:[[900,300,"broche_umbral"]],

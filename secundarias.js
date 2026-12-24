@@ -67,5 +67,5 @@ openItems = function(){
   prevOpenItemsSide();
   const b = document.createElement("button");
   b.textContent = "🌍 Encargos"; b.onclick = () => openSideQuests();
-  sheet.append(b);
+  sheet.prepend(b);
 };

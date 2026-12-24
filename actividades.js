@@ -73,5 +73,5 @@ openItems = function(){
   prevOpenItemsAct();
   const b = document.createElement("button");
   b.textContent = "🎣 Actividades"; b.onclick = () => openActivities();
-  sheet.append(b);
+  sheet.prepend(b);
 };
