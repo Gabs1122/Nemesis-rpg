@@ -71,3 +71,46 @@
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", startMenu);
   else startMenu();
 })();
+
+// Ranuras de guardado: 3 partidas independientes.
+(function(){
+  const KEY = n => "nemesis-slot" + n;
+  // Guardar la partida actual en su ranura cada pocos segundos.
+  setInterval(() => {
+    const slot = localStorage.getItem("nemesis-current-slot") || "1";
+    const save = localStorage.getItem("nemesis-save");
+    if(save) localStorage.setItem(KEY(slot), save);
+  }, 4000);
+  window.openSlots = function(){
+    const el = document.createElement("div"); el.id = "inicio";
+    let rows = "";
+    for(let n = 1; n <= 3; n++){
+      const raw = localStorage.getItem(KEY(n));
+      let info = "Vacía";
+      if(raw){ try{ const s = JSON.parse(raw); info = `Nivel ${s.level||1} · ${s.kills||0} victorias · ${s.souls||0} almas`; }catch(e){} }
+      rows += `<button data-slot="${n}">💾 Ranura ${n} — ${info}</button>`;
+    }
+    el.innerHTML = `<div class="moon">☽</div><h1 style="font-size:40px">Partidas</h1>${rows}`
+      + `<small>Toca una ranura para jugar en ella</small>`;
+    document.body.append(el);
+    el.querySelectorAll("button").forEach(b => b.onclick = () => {
+      const n = b.dataset.slot;
+      localStorage.setItem("nemesis-current-slot", n);
+      const raw = localStorage.getItem(KEY(n));
+      if(raw) localStorage.setItem("nemesis-save", raw);
+      else localStorage.removeItem("nemesis-save");
+      location.reload();
+    });
+  };
+  // Botón de ranuras en el menú de inicio cuando aparezca.
+  const obs = setInterval(() => {
+    const menu = document.getElementById("inicio");
+    if(menu && !menu.querySelector("[data-slots]")){
+      const b = document.createElement("button");
+      b.dataset.slots = "1"; b.textContent = "💾 Ranuras de guardado";
+      b.onclick = () => { menu.remove(); openSlots(); };
+      menu.append(b);
+    }
+  }, 500);
+  setTimeout(() => clearInterval(obs), 60000);
+})();
