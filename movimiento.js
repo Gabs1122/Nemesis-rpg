@@ -321,3 +321,16 @@ fitStyle.textContent = `
   #sheet *{overflow-wrap:break-word!important;word-break:normal!important}
 `;
 document.head.append(fitStyle);
+
+// Menú principal a todo el ancho en móvil (390px) y botones dentro.
+const menuFit = document.createElement("style");
+menuFit.textContent = `
+  @media (max-width:520px){
+    #sheet .ff{display:block!important}
+    #sheet .ff>div{display:block!important;width:100%!important}
+    #sheet .ff nav{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:10px!important}
+    #sheet .card,#sheet .prow{width:100%!important;box-sizing:border-box!important}
+    #sheet .item button{margin-left:auto!important;white-space:nowrap!important}
+  }
+`;
+document.head.append(menuFit);
