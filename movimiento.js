@@ -224,7 +224,7 @@ setInterval(() => {
       if(typeof screen === "function") screen();
       document.body.classList.remove("in-battle");
       if(typeof draw === "function") draw();
-    }, 3000);
+    }, 5000);
   }
   if(!state.inBattle) victoryShown = false;
 }, 300);
