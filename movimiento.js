@@ -184,3 +184,19 @@ setInterval(() => {
     img.style.transform = "scaleX(-1)";
   }
 }, 500);
+
+// Batalla como la referencia clásica: escenario arriba a pantalla completa,
+// ventana inferior partida en comandos (izquierda) y grupo (derecha).
+const battleUiStyle = document.createElement("style");
+battleUiStyle.textContent = `
+  .battle{display:grid!important;grid-template-columns:36% 64%;
+    grid-template-rows:minmax(0,54dvh) auto minmax(0,1fr);gap:6px;padding:6px}
+  .battle .section-heading{display:none!important}
+  .battle .stage{grid-column:1/-1;grid-row:1;min-height:0!important;height:100%}
+  .battle .menu{grid-column:1;grid-row:2;grid-template-columns:1fr!important;
+    align-content:start}
+  .battle #partyBox{grid-column:2;grid-row:2;align-self:start}
+  .battle .combat-log{grid-column:1/-1;grid-row:3;max-height:16dvh;overflow:auto;margin:0}
+  .battle .menu button{white-space:nowrap;font-size:clamp(13px,3.6vw,16px)}
+`;
+document.head.append(battleUiStyle);
