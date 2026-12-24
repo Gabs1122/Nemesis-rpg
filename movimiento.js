@@ -150,7 +150,7 @@ setInterval(() => {
   foeStyle.textContent = `
     .foe img{transform:scaleX(-1)!important;animation:none!important;
       mix-blend-mode:screen;background:transparent!important}
-    .fighter img{mix-blend-mode:screen;background:transparent!important}
+    .fighter img{mix-blend-mode:normal!important;opacity:1!important;filter:drop-shadow(0 6px 6px #000c)}
   `;
   document.head.append(foeStyle);
 
