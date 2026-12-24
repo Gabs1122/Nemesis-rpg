@@ -334,3 +334,14 @@ menuFit.textContent = `
   }
 `;
 document.head.append(menuFit);
+
+const claudeFix = document.createElement("style");
+claudeFix.textContent = `
+@media (max-width:520px){
+#sheet .ff6-layout{grid-template-columns:1fr!important}
+#sheet .ff6-layout .cmds{grid-template-columns:1fr 1fr!important}
+#sheet .item button{width:92px!important;flex:0 0 92px;padding:0!important;text-align:center!important;font-size:13px!important}
+#sheet .item>div{min-width:0}
+}
+`;
+document.head.append(claudeFix);
