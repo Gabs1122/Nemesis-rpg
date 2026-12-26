@@ -487,3 +487,5 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
 - v70: los carteles ya cabían en el lienzo pero quedaban bajo los botones
   DOM (Menú arriba a la derecha, A/B abajo). Márgenes reservados en
   `ui.js` y en los indicadores de `zodiaco.js`.
+- v71: el indicador de borde ya no duplica el nombre cuando el cartel con
+  caja de la salida está en pantalla (se solapaban en Puerto Lunaria).

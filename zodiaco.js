@@ -740,7 +740,9 @@ draw = function(){
   const edgeLabels = [];
   for(const p of points){
     const sx = (p.x - ox) * k, sy = (p.y - oy) * k;
-    if(sx >= 30 && sx <= cv.width - 30 && sy >= 30 && sy <= cv.height - 30) continue;
+    // Si la salida ya se ve (su cartel con caja de ui.js está en pantalla),
+    // no duplicar el nombre con el indicador de borde: se solapaban.
+    if(sx >= -50 * k && sx <= cv.width + 50 * k && sy >= -50 * k && sy <= cv.height + 50 * k) continue;
     // La etiqueta entera dentro de pantalla: el margen depende de su ancho,
     // no de un fijo que cortaba nombres largos en los bordes.
     const half = c.measureText(p.label).width / 2 + 6 * k;
