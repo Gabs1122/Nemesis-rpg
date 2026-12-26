@@ -33,7 +33,7 @@ if(typeof MAPS!=="undefined"){MAPS.sol={img:SOL_BASE,r:90,paths:["100,650 450,65
 // Reparación: las capas sustituyen la imagen de cada zona, conservando
 // caminos y salidas originales para poder entrar y salir.
 (function(){
-  const bases={village:null, // Puerto Lunaria conserva su mapa con casas (port.webp)
+  const bases={village:"port.webp", // Puerto Lunaria conserva su mapa con casas
     city:typeof CIUDADELA_BASE!=="undefined"?CIUDADELA_BASE:null,
     desert:typeof DESIERTO_BASE!=="undefined"?DESIERTO_BASE:null,
     mines:typeof ALDEA_BASE!=="undefined"?ALDEA_BASE:null,
