@@ -53,8 +53,17 @@ const uiDraw=draw;draw=function(){
  uiDraw();const w=state.w,c=cv.getContext("2d"),k=cv.width/vw;
  const ox=Math.max(0,Math.min(1344-vw,w.x-vw/2)),oy=Math.max(0,Math.min(756-vh,w.y-vh/2));
  c.font=`bold ${15*k}px serif`;c.textAlign="center";c.textBaseline="middle";
+ const placed=[];
  for(const[x,y,label]of EXITS[w.map]||[]){
-  const px=(x-ox)*k,py=(y-oy-34)*k,wide=c.measureText(label).width+14*k;
+  if(x-ox<-50||x-ox>vw+50||y-oy<-50||y-oy>vh+50)continue; // fuera de vista: no traerlo al borde
+  const wide=c.measureText(label).width+14*k;
+  // Cartel entero en pantalla (las salidas de borde lo cortaban) y sin
+  // solapar otro cartel: si choca, sube un escalón.
+  let px=Math.max(wide/2+4*k,Math.min(cv.width-wide/2-4*k,(x-ox)*k));
+  let py=Math.max(14*k,(y-oy-34)*k);
+  while(placed.some(p=>Math.abs(p[0]-px)<(p[2]+wide)/2&&Math.abs(p[1]-py)<26*k))py-=26*k;
+  if(py<14*k)py=14*k;
+  placed.push([px,py,wide]);
   c.fillStyle="#101a60ee";c.fillRect(px-wide/2,py-12*k,wide,24*k);c.strokeStyle="#fff";c.lineWidth=2*k;c.strokeRect(px-wide/2,py-12*k,wide,24*k);
   c.fillStyle="#ffe08a";c.fillText(label,px,py);
  }

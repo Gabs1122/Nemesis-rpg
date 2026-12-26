@@ -467,3 +467,15 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
 - Inventario sin cortes, botín en español, ventana de victoria 5s.
 - Pendiente: profundidad/colisiones del mapa, recompensas únicas por enemigo,
   maquetación bonita del inventario, etiquetas solapadas.
+
+## v68 (2026-12-26): caché y carteles
+- Desde v61 se subieron cambios (capas por zona, salidas) sin subir la
+  versión: varios scripts iban sin `?v=` y `capas-bosque.js` no estaba en
+  `FILES` de `sw.js`, así que el móvil podía quedarse con código viejo.
+  v68 pone `?v=68` en TODOS los scripts y el CSS, build 68 en `index.html`,
+  caché `nemesis-v68` y `capas-bosque.js` en la caché offline. Regla: cada
+  tanda que suba código sube también el número en los tres sitios.
+- Carteles de salida (`ui.js`): ya no se cortan en los bordes de pantalla
+  ni se solapan entre sí (suben un escalón si chocan); los de fuera de
+  vista no se traen al borde. Nombres de jefe (`historia.js`) y de NPC
+  (`npcs.js`) también se mantienen enteros dentro de pantalla.

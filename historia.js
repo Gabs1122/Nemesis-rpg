@@ -526,7 +526,8 @@ draw = function(){
     c.beginPath(); c.arc(x, y - 18 * k, 9 * k, 0, 7); c.fill(); c.shadowBlur = 0;
     c.font = `bold ${12 * k}px serif`; c.textAlign = "center";
     c.fillStyle = "#fff"; c.shadowColor = "#000"; c.shadowBlur = 6;
-    c.fillText((state.bossesDone[b.id] ? "✓ " : "⚔ ") + b.name, x, y - 34 * k);
+    const bl = (state.bossesDone[b.id] ? "✓ " : "⚔ ") + b.name, bw = c.measureText(bl).width / 2 + 4 * k;
+    c.fillText(bl, Math.max(bw, Math.min(cv.width - bw, x)), Math.max(14 * k, y - 34 * k));
     c.shadowBlur = 0;
   }
 };

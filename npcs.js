@@ -28,7 +28,9 @@ const npcDraw=draw;draw=function(){
   const h=(42+y*.045)*k,a=(x-ox)*k,b=(y-oy)*k,W=h*160/220;
   c.fillStyle="#0007";c.beginPath();c.ellipse(a,b,h*.25,h*.08,0,0,7);c.fill();
   c.drawImage(npcArt,i*160,0,160,220,a-W/2,b-h+3,W,h);
-  c.font=`bold ${10*k}px serif`;c.textAlign="center";c.fillStyle="#fff";c.shadowColor="#000";c.shadowBlur=6;c.fillText(name,a,b-h-6*k);c.shadowBlur=0;
+  c.font=`bold ${10*k}px serif`;c.textAlign="center";c.fillStyle="#fff";c.shadowColor="#000";c.shadowBlur=6;
+  const nw=c.measureText(name).width/2+4*k;
+  c.fillText(name,Math.max(nw,Math.min(cv.width-nw,a)),Math.max(12*k,b-h-6*k));c.shadowBlur=0;
  }
 };
 drawMap=draw;npcArt.onload=draw;
