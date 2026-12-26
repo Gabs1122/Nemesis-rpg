@@ -124,3 +124,7 @@ if(typeof MAPS!=="undefined"){MAPS.sol={img:SOL_BASE,r:90,paths:["100,650 450,65
     if(EXITS.zodiaco) EXITS.zodiaco = EXITS.zodiaco.concat([[1230, 300, "Cámara de armas"]]);
   }
 })();
+
+// Claude (2026-12-26): al entrar desde el bosque se llegaba arriba a la
+// izquierda, donde solo hay árboles; llegada junto a las casas.
+(function(){const e=MAPS.forest&&MAPS.forest.exits&&MAPS.forest.exits.find(e=>e.to==="village");if(e){e.ax=370;e.ay=440;}})();
