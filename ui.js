@@ -59,8 +59,9 @@ const uiDraw=draw;draw=function(){
   const wide=c.measureText(label).width+14*k;
   // Cartel entero en pantalla (las salidas de borde lo cortaban) y sin
   // solapar otro cartel: si choca, sube un escalón.
-  let px=Math.max(wide/2+4*k,Math.min(cv.width-wide/2-4*k,(x-ox)*k));
-  let py=Math.max(14*k,Math.min(cv.height-14*k,(y-oy-34)*k));
+  let py=Math.max(14*k,Math.min(cv.height-72*k,(y-oy-34)*k)); // sobre los botones A/B
+  const rightGap=py<64*k?118*k:4*k; // arriba a la derecha vive el botón Menú
+  let px=Math.max(wide/2+4*k,Math.min(cv.width-wide/2-rightGap,(x-ox)*k));
   while(placed.some(p=>Math.abs(p[0]-px)<(p[2]+wide)/2&&Math.abs(p[1]-py)<26*k))py-=26*k;
   if(py<14*k)py=14*k;
   placed.push([px,py,wide]);

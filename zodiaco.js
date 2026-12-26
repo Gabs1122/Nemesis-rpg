@@ -745,12 +745,12 @@ draw = function(){
     // no de un fijo que cortaba nombres largos en los bordes.
     const half = c.measureText(p.label).width / 2 + 6 * k;
     let cx = Math.max(half, Math.min(cv.width - half, sx));
-    let cy = Math.max(34 * k, Math.min(cv.height - 34 * k, sy));
+    let cy = Math.max(72 * k, Math.min(cv.height - 96 * k, sy)); // fuera de Menú y de A/B
     // Indicadores del mismo borde no se pisan: bajan un escalón si chocan.
     let guard = 0;
     while(edgeLabels.some(q => Math.abs(q[0] - cx) < q[2] + half && Math.abs(q[1] - cy) < 38 * k) && guard++ < 8){
       cy += 38 * k;
-      if(cy > cv.height - 34 * k){ cy = 34 * k; cx = Math.max(half, Math.min(cv.width - half, cx + 2 * half)); }
+      if(cy > cv.height - 96 * k){ cy = 72 * k; cx = Math.max(half, Math.min(cv.width - half, cx + 2 * half)); }
     }
     edgeLabels.push([cx, cy, half]);
     const angle = Math.atan2(sy - cy, sx - cx);

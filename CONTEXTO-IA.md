@@ -484,3 +484,6 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   salida cortados por abajo (`ui.js`, sin límite inferior) y nombres de
   jefe solapados (`historia.js`). Corregidos los tres sistemas; pendiente
   menor: el cartel «Posada» se solapa con el texto del edificio.
+- v70: los carteles ya cabían en el lienzo pero quedaban bajo los botones
+  DOM (Menú arriba a la derecha, A/B abajo). Márgenes reservados en
+  `ui.js` y en los indicadores de `zodiaco.js`.
