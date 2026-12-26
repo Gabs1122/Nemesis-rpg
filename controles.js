@@ -110,7 +110,7 @@ function nearestInteractable(){
   }
   const m = MAPS[w.map];
   for(const e of (m && m.exits) || [])
-    add("exit", "Viajar: " + NAMES_M[e.to], e.x, e.y, 52, 4,
+    add("exit", "Viajar: " + NAMES_M[e.to], e.x, e.y, 95, 4,
       () => travel({map:e.to, x:e.ax, y:e.ay}, NAMES_M[e.to]));
   if(w.map === "forest"){
     for(const [t,x,y] of SPOTS){

@@ -58,3 +58,69 @@ if(typeof MAPS!=="undefined"){MAPS.sol={img:SOL_BASE,r:90,paths:["100,650 450,65
     if(typeof EXITS!=="undefined"){EXITS[a]=(EXITS[a]||[]).concat([[1200,640,NAMES_M[b]+" ▶"]]);EXITS[b]=[[150,640,"◀ "+NAMES_M[a]]];}
   }
 })();
+
+// Reparación de salidas (2026-12-25): al reconstruir los mapas por capas se
+// perdieron conexiones de historia.js, la salida Puerto Lunaria -> Bosque de
+// Jade quedó fuera del camino (inalcanzable) y los carteles EXITS quedaron
+// viejos (p. ej. «Puerto del Sol» tapando la salida al Bosque de Ceniza).
+// Este bloque, al final, deja cada salida sobre un camino, con llegada en
+// camino y carteles generados desde las salidas reales.
+(function(){
+  if(typeof MAPS === "undefined") return;
+  const add = (from, x, y, to, ax, ay) => {
+    const m = MAPS[from]; if(!m) return;
+    m.exits = m.exits || [];
+    if(!m.exits.some(e => e.to === to)) m.exits.push({x, y, to, ax, ay});
+  };
+  const move = (from, to, x, y, ax, ay) => {
+    const e = ((MAPS[from] || {}).exits || []).find(e => e.to === to);
+    if(e){ e.x = x; e.y = y; if(ax !== undefined){ e.ax = ax; e.ay = ay; } }
+  };
+  // Puerto Lunaria <-> Bosque de Jade: salida al final del camino sureste
+  // (antes en 1200,650, a 158px del camino: no se podía llegar ni con radio 95)
+  // y llegada de vuelta sobre el camino, no fuera de él.
+  move("village", "jade", 1070, 560, 300, 650);
+  move("jade", "village", 150, 650, 930, 470);
+  // Cadena Jade/Lago/Sol: llegar un poco dentro, no justo sobre la salida de vuelta.
+  move("jade", "lago", 1200, 650, 300, 650);
+  move("lago", "jade", 150, 650, 1050, 650);
+  move("lago", "sol", 1200, 650, 300, 650);
+  move("sol", "lago", 150, 650, 1050, 650);
+  // Bosque -> Jade sin quedar bajo la Araña del puente, y vuelta al bosque.
+  move("forest", "jade", 705, 545, 450, 650);
+  add("jade", 672, 700, "forest", 590, 612);
+  // Conexiones de historia.js perdidas al reconstruir los mapas por capas.
+  add("desert", 1180, 300, "aridas", 1000, 300);
+  add("mines", 1260, 450, "cordillera", 300, 650);
+  add("ice", 760, 195, "lago", 1050, 250);
+  add("castle", 990, 310, "sombras", 300, 650);
+  // Zonas con mapa genérico que se habían quedado sin ninguna salida.
+  add("cordillera", 100, 650, "mines", 1200, 394);
+  add("cordillera", 1200, 650, "sombras", 300, 650);
+  add("sombras", 100, 650, "cordillera", 1050, 650);
+  add("sombras", 1200, 650, "ancestral", 672, 665);
+  add("sombras", 672, 150, "castle", 940, 330);
+  add("lago", 672, 150, "ice", 720, 195);
+  add("sol", 1200, 650, "aridas", 1000, 300);
+  // Llegadas que caían fuera de camino.
+  move("aridas", "sol", 1200, 520, 1050, 250);
+  move("aridas", "desert", 60, 620, 1100, 300);
+  move("aridas", "cordillera", 1180, 300, 300, 450);
+  move("ancestral", "sombras", 672, 735, 672, 400);
+  // El Kappa del Puente estaba justo sobre la salida a la Posada y la tapaba.
+  if(typeof BOSSES !== "undefined"){
+    const kappa = BOSSES.find(b => b.id === "mini-kappa");
+    if(kappa){ kappa.x = 560; kappa.y = 500; }
+  }
+  // Carteles desde las salidas reales: fuera etiquetas viejas y duplicadas.
+  if(typeof EXITS !== "undefined" && typeof NAMES_M !== "undefined"){
+    for(const [key, m] of Object.entries(MAPS)){
+      if(m.exits && m.exits.length)
+        EXITS[key] = m.exits.map(e => [e.x, e.y, NAMES_M[e.to] || e.to]);
+    }
+    EXITS.forest = (EXITS.forest || []).concat([[466, 170, "▲ Santuario"]]);
+    EXITS.arena = [[672, 700, "▼ Salir"]];
+    // La Cámara de armas no es una salida: su cartel se conserva aparte.
+    if(EXITS.zodiaco) EXITS.zodiaco = EXITS.zodiaco.concat([[1230, 300, "Cámara de armas"]]);
+  }
+})();
