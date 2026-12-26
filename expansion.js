@@ -234,7 +234,7 @@ const BOSS_DATA = [
   // hoja 0) + Fenrir e hidra existentes. Fragmento = número de Chronos.
   ["fenrir","Fenrir Ancestral","jefe","arena",12,"luz","b0","Aullido dorado","furia",1],
   ["hidra","Hidra de Chronos","jefe","ruins",14,"tierra","b21","Veneno de las nueve cabezas","regen",2],
-  ["arana-monstruosa","Araña Monstruosa del Bosque de Ceniza","jefe","forest",9,"sombra","j0-3","Red de fases lunares","regen",0],
+  ["arana-monstruosa","Araña Monstruosa del Bosque de Ceniza","jefe","forest",7,"sombra","j0-3","Red de fases lunares","regen",0],
   ["raiz-origen","Raíz del Origen","jefe","jade",11,"tierra","j0-4","Corazón de savia dorada","regen",0],
   ["eco-chronos","Eco de Chronos","jefe","ruins",15,"luz","j0-1","Reloj que se muerde la cola","estallido",0],
   ["rey-nunca","Rey Sin Nombre del Castillo","jefe","castle",16,"sombra","j0-8","Decreto borrado","escudo",0],
@@ -269,7 +269,7 @@ const BOSS_DATA = [
   ["mini-amarok","Amarok de la Gruta","mini","ice",16,"hielo","n102","Caza solitaria","furia",0],
   ["mini-trueno","Pájaro de Trueno","mini","cordillera",20,"rayo","n106","Trueno de alas","estallido",0],
   ["mini-mishipeshu","Mishipeshu del Lago","mini","lago",18,"agua","n108","Pantera de las aguas","furia",0],
-  ["mini-boitata","Boitatá del Bosque","mini","forest",15,"fuego","n123","Serpiente de fuego","furia",0],
+  ["mini-boitata","Boitatá del Bosque","mini","forest",8,"fuego","n123","Serpiente de fuego","furia",0],
   ["mini-mapinguari","Mapinguari de Jade","mini","jade",18,"tierra","n124","Boca en el vientre","escudo",0],
   // Ocultos originales (hoja 1): condición secreta con pista en el diario.
   ["oculto-chronos","Chronos Roto","oculto","ancestral",31,"luz","j1-1","Arena de dios","regen",0],
@@ -309,17 +309,26 @@ function hiddenUnlocked(id){
     default: return true;
   }
 }
+// Un punto propio por jefe, sobre un camino de su zona y separado de los
+// demás jefes, salidas y NPC: antes había 1-2 puntos por zona y los jefes
+// se apilaban en el mismo sitio (solo se podía desafiar al primero).
+// El orden dentro de cada zona es el de aparición en BOSS_DATA.
 const BOSS_SPOTS = {
-  forest:[[760,528],[995,440]], village:[[500,540]], jade:[[670,450],[850,380]],
-  ruins:[[670,450],[500,560]], sol:[[500,540]], city:[[600,450],[940,470]],
-  mines:[[670,560],[600,530]], desert:[[580,430]], lago:[[650,560],[655,375]],
-  castle:[[670,340],[560,420]], ice:[[655,375]], arena:[[672,330]],
-  aridas:[[580,430]], cordillera:[[670,560],[600,530]], sombras:[[670,340],[560,420]],
-  ancestral:[[672,330]],
+  forest:[[812,390],[995,440],[240,268],[390,500]], village:[[500,540]],
+  jade:[[450,450],[300,250],[1050,250],[1150,450]],
+  ruins:[[670,450],[500,560]], sol:[[672,450],[300,250],[1050,250]],
+  city:[[600,450],[940,470]], mines:[[670,560]],
+  desert:[[580,430],[1000,380]],
+  lago:[[672,450],[300,250],[1050,250],[1150,450],[800,650]],
+  castle:[[670,340],[480,540]], ice:[[655,375],[200,310],[520,195]],
+  arena:[[672,330]], aridas:[[620,300],[1000,300],[800,400]],
+  cordillera:[[672,250],[1050,250],[300,250],[450,450],[1150,450]],
+  sombras:[[672,450],[1050,250],[300,250],[1150,450],[450,650],[672,250]],
+  ancestral:[[510,330],[835,330],[672,590]],
 };
 const BOSSES = BOSS_DATA.map(([id,name,kind,zone,level,element,spr,skill,pattern,fragment], i) => {
   const spots = BOSS_SPOTS[zone] || [[672,400]];
-  const spot = id === "oculto-ouroboros" ? [300,600]
+  const spot = id === "oculto-ouroboros" ? [390,500]
     : spots[BOSS_DATA.slice(0,i).filter(b => b[3] === zone).length % spots.length];
   const hpBase = kind === "final" ? 1100 : kind === "jefe" ? 420 : kind === "oculto" ? 380 : 220;
   return {id, name, kind, zone, level, element, spr, skill, pattern, fragment,

@@ -489,3 +489,11 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   `ui.js` y en los indicadores de `zodiaco.js`.
 - v71: el indicador de borde ya no duplica el nombre cuando el cartel con
   caja de la salida está en pantalla (se solapaban en Puerto Lunaria).
+- v72: cada jefe tiene su propio punto sobre un camino de su zona
+  (`BOSS_SPOTS` en `expansion.js`, en el orden de `BOSS_DATA`). Antes había
+  1-2 puntos por zona y los jefes se apilaban en el mismo sitio: solo se
+  podía desafiar al primero (p. ej. Boitatá bajo la Araña en el bosque, y
+  casi todos los minijefes de Jade/Lago/Sol/Cordillera/Sombras/Áridas/
+  Hielo/Ancestral inalcanzables). El aviso de A ahora muestra el nivel
+  («Desafiar: … · Nv. X») para decidir con información, y el bosque de
+  inicio se suaviza: Araña Nv. 9→7 y Boitatá Nv. 15→8.

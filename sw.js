@@ -1,4 +1,4 @@
-const CACHE="nemesis-v71";
+const CACHE="nemesis-v72";
 const FILES=["./","./index.html","./styles.css","./app.js","./bestiary.js","./hero.js","./world.js","./ui.js","./maps.js","./npcs.js","./cronicas.js","./controles.js","./sprites-nuevos.js","./sprites-jefes.js","./expansion.js","./historia.js","./sprites-zodiaco.js","./zodiaco.js","./movimiento.js","./fondos.js","./musica.js","./objetos.js","./equipo.js","./secundarias.js","./actividades.js","./inicio.js","./incognita.js","./vinculo.js","./mundo.js","./evento-nochebuena.js","./atributos.js","./arana.js","./fluidez.js","./capas-bosque.js","./bosque-ruinas.webp","./santuario-ancestral.webp","./icon.svg","./npcs.webp","./port.webp","./mines.webp","./desert.webp","./ruins.webp","./ice.webp","./city.webp","./inn.webp","./castle.webp","./forest.webp","./arena.webp","./chars.webp","./monsters.webp","./manifest.json","./fenrir.jpg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));

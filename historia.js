@@ -487,7 +487,7 @@ nearestInteractable = function(){
       const known = b.kind !== "oculto" || bossUnlocked(b) || state.bossesSeen[b.id];
       if(b.kind === "oculto" && !bossUnlocked(b) && !state.bossesDone[b.id]) continue;
       candidates.push({d:d - 10, it:{kind:"boss",
-        label:(bossUnlocked(b) ? "Desafiar: " : "🔒 ") + (known ? b.name : "???"),
+        label:(bossUnlocked(b) ? "Desafiar: " : "🔒 ") + (known ? `${b.name} · Nv. ${b.level}` : "???"),
         d:d - 10, act:() => { dir = target = null; startBoss(b.id); }}});
     }
   }
