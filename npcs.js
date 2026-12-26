@@ -11,7 +11,15 @@ const NPCS=[
 [7,"Sacerdotisa kitsune","city",450,310,"Los espíritus te observan, guerrero. No devores sin pensar."],
 [6,"Explorador","desert",580,430,"Al este hay columnas más antiguas que el reino."],
 [10,"Guerrero herido","mines",600,530,"Algo salió de la gruta de hielo... no entres sin pociones."],
-[1,"Guardia real","castle",340,340,"El trono lleva años esperando."]];
+[1,"Guardia real","castle",340,340,"El trono lleva años esperando."],
+[0,"Pescadora","village",430,300,"El río trae peces de luna cuando cae la noche."],
+[4,"Niño del puerto","village",600,480,"¡Vi un lobo blanco junto al puente!"],
+[7,"Herborista","village",740,455,"Si te duele el alma, té de moras. Si te duele el cuerpo, también."],
+[2,"Marinero viejo","village",870,450,"El Puerto del Sol queda lejos, pero el viento sabe el camino."],
+[5,"Carpintera","village",500,540,"Reparo barcas y, si hace falta, corazones rotos."],
+[9,"Mendiga sabia","village",330,275,"Devorar es fácil, muchacho. Recordar es lo difícil."],
+[3,"Vendedor de mapas","village",960,370,"Mapas de todo Aethelia. Algunos hasta son verdad."],
+[11,"Lavandera","village",230,235,"El agua del puerto guarda los secretos de todos."]];
 const npcArt=new Image();npcArt.src="npcs.webp";
 PEOPLE.length=0;
 let talking=null;
