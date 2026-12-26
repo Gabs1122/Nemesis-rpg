@@ -128,3 +128,8 @@ if(typeof MAPS!=="undefined"){MAPS.sol={img:SOL_BASE,r:90,paths:["100,650 450,65
 // Claude (2026-12-26): al entrar desde el bosque se llegaba arriba a la
 // izquierda, donde solo hay árboles; llegada junto a las casas.
 (function(){const e=MAPS.forest&&MAPS.forest.exits&&MAPS.forest.exits.find(e=>e.to==="village");if(e){e.ax=370;e.ay=440;}})();
+
+// Llegadas seguras (recorrido 2026-12-27): Ciudadela/Aldea/Puerto del Sol
+// dejaban al jugador encerrado o sobre el agua; llegada al centro del camino.
+(function(){const safe={city:[672,450],mines:[672,450],sol:[672,450],desert:[672,450],castle:[672,450],ice:[672,450],ruins:[672,450],jade:[672,450],lago:[672,450],cordillera:[672,450],sombras:[672,450],aridas:[672,450],ancestral:[672,450],ciudadela:[672,450],aldea:[672,450],desierto:[672,450]};
+for(const m of Object.values(MAPS))for(const e of (m.exits||[]))if(safe[e.to]){e.ax=safe[e.to][0];e.ay=safe[e.to][1];}})();
