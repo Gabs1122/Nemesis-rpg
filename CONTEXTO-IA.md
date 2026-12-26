@@ -479,3 +479,8 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   ni se solapan entre sí (suben un escalón si chocan); los de fuera de
   vista no se traen al borde. Nombres de jefe (`historia.js`) y de NPC
   (`npcs.js`) también se mantienen enteros dentro de pantalla.
+- v69: el playtest de v68 encontró que quedaban recortes en los indicadores
+  de borde (`zodiaco.js`, margen fijo menor que la etiqueta), carteles de
+  salida cortados por abajo (`ui.js`, sin límite inferior) y nombres de
+  jefe solapados (`historia.js`). Corregidos los tres sistemas; pendiente
+  menor: el cartel «Posada» se solapa con el texto del edificio.

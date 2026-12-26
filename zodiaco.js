@@ -737,11 +737,22 @@ draw = function(){
   }
   c.font = `bold ${13 * k}px serif`;
   c.textAlign = "center"; c.textBaseline = "middle";
+  const edgeLabels = [];
   for(const p of points){
     const sx = (p.x - ox) * k, sy = (p.y - oy) * k;
     if(sx >= 30 && sx <= cv.width - 30 && sy >= 30 && sy <= cv.height - 30) continue;
-    const cx = Math.max(44 * k, Math.min(cv.width - 44 * k, sx));
-    const cy = Math.max(30 * k, Math.min(cv.height - 30 * k, sy));
+    // La etiqueta entera dentro de pantalla: el margen depende de su ancho,
+    // no de un fijo que cortaba nombres largos en los bordes.
+    const half = c.measureText(p.label).width / 2 + 6 * k;
+    let cx = Math.max(half, Math.min(cv.width - half, sx));
+    let cy = Math.max(34 * k, Math.min(cv.height - 34 * k, sy));
+    // Indicadores del mismo borde no se pisan: bajan un escalón si chocan.
+    let guard = 0;
+    while(edgeLabels.some(q => Math.abs(q[0] - cx) < q[2] + half && Math.abs(q[1] - cy) < 38 * k) && guard++ < 8){
+      cy += 38 * k;
+      if(cy > cv.height - 34 * k){ cy = 34 * k; cx = Math.max(half, Math.min(cv.width - half, cx + 2 * half)); }
+    }
+    edgeLabels.push([cx, cy, half]);
     const angle = Math.atan2(sy - cy, sx - cx);
     c.save();
     c.translate(cx, cy); c.rotate(angle);
@@ -750,7 +761,8 @@ draw = function(){
     c.closePath(); c.fill();
     c.restore();
     c.fillStyle = "#fff"; c.shadowColor = "#000"; c.shadowBlur = 6;
-    c.fillText(p.label, cx, cy + 20 * k);
+    // Abajo del todo la etiqueta va sobre la flecha, no cortada por el borde.
+    c.fillText(p.label, cx, cy > cv.height - 60 * k ? cy - 20 * k : cy + 20 * k);
     c.shadowBlur = 0;
   }
 };

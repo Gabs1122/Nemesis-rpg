@@ -516,6 +516,7 @@ draw = function(){
   const ox = Math.max(0, Math.min(1344 - vw, w.x - vw/2));
   const oy = Math.max(0, Math.min(756 - vh, w.y - vh/2));
   if(m.tint){ c.fillStyle = m.tint; c.fillRect(0, 0, cv.width, cv.height); }
+  const bossLabels = [];
   for(const b of BOSSES){
     if(b.zone !== w.map || b.id === "fenrir") continue;
     if(b.kind === "oculto" && !bossUnlocked(b) && !state.bossesDone[b.id]) continue;
@@ -527,7 +528,13 @@ draw = function(){
     c.font = `bold ${12 * k}px serif`; c.textAlign = "center";
     c.fillStyle = "#fff"; c.shadowColor = "#000"; c.shadowBlur = 6;
     const bl = (state.bossesDone[b.id] ? "✓ " : "⚔ ") + b.name, bw = c.measureText(bl).width / 2 + 4 * k;
-    c.fillText(bl, Math.max(bw, Math.min(cv.width - bw, x)), Math.max(14 * k, y - 34 * k));
+    const bx = Math.max(bw, Math.min(cv.width - bw, x));
+    let by = Math.max(14 * k, Math.min(cv.height - 10 * k, y - 34 * k));
+    // Dos jefes cercanos no se pisan el nombre: el segundo sube un escalón.
+    while(bossLabels.some(p => Math.abs(p[0] - bx) < p[2] + bw && Math.abs(p[1] - by) < 16 * k)) by -= 16 * k;
+    if(by < 14 * k) by = 14 * k;
+    bossLabels.push([bx, by, bw]);
+    c.fillText(bl, bx, by);
     c.shadowBlur = 0;
   }
 };

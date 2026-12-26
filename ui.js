@@ -60,7 +60,7 @@ const uiDraw=draw;draw=function(){
   // Cartel entero en pantalla (las salidas de borde lo cortaban) y sin
   // solapar otro cartel: si choca, sube un escalón.
   let px=Math.max(wide/2+4*k,Math.min(cv.width-wide/2-4*k,(x-ox)*k));
-  let py=Math.max(14*k,(y-oy-34)*k);
+  let py=Math.max(14*k,Math.min(cv.height-14*k,(y-oy-34)*k));
   while(placed.some(p=>Math.abs(p[0]-px)<(p[2]+wide)/2&&Math.abs(p[1]-py)<26*k))py-=26*k;
   if(py<14*k)py=14*k;
   placed.push([px,py,wide]);
