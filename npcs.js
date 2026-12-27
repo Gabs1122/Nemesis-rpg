@@ -16,7 +16,7 @@ const NPCS=[
 [4,"Niño del puerto","village",705,545,"¡Vi un lobo blanco junto al puente!"],
 [7,"Herborista","village",740,455,"Si te duele el alma, té de moras. Si te duele el cuerpo, también."],
 [2,"Marinero viejo","village",915,410,"El Puerto del Sol queda lejos, pero el viento sabe el camino."],
-[5,"Carpintera","village",500,540,"Reparo barcas y, si hace falta, corazones rotos."],
+[5,"Carpintera","village",990,520,"Reparo barcas y, si hace falta, corazones rotos."],
 [9,"Mendiga sabia","village",330,275,"Devorar es fácil, muchacho. Recordar es lo difícil."],
 [3,"Vendedor de mapas","village",960,370,"Mapas de todo Aethelia. Algunos hasta son verdad."],
 [11,"Lavandera","village",230,235,"El agua del puerto guarda los secretos de todos."]];

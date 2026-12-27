@@ -529,3 +529,16 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   vuelve a coincidir con la versión (estaba en 86 con `?v=88`, así que la
   EXP de jefes a la mitad subida bajo v88 podía no llegar al móvil) y
   `caminos.js` entra en la caché offline de `sw.js`, donde faltaba.
+- v90: dos solapes exactos que tapaban interacciones. La Carpintera estaba
+  justo sobre la puerta de la Posada en Puerto Lunaria (500,540): al llegar,
+  el aviso de A cambiaba de «Viajar: Posada» a «Hablar: Carpintera» y su
+  sprite tapaba la entrada; ahora está en el muelle (990,520), donde repara
+  barcas. El Custodio del Instante compartía punto exacto con Noa en el
+  Desierto Rojo (ambos caían en 636,367 tras el retrazado de caminos); su
+  punto pasa a 850,470, sobre el camino y lejos de Noa y de Anubis.
+  Auditoría local cargando los 32 scripts: sin NPC/jefe sobre salidas ni
+  entre sí a distancia cero, y aviso de A correcto en puerta, muelle, Kappa,
+  Noa y Custodio. Pendientes: Mishipeshu a 33px de la salida Lago→Sol y
+  Guardián del Umbral a 56px de la salida Castillo→Ciudadela (el aviso de A
+  acierta en ambos extremos, solo es cercanía visual); Áridas→Cordillera sin
+  salida directa de vuelta (se vuelve por Minas).
