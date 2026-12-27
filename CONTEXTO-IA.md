@@ -497,3 +497,19 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   Hielo/Ancestral inalcanzables). El aviso de A ahora muestra el nivel
   («Desafiar: … · Nv. X») para decidir con información, y el bosque de
   inicio se suaviza: Araña Nv. 9→7 y Boitatá Nv. 15→8.
+- v73–v76: Puerto Lunaria recupera sus casas (mapa `port.webp` en su zona,
+  llegada junto a las casas; confirmado por Gabriel en su móvil: «Ya salen»)
+  y vecinos con vida en plaza/puente/puerto. Llegadas seguras al centro del
+  camino en todas las zonas (Ciudadela/Aldea Minera ya no encierran,
+  Puerto del Sol ya no llega sobre el agua).
+- v77–v83: jefes con su sprite en el mapa (`fluidez.js`, fondo negro
+  recortado por luminancia, nombre encima, un solo nombre).
+- v84: la capa de jefes solo dibuja el jefe que está en pantalla (antes la
+  etiqueta de un jefe lejano se pegaba al borde superior, bajo el HUD);
+  jefes ocultos, el final y signos del Zodiaco aún no alcanzados no se
+  anuncian en el mapa (incógnita); jefe vencido se ve atenuado con ✓ y
+  sellado con 🔒; si el nombre caería bajo el objetivo/Menú va bajo los
+  pies; fuera el punto amarillo de `historia.js` sobre el sprite.
+  `nemesis-build` en `index.html` al día con la versión (84).
+  Pendientes conocidos: caminar sobre agua/barcos en algunos puertos
+  (radio de camino ancho), rótulos superiores en otras capas.

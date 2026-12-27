@@ -522,9 +522,7 @@ draw = function(){
     if(b.kind === "oculto" && !bossUnlocked(b) && !state.bossesDone[b.id]) continue;
     const x = (b.x - ox) * k, y = (b.y - oy) * k;
     if(x < -40 || y < -40 || x > cv.width + 40 || y > cv.height + 40) continue;
-    c.fillStyle = state.bossesDone[b.id] ? "#9be06a" : b.kind === "final" ? "#ff5a7a" : "#ffd45a";
-    c.shadowColor = c.fillStyle; c.shadowBlur = 14;
-    c.beginPath(); c.arc(x, y - 18 * k, 9 * k, 0, 7); c.fill(); c.shadowBlur = 0;
+    /* sin punto amarillo: el sprite del jefe lo dibuja fluidez.js */
     c.font = `bold ${12 * k}px serif`; c.textAlign = "center";
     c.fillStyle = "#fff"; c.shadowColor = "#000"; c.shadowBlur = 6;
     const bl = (state.bossesDone[b.id] ? "✓ " : "⚔ ") + b.name, bw = c.measureText(bl).width / 2 + 4 * k;

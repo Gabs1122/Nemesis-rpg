@@ -179,6 +179,75 @@ depth2.textContent = `
 document.head.append(depth2);
 
 // Jefes con su sprite en el mapa, sin fondo negro y nombre encima.
-(function(){const cache={},prev=draw;draw=function(){prev();if(typeof BOSSES==="undefined"||typeof bossImg!=="function")return;const w=state.w,c=cv.getContext("2d"),k=cv.width/vw,ox=Math.max(0,Math.min(1344-vw,w.x-vw/2)),oy=Math.max(0,Math.min(756-vh,w.y-vh/2));
-for(const b of BOSSES){if(b.zone!==w.map)continue;const src=bossImg(b);if(!src)continue;let im=cache[b.id];if(!im){const raw=new Image();raw.onload=()=>{const cc=document.createElement("canvas");cc.width=raw.naturalWidth;cc.height=raw.naturalHeight;const g=cc.getContext("2d");g.drawImage(raw,0,0);try{const d=g.getImageData(0,0,cc.width,cc.height);for(let i=0;i<d.data.length;i+=4){const m=Math.max(d.data[i],d.data[i+1],d.data[i+2]);if(m<18)d.data[i+3]=0;else if(m<45)d.data[i+3]=Math.round(d.data[i+3]*(m-18)/27);}g.putImageData(d,0,0);}catch(e){}cache[b.id]=cc;};raw.src=src;cache[b.id]=raw;continue;}if(!im.width)continue;const h=64*k,a=(b.x-ox)*k,bb=(b.y-oy)*k;c.fillStyle="#0007";c.beginPath();c.ellipse(a,bb,h*.3,h*.09,0,0,7);c.fill();c.drawImage(im,a-h/2,bb-h,h,h);
-c.font=`bold ${11*k}px serif`;c.textAlign="center";const label="⚔ "+b.name,nw=c.measureText(label).width/2+4*k,tx=Math.max(nw,Math.min(cv.width-nw,a)),ty=Math.max(14*k,bb-h-8*k);c.fillStyle="#000a";c.fillRect(tx-nw,ty-11*k,nw*2,15*k);c.fillStyle="#ffe9a8";c.fillText(label,tx,ty);}};drawMap=draw;setInterval(()=>{if(!state.inBattle)draw();},250);})();
+// Solo se dibuja el jefe que está en pantalla: antes la etiqueta de un jefe
+// lejano se pegaba al borde superior, bajo el HUD, y se veían nombres de
+// jefes ocultos y de signos del Zodiaco aún no alcanzados (spoiler).
+(function(){
+  const cache = {}, prev = draw;
+  draw = function(){
+    prev();
+    if(typeof BOSSES === "undefined" || typeof bossImg !== "function") return;
+    const w = state.w, c = cv.getContext("2d"), k = cv.width / vw;
+    const ox = Math.max(0, Math.min(1344 - vw, w.x - vw/2));
+    const oy = Math.max(0, Math.min(756 - vh, w.y - vh/2));
+    const done = state.bossesDone || {};
+    const zodDone = BOSSES.filter(b => b.kind === "zodiaco" && done[b.id]).length;
+    for(const b of BOSSES){
+      if(b.zone !== w.map) continue;
+      const defeated = !!done[b.id];
+      // Incógnita: lo no descubierto no se anuncia en el mapa.
+      if(!defeated && b.kind === "oculto"
+         && typeof bossUnlocked === "function" && !bossUnlocked(b)) continue;
+      if(!defeated && b.kind === "final"
+         && typeof bossUnlocked === "function" && !bossUnlocked(b)) continue;
+      if(!defeated && b.kind === "zodiaco" && b.order > zodDone) continue;
+      const h = 64 * k, a = (b.x - ox) * k, bb = (b.y - oy) * k;
+      // Fuera de pantalla: ni sprite ni etiqueta pegada al borde.
+      if(a < -h || a > cv.width + h || bb < -h || bb > cv.height + h) continue;
+      const src = bossImg(b);
+      if(!src) continue;
+      let im = cache[b.id];
+      if(!im){
+        const raw = new Image();
+        raw.onload = () => {
+          const cc = document.createElement("canvas");
+          cc.width = raw.naturalWidth; cc.height = raw.naturalHeight;
+          const g = cc.getContext("2d");
+          g.drawImage(raw, 0, 0);
+          try{
+            const d = g.getImageData(0, 0, cc.width, cc.height);
+            for(let i = 0; i < d.data.length; i += 4){
+              const m = Math.max(d.data[i], d.data[i+1], d.data[i+2]);
+              if(m < 18) d.data[i+3] = 0;
+              else if(m < 45) d.data[i+3] = Math.round(d.data[i+3] * (m - 18) / 27);
+            }
+            g.putImageData(d, 0, 0);
+          }catch(e){}
+          cache[b.id] = cc;
+        };
+        raw.src = src; cache[b.id] = raw; continue;
+      }
+      if(!im.width) continue;
+      c.save();
+      if(defeated) c.globalAlpha = .4; // ya vencido: discreto, sin reclamar pelea
+      c.fillStyle = "#0007";
+      c.beginPath(); c.ellipse(a, bb, h*.3, h*.09, 0, 0, 7); c.fill();
+      c.drawImage(im, a - h/2, bb - h, h, h);
+      c.restore();
+      const locked = !defeated && typeof bossUnlocked === "function" && !bossUnlocked(b);
+      const label = (defeated ? "✓ " : locked ? "🔒 " : "⚔ ") + b.name;
+      c.font = `bold ${11*k}px serif`; c.textAlign = "center";
+      const nw = c.measureText(label).width/2 + 4*k;
+      const tx = Math.max(nw, Math.min(cv.width - nw, a));
+      // Arriba viven el objetivo y el botón Menú: si el nombre caería ahí,
+      // va bajo los pies del jefe en vez de cortado por el HUD.
+      let ty = bb - h - 8*k;
+      if(ty < 68*k) ty = Math.min(cv.height - 14*k, bb + 18*k);
+      c.fillStyle = "#000a"; c.fillRect(tx - nw, ty - 11*k, nw*2, 15*k);
+      c.fillStyle = defeated ? "#b9d9a8" : "#ffe9a8";
+      c.fillText(label, tx, ty);
+    }
+  };
+  drawMap = draw;
+  setInterval(() => { if(!state.inBattle) draw(); }, 250);
+})();
