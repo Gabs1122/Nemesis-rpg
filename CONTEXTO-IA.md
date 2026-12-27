@@ -522,3 +522,10 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   tapaba entero en el playtest de v86, y el Guardia del clan sube al camino
   norte para que su nombre no quede pegado al borde ni bajo el cartel de
   Aldea Minera.
+- v89: la fila de Azure en combate salía aplastada («AZUREPV80 / 80Nv. 1»,
+  sin barras): un intervalo de `fluidez.js` reescribía el `textContent`
+  de la fila entera para actualizar su nivel. Ahora solo toca la casilla
+  «Nv. X» y las barras de PV/ATB quedan intactas. Además `nemesis-build`
+  vuelve a coincidir con la versión (estaba en 86 con `?v=88`, así que la
+  EXP de jefes a la mitad subida bajo v88 podía no llegar al móvil) y
+  `caminos.js` entra en la caché offline de `sw.js`, donde faltaba.

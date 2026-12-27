@@ -45,11 +45,14 @@
   };
 })();
 
-// Azure: su nivel en pantalla siempre al día.
+// Azure: su nivel en pantalla siempre al día. Solo se toca la última
+// casilla (Nv. X); reescribir el textContent de la fila entera aplastaba
+// las barras de PV/ATB y dejaba «AZUREPV80 / 80Nv. 1» (v89).
 setInterval(() => {
-  document.querySelectorAll(".prow, #partyBox div").forEach(el => {
-    if(/AZURE/.test(el.textContent))
-      el.textContent = el.textContent.replace(/Nv\. \d+/, "Nv. " + state.azureLevel);
+  document.querySelectorAll("#partyBox .prow").forEach(el => {
+    const cells = el.querySelectorAll(":scope > span");
+    if(cells.length >= 3 && cells[0].textContent.trim() === "AZURE")
+      cells[cells.length - 1].textContent = "Nv. " + state.azureLevel;
   });
 }, 800);
 
