@@ -510,6 +510,6 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   anuncian en el mapa (incógnita); jefe vencido se ve atenuado con ✓ y
   sellado con 🔒; si el nombre caería bajo el objetivo/Menú va bajo los
   pies; fuera el punto amarillo de `historia.js` sobre el sprite.
-  `nemesis-build` en `index.html` al día con la versión (84).
+  `nemesis-build` en `index.html` al día con la versión. v85: la etiqueta de un jefe en el borde norte ya no queda tras el HUD (baja a zona libre) ni cortada por el borde derecho.
   Pendientes conocidos: caminar sobre agua/barcos en algunos puertos
   (radio de camino ancho), rótulos superiores en otras capas.
