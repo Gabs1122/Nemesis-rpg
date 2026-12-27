@@ -131,5 +131,6 @@ if(typeof MAPS!=="undefined"){MAPS.sol={img:SOL_BASE,r:90,paths:["100,650 450,65
 
 // Llegadas seguras (recorrido 2026-12-27): Ciudadela/Aldea/Puerto del Sol
 // dejaban al jugador encerrado o sobre el agua; llegada al centro del camino.
-(function(){const safe={city:[672,450],mines:[672,450],sol:[672,450],desert:[672,450],castle:[672,450],ice:[672,450],ruins:[672,450],jade:[672,450],lago:[672,450],cordillera:[672,450],sombras:[672,450],aridas:[672,450],ancestral:[672,450],ciudadela:[672,450],aldea:[672,450],desierto:[672,450]};
-for(const m of Object.values(MAPS))for(const e of (m.exits||[]))if(safe[e.to]){e.ax=safe[e.to][0];e.ay=safe[e.to][1];}})();
+(function(){for(const m of Object.values(MAPS))for(const e of (m.exits||[])){const d=MAPS[e.to];if(!d||walkable(d,e.ax,e.ay))continue;
+let best,min=1e9;for(const[[ax,ay],[bx,by]]of d.seg)for(let t=0;t<=1;t+=.05){const x=ax+(bx-ax)*t,y=ay+(by-ay)*t,r=Math.hypot(x-e.ax,y-e.ay);if(r<min&&!(d.exits||[]).some(o=>Math.hypot(x-o.x,y-o.y)<45)){min=r;best=[x,y];}}
+if(best){e.ax=Math.round(best[0]);e.ay=Math.round(best[1]);}}})();

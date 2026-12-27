@@ -359,6 +359,8 @@ function openParty(){
         }
         saveQuiet(); openParty();
       };
+    } else if(!c.cond()){
+      body += `<div class="box"><b>???</b><br><small>Alguien que aún no conoces.</small></div>`;
     } else {
       body += `<div class="box"><b>${c.name}</b> — ${c.role}<br><small>${escapeHtml(c.condText)}</small>`
         + (c.cond() && state.w.map === c.zone

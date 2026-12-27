@@ -345,3 +345,8 @@ claudeFix.textContent = `
 }
 `;
 document.head.append(claudeFix);
+
+const snowFix=document.createElement("style");snowFix.textContent=`.toast{white-space:normal!important;width:max-content;max-width:90vw;text-align:center}
+#sheet button{white-space:normal!important}#sheet .cmds button{min-width:0!important;padding-left:4px!important;font-size:12px!important}
+#sheet#sheet .item{display:grid!important;grid-template-columns:36px minmax(0,1fr) 92px!important;align-items:center!important}
+#sheet#sheet .item button{width:92px!important;margin:0!important}`;document.head.append(snowFix);
