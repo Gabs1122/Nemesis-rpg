@@ -180,4 +180,4 @@ document.head.append(depth2);
 
 // Jefes con su sprite en el mapa, no solo punto amarillo.
 (function(){const cache={},prev=draw;draw=function(){prev();if(typeof BOSSES==="undefined"||typeof bossImg!=="function")return;const w=state.w,c=cv.getContext("2d"),k=cv.width/vw,ox=Math.max(0,Math.min(1344-vw,w.x-vw/2)),oy=Math.max(0,Math.min(756-vh,w.y-vh/2));
-for(const b of BOSSES){if(b.zone!==w.map)continue;const src=bossImg(b);if(!src)continue;let im=cache[b.id];if(!im){im=new Image();im.src=src;cache[b.id]=im;}if(!im.complete||!im.naturalWidth)continue;const h=64*k,a=(b.x-ox)*k,bb=(b.y-oy)*k;c.fillStyle="#0007";c.beginPath();c.ellipse(a,bb,h*.3,h*.09,0,0,7);c.fill();c.drawImage(im,a-h/2,bb-h,h,h);}};drawMap=draw;})();
+for(const b of BOSSES){if(b.zone!==w.map)continue;const src=bossImg(b);if(!src)continue;let im=cache[b.id];if(!im){im=new Image();im.src=src;cache[b.id]=im;}if(!im.complete||!im.naturalWidth)continue;const h=64*k,a=(b.x-ox)*k,bb=(b.y-oy)*k;c.fillStyle="#0007";c.beginPath();c.ellipse(a,bb,h*.3,h*.09,0,0,7);c.fill();c.drawImage(im,a-h/2,bb-h,h,h);}};drawMap=draw;setInterval(()=>{if(!state.inBattle)draw();},250);})();
