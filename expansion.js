@@ -335,7 +335,7 @@ const BOSSES = BOSS_DATA.map(([id,name,kind,zone,level,element,spr,skill,pattern
     x:spot[0], y:spot[1],
     hp: Math.round(hpBase + level * (kind === "mini" ? 18 : 30)),
     attack: Math.round(10 + level * (kind === "mini" ? 1.5 : 1.9)),
-    exp: Math.round((kind === "final" ? 900 : kind === "jefe" ? 320 : kind === "oculto" ? 260 : 140) + level * 22),
+    exp: Math.round(((kind === "final" ? 900 : kind === "jefe" ? 320 : kind === "oculto" ? 260 : 140) + level * 22) / 2), // EXP de jefes a la mitad (Gabriel, 2026-12-27)
     gold: Math.round((kind === "final" ? 1200 : kind === "jefe" ? 420 : 200) + level * 16),
     hue: ELEM[element].hue};
 });
