@@ -2,7 +2,7 @@
 const NPCS=[
 [3,"Mercader rebelde","village",470,470,0],[5,"Forjador de almas","village",640,475,1],
 [2,"Anciano mentor","village",500,335,"El lobo dorado despierta en el santuario del norte."],
-[1,"Guardia del clan","village",1000,280,"El camino del norte lleva a la aldea minera. Ve preparado."],
+[1,"Guardia del clan","village",1025,200,"El camino del norte lleva a la aldea minera. Ve preparado."],
 [9,"Huérfano","village",870,450,"Mi muñeco también quiere ser guerrero."],
 [11,"Recolectora de moras","village",370,440,"Las moras moradas curan heridas. Las encontrarás en el bosque."],
 [8,"Tabernero","inn",920,600,null],
@@ -13,7 +13,7 @@ const NPCS=[
 [10,"Guerrero herido","mines",600,530,"Algo salió de la gruta de hielo... no entres sin pociones."],
 [1,"Guardia real","castle",340,340,"El trono lleva años esperando."],
 [0,"Pescadora","village",430,300,"El río trae peces de luna cuando cae la noche."],
-[4,"Niño del puerto","village",570,498,"¡Vi un lobo blanco junto al puente!"],
+[4,"Niño del puerto","village",705,545,"¡Vi un lobo blanco junto al puente!"],
 [7,"Herborista","village",740,455,"Si te duele el alma, té de moras. Si te duele el cuerpo, también."],
 [2,"Marinero viejo","village",915,410,"El Puerto del Sol queda lejos, pero el viento sabe el camino."],
 [5,"Carpintera","village",500,540,"Reparo barcas y, si hace falta, corazones rotos."],

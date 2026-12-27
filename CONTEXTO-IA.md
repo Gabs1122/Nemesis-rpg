@@ -518,3 +518,7 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   vecinos cercanos (el segundo baja o sube un escalón; si caería tras el
   HUD va bajo los pies). Huérfano y Marinero viejo ya no comparten punto en
   Puerto Lunaria, y el Niño del puerto se separa del Forjador de almas y el Guardia del clan del Vendedor de mapas.
+- v88: el Niño del puerto se aparta del Kappa del Puente (560,500), que lo
+  tapaba entero en el playtest de v86, y el Guardia del clan sube al camino
+  norte para que su nombre no quede pegado al borde ni bajo el cartel de
+  Aldea Minera.
