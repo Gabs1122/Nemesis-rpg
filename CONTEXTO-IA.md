@@ -513,3 +513,8 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   `nemesis-build` en `index.html` al día con la versión. v85: la etiqueta de un jefe en el borde norte ya no queda tras el HUD (baja a zona libre) ni cortada por el borde derecho.
   Pendientes conocidos: caminar sobre agua/barcos en algunos puertos
   (radio de camino ancho), rótulos superiores en otras capas.
+- v86: nombres de NPC solo si el NPC está en pantalla (antes se pegaban al
+  borde superior, bajo el HUD), enteros, con fondo y sin pisarse entre
+  vecinos cercanos (el segundo baja o sube un escalón; si caería tras el
+  HUD va bajo los pies). Huérfano y Marinero viejo ya no comparten punto en
+  Puerto Lunaria, y el Niño del puerto se separa del Forjador de almas y el Guardia del clan del Vendedor de mapas.
