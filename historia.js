@@ -534,7 +534,7 @@ draw = function(){
     while(bossLabels.some(p => Math.abs(p[0] - bx) < p[2] + bw && Math.abs(p[1] - by) < 16 * k)) by -= 16 * k;
     if(by < 14 * k) by = 14 * k;
     bossLabels.push([bx, by, bw]);
-    c.fillText(bl, bx, by);
+    /* nombre de jefe: lo dibuja fluidez.js encima del sprite */
     c.shadowBlur = 0;
   }
 };
