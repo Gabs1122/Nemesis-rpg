@@ -742,11 +742,16 @@ draw = function(){
     // no duplicar el nombre con el indicador de borde: se solapaban.
     if(sx >= -50 * k && sx <= cv.width + 50 * k && sy >= -50 * k && sy <= cv.height + 50 * k) continue;
     // La etiqueta entera dentro de pantalla y sin pisar carteles ni
-    // nombres (registro compartido de ui.js, v95). La flecha va sobre ella.
+    // nombres (registro compartido de ui.js, v95). La flecha va sobre ella
+    // y se reserva junto con el nombre en una sola caja (v96): antes solo
+    // se reservaba el nombre y el triángulo amarillo tapaba parte del
+    // nombre de vecinos como Guardia del clan o Mendiga sabia.
     labelFont(c, p.label, 13, k);
-    const half = c.measureText(p.label).width / 2 + 6 * k;
+    const half = Math.max(c.measureText(p.label).width / 2 + 6 * k, 16 * k);
     const wantY = Math.max(98 * k, Math.min(cv.height - 78 * k, sy + 20 * k));
-    const [cx, ly] = placeLabel(sx, wantY, half, 8 * k, k, 98 * k, cv.height - 78 * k);
+    const [cx, mid] = placeLabel(sx, wantY - 13 * k, half, 21 * k, k,
+      85 * k, cv.height - 91 * k);
+    const ly = mid + 13 * k;
     const cy = ly - 20 * k;
     const angle = Math.atan2(sy - cy, sx - cx);
     c.save();

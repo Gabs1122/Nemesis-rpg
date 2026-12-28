@@ -590,3 +590,10 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   fuera del HUD superior y de los botones A/B, y la letra se encoge si el
   nombre no cabe en vertical. Simulación local con las etiquetas de Puerto
   Lunaria en 9 cámaras (apaisado y vertical): 0 solapes y 0 cortes.
+- v96: el indicador de salida fuera de vista reserva flecha y nombre
+  juntos en el registro de etiquetas (antes solo el nombre y el triángulo
+  amarillo tapaba la «a» de «Guardia del clan» en Puerto Lunaria), y el
+  menú principal cabe entero sin scroll (GUARDAR y TIEMPO/ORO quedaban
+  fuera de vista): solo el menú con `.head` se compacta en `caminos.js`
+  (retratos/cajas más bajos, comandos en 3 columnas; en pantallas bajas
+  tarjetas en 2 columnas y comandos en 4). El resto de paneles no cambia.
