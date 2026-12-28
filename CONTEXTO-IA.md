@@ -611,3 +611,17 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   recorte desde los bordes de v92 no alcanzaba. En `fluidez.js` el azul
   marino exacto de las hojas de jefes se borra también encerrado; el casi
   negro neutro sigue solo desde el borde para no agujerear el sprite.
+
+## Ritmo de historia (Shin, 2026-12-28) — v99
+- `ritmo.js` (última capa, reversible): los 18 pasos de QUESTS son los 18
+  capítulos de Shin (La llamada de Oren … Lo que permanece), sin mover
+  índices ni recompensas. Escena de diálogo breve al entrar en cada
+  capítulo, una sola vez: `state.storyScenes` se marca y guarda antes de
+  mostrar; partida antigua infiere capítulos superados y solo ve la escena
+  del capítulo actual. HUD y diario: capítulo + objetivo + fragmentos x/7.
+- Puertas suaves con diálogo de sello (Azure): jefes narrativos hasta su
+  capítulo (Fenrir cap.3 … El Vacío cap.17, Chronos Roto cap.18) e
+  interiores Castillo (cap.7), Sombras y Santuario (cap.16/18 o 5
+  fragmentos, como antes). Nunca se cierra una zona visitada, un jefe ya
+  derrotado se puede rejugar, secundarias libres y exploración entre
+  capítulos. Orden de fragmentos en código sin cambiar (nombres actuales).
