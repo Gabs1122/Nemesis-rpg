@@ -1,0 +1,165 @@
+// Mapas grandes (Gabriel, 2026-12-28): estructura tipo Zenonia como
+// referencia de diseño — zonas de exploración conectadas pantalla a
+// pantalla, caminos claros y salidas en los bordes/claros — con arte,
+// nombres y trazado propios de NÉMESIS, sin copiar mapas ajenos.
+//
+// Primera fase: Bosque de Ceniza y Bosque de Jade pasan de 1 a 4 pantallas
+// cada uno (centro actual + 3 pantallas en anillo). Los pueblos quedan en
+// una sola zona. Cada pantalla nueva reutiliza el arte de SU zona volteado
+// (espejo horizontal/vertical/giro) con un tinte propio, y sus caminos son
+// el espejo exacto de los de la zona madre, así coinciden con los claros
+// de la imagen volteada. Nunca se superpone otro mapa ni arte de otra zona.
+//
+// Las pantallas heredan de la zona madre: nivel/elemento de encuentros
+// (ZONE_INFO), fondo de batalla, música (respaldo bosque) y conteo de
+// cacerías (expansion.js/secundarias.js cuentan la zona madre). Jefes,
+// NPC y cofres actuales no se mueven; cada pantalla nueva añade un NPC y
+// un cofre oculto. La ruta principal y el objetivo de historia no cambian:
+// las pantallas nuevas son exploración larga opcional, en anillo sin
+// callejones, con ida y vuelta por cada salida.
+(function(){
+  if(typeof MAPS === "undefined" || !MAPS.forest || !MAPS.jade) return;
+  const W = 1344, H = 756;
+  const flip = {
+    x:  ([x, y]) => [W - x, y],
+    y:  ([x, y]) => [x, H - y],
+    xy: ([x, y]) => [W - x, H - y],
+  };
+  const segOf = paths => paths.flatMap(p => {
+    const q = p.split(" ").map(s => s.split(",").map(Number));
+    return q.slice(1).map((b, i) => [q[i], b]);
+  });
+  const mirrorPaths = (paths, mode) => paths.map(p =>
+    p.split(" ").map(s => flip[mode](s.split(",").map(Number)).join(",")).join(" "));
+
+  // Arte volteado de la propia zona, con variación de color por pantalla.
+  function flippedImage(parent, mode, filter){
+    const img = new Image();
+    img.src = parent.img;
+    const make = () => {
+      try{
+        const c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        const g = c.getContext("2d");
+        if(filter) g.filter = filter;
+        g.translate(mode.includes("x") ? W : 0, mode.includes("y") ? H : 0);
+        g.scale(mode.includes("x") ? -1 : 1, mode.includes("y") ? -1 : 1);
+        g.drawImage(img, 0, 0, W, H);
+        c.complete = true; // draw() exige image.complete; un canvas no lo trae
+        return c;
+      }catch(e){ return null; }
+    };
+    if(img.complete && img.naturalWidth) return make() || img;
+    const holder = {img};
+    img.onload = () => { const c = make(); if(c) holder.img = c;
+      if(typeof draw === "function" && !state.inBattle) draw(); };
+    return holder; // se resuelve abajo con un getter
+  }
+
+  // [id, zona madre, nombre, volteo, filtro, tinte, entrada viaje rápido,
+  //  salidas [[x,y,destino,llegadaX,llegadaY,rótulo]], NPC, cofre]
+  const SCREENS = [
+    ["forest_noroeste", "forest", "Bosque de Ceniza · Noroeste", "x",
+     "hue-rotate(-12deg) saturate(1.1)", "rgba(70,40,110,.10)", [1014, 268],
+     [[1184, 259, "forest", 330, 268, "Bosque de Ceniza ▶"],
+      [546, 165, "forest_noreste", 600, 490, "▲ Noreste"],
+      [1144, 650, "forest_sur", 1014, 111, "▼ Sur"]],
+     [9, "Leñadora de ceniza", 654, 240,
+      "La ceniza cae hacia el norte cuando Fenrir sueña. Aquí el bosque respira distinto."],
+     [589, 195, "baya_ceniza"]],
+    ["forest_noreste", "forest", "Bosque de Ceniza · Noreste", "y",
+     "hue-rotate(14deg) saturate(1.05)", "rgba(30,80,60,.10)", [1100, 368],
+     [[1190, 481, "forest", 1100, 388, "Bosque de Ceniza ▶"],
+      [466, 596, "forest_noroeste", 744, 266, "◀ Noroeste"],
+      [115, 518, "forest_sur", 1014, 488, "▼ Sur"]],
+     [4, "Cazador de moras", 690, 516,
+      "Las moras de este lado saben a lluvia. Las del centro, a humo. No me preguntes cómo lo sé."],
+     [470, 506, "pocion_mayor"]],
+    ["forest_sur", "forest", "Bosque de Ceniza · Sur", "xy",
+     "hue-rotate(-24deg) brightness(1.05)", "rgba(90,50,20,.10)", [494, 256],
+     [[404, 186, "forest", 850, 500, "▲ Bosque de Ceniza"],
+      [1229, 518, "forest_noroeste", 1014, 268, "◀ Noroeste"],
+      [116, 524, "forest_noreste", 330, 488, "▲ Noreste"]],
+     [11, "Ermitaña del claro", 654, 516,
+      "Azure pasa por aquí antes que tú, Segador. Deja huellas de luna en la ceniza."],
+     [746, 490, "eter"]],
+    ["jade_norte", "jade", "Bosque de Jade · Norte", "y",
+     "hue-rotate(16deg) saturate(1.12)", "rgba(30,110,80,.10)", [672, 450],
+     [[672, 606, "jade", 672, 250, "▼ Bosque de Jade"],
+      [300, 506, "jade_oeste", 900, 250, "◀ Oeste"],
+      [1050, 506, "jade_este", 500, 506, "Este ▶"]],
+     [8, "Recolector de savia", 450, 306,
+      "La Raíz del Origen sueña hacia el norte. Su savia brilla cuando alguien devora un fragmento."],
+     [900, 306, "miel_jade"]],
+    ["jade_oeste", "jade", "Bosque de Jade · Oeste", "x",
+     "hue-rotate(-14deg) saturate(1.08)", "rgba(20,70,110,.10)", [1050, 450],
+     [[1144, 450, "jade", 300, 450, "Bosque de Jade ▶"],
+      [1044, 250, "jade_norte", 672, 356, "▲ Norte"]],
+     [6, "Cartógrafa de jade", 450, 250,
+      "Este bosque tiene más pantallas que mi mapa. Cada sendero vuelve, si sabes mirar las raíces."],
+     [900, 450, "semilla_jade"]],
+    ["jade_este", "jade", "Bosque de Jade · Este", "xy",
+     "hue-rotate(26deg) brightness(1.04)", "rgba(80,110,30,.10)", [500, 306],
+     [[344, 306, "jade", 1150, 450, "◀ Bosque de Jade"],
+      [294, 506, "jade_norte", 672, 356, "▲ Norte"]],
+     [10, "Vigía de la raíz", 900, 306,
+      "El Quetzalcóatl cruza por encima de estos árboles. En el suelo, manda la Raíz."],
+     [450, 506, "pocion_mayor"]],
+  ];
+
+  for(const [id, parentId, name, mode, filter, tint, entry, exits, npc, chest]
+      of SCREENS){
+    if(MAPS[id]) continue;
+    const parent = MAPS[parentId];
+    const paths = mirrorPaths(parent.paths, mode);
+    const m = {img: parent.img, r: parent.r, paths, tint,
+      exits: exits.map(([x, y, to, ax, ay]) => ({x, y, to, ax, ay}))};
+    m.seg = segOf(paths);
+    const art = flippedImage(parent, mode, filter);
+    if(art && art.tagName === "CANVAS") m.image = art;
+    else if(art && art.img !== undefined && !art.tagName){
+      m.image = parent.image; // mientras carga, el arte de la zona madre
+      Object.defineProperty(m, "image", {
+        get(){ return art.img && art.img.tagName === "CANVAS"
+          ? art.img : parent.image; },
+        set(v){ art.img = v; },
+      });
+    } else m.image = art || parent.image;
+    MAPS[id] = m;
+    NAMES_M[id] = name;
+    EXITS[id] = exits.map(([x, y, , , , label]) => [x, y, label]);
+    if(typeof ZONE_INFO !== "undefined")
+      ZONE_INFO[id] = {...ZONE_INFO[parentId], entry};
+    if(typeof BATTLE_BG !== "undefined") BATTLE_BG[id] = BATTLE_BG[parentId];
+    if(typeof HIDDEN !== "undefined") HIDDEN[id] = [chest];
+    if(typeof NPCS !== "undefined")
+      NPCS.push([npc[0], npc[1], id, npc[2], npc[3], npc[4]]);
+  }
+
+  // Salidas desde el centro de cada bosque a sus pantallas nuevas, en
+  // claros del camino separados de jefes, cofres y salidas de historia.
+  const CENTRE = [
+    ["forest", 160, 259, "forest_noroeste", 1014, 268, "◀ Noroeste"],
+    ["forest", 1205, 275, "forest_noreste", 1100, 368, "Noreste ▶"],
+    ["forest", 940, 570, "forest_sur", 494, 256, "▼ Sur"],
+    ["jade", 672, 150, "jade_norte", 672, 450, "▲ Norte"],
+    ["jade", 200, 450, "jade_oeste", 1050, 450, "◀ Oeste"],
+    ["jade", 1000, 450, "jade_este", 500, 306, "Este ▶"],
+  ];
+  for(const [from, x, y, to, ax, ay, label] of CENTRE){
+    const m = MAPS[from];
+    m.exits = m.exits || [];
+    if(!m.exits.some(e => e.to === to)) m.exits.push({x, y, to, ax, ay});
+    EXITS[from] = EXITS[from] || [];
+    if(!EXITS[from].some(e => e[2] === label)) EXITS[from].push([x, y, label]);
+  }
+
+  // Partida guardada en una pantalla nueva: si quedó fuera de camino,
+  // vuelve al camino más cercano en vez de quedarse pegada.
+  const w = state.w, m = MAPS[w.map];
+  if(m && SCREENS.some(s => s[0] === w.map) && !walkable(m, w.x, w.y)
+     && typeof nearestPathPoint === "function"){
+    const p = nearestPathPoint(m, w.x, w.y);
+    if(p){ w.x = Math.round(p.x); w.y = Math.round(p.y); }
+  }
+})();

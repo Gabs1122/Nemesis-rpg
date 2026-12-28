@@ -89,3 +89,45 @@ if(m&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){const p=neares
  if(w.map==="village"&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){
   const p=nearestPathPoint(m,w.x,w.y);if(p){w.x=Math.round(p.x);w.y=Math.round(p.y);}}
 })();
+
+// Puerto del Sol sobre sus calles dibujadas (v102): la rejilla genérica de
+// capas-bosque.js cruzaba casas, muelles y mar (y=650 era agua, x=672
+// atravesaba tejados); la salida al Lago caía en la orilla sur y la de
+// Áridas en el mar junto al faro, el Mercader vivía a 90px del camino y
+// Kanaloa sobre un barco. Se retraza sobre el adoquín de SOL_BASE con
+// rejilla de coordenadas: plaza baja y muelle de madera, calle media y
+// plaza este, escaleras a la calle alta, muelle del faro y camino norte
+// de playa. Salidas: Lago por la playa oeste, Áridas por el camino norte.
+(function(){
+ const m=MAPS.sol;if(!m)return;
+ m.paths=[
+  "110,540 200,535 280,525 450,520 600,510 665,465 720,425 880,410 1000,400 1005,300 990,215 1005,130 1020,70",
+  "430,520 430,645",
+  "880,410 960,445 1040,505 1130,540 1205,545",
+  "565,505 520,475 465,435 430,385 300,375 185,370 150,335",
+  "430,385 500,360 560,300 625,240 700,205 830,195 920,210 990,215",
+  "625,240 520,195 420,180 360,150 320,110 300,60",
+  "420,180 350,230 290,270 255,320 230,370"];
+ m.r=26;
+ m.seg=m.paths.flatMap(p=>{const q=p.split(" ").map(s=>s.split(",").map(Number));return q.slice(1).map((b,i)=>[q[i],b]);});
+ const move=(from,to,x,y,ax,ay)=>{
+  const e=((MAPS[from]||{}).exits||[]).find(e=>e.to===to);
+  if(e){e.x=x;e.y=y;e.ax=ax;e.ay=ay;}
+ };
+ move("sol","lago",110,540,300,640);
+ move("lago","sol",1174,334,185,537);
+ move("sol","aridas",1020,70,1000,300);
+ move("aridas","sol",1200,520,1008,140);
+ if(typeof EXITS!=="undefined"&&typeof NAMES_M!=="undefined")
+  EXITS.sol=(m.exits||[]).map(e=>[e.x,e.y,NAMES_M[e.to]||e.to]);
+ if(typeof NPCS!=="undefined")for(const n of NPCS)
+  if(n[2]==="sol"&&n[1]==="Mercader del Sol"){n[3]=565;n[4]=500;}
+ if(typeof BOSSES!=="undefined"){
+  const home={"Oni del Puerto":[925,385],"Garuda del Puerto del Sol":[470,185],
+   "Kanaloa del Puerto del Sol":[1130,540]};
+  for(const b of BOSSES)if(b.zone==="sol"&&home[b.name]){[b.x,b.y]=home[b.name];}
+ }
+ const w=state.w;
+ if(w.map==="sol"&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){
+  const p=nearestPathPoint(m,w.x,w.y);if(p){w.x=Math.round(p.x);w.y=Math.round(p.y);}}
+})();

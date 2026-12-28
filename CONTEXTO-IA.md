@@ -632,3 +632,35 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   (arena), cap.13 Eco (Gruta), cap.17 El Vacío (Sombras), cap.18 epílogo
   (Santuario); resto plantilla genérica en la zona actual. Añadir guion:
   entrada en CINE_SCRIPTS[capítulo] con map/start/steps.
+
+## v102 Puerto del Sol sobre sus calles
+- `caminos.js` retraza Puerto del Sol sobre el adoquín de su base (antes
+  rejilla genérica que cruzaba casas y mar): plaza baja, muelle de madera,
+  calle media, plaza este, escaleras, calle alta, muelle del faro y camino
+  norte de playa, radio 26. Salida al Lago por la playa oeste (110,540) y
+  a Tierras Áridas por el camino norte (1020,70), con llegadas de vuelta
+  sobre camino; Mercader en la plaza baja, Oni en la plaza este, Garuda
+  en la calle alta y Kanaloa en el muelle del faro. `nemesis-build`
+  vuelve a ir con la versión (quedó en 98 en v99-v101).
+- Pendiente de retrazar igual: Jade, Cordillera y Sombras (rejilla
+  genérica); Kael sigue a 72px del camino en Cordillera.
+
+## v102 Mapas grandes: bosques de 4 pantallas
+- `mapas-grandes.js` (última capa, tras cine.js): estructura tipo Zenonia
+  como referencia (pantallas conectadas, caminos claros, salidas en
+  bordes/claros), arte y trazado propios. Bosque de Ceniza y Bosque de
+  Jade pasan de 1 a 4 pantallas: centro actual + Noroeste/Noreste/Sur y
+  Norte/Oeste/Este en anillo, ida y vuelta por cada salida, sin callejones.
+  Pueblos en una sola zona.
+- Cada pantalla reutiliza el arte de su zona volteado (espejo/giro) con
+  tinte y filtro propios; caminos = espejo exacto de la zona madre, así
+  coinciden con los claros de la imagen. Nunca otro mapa superpuesto ni
+  arte de otra zona. NPC y cofre oculto nuevos por pantalla; jefes y
+  ruta principal intactos (exploración larga opcional).
+- Herencia de zona madre: ZONE_INFO (nivel/elemento/viaje rápido),
+  BATTLE_BG, música bosque y cacerías (`expansion.js`/`secundarias.js`
+  cuentan `forest_*`/`jade_*` como forest/jade). Partida antigua intacta;
+  guardada en pantalla nueva fuera de camino vuelve al camino.
+- Pendiente resto de zonas de exploración (Lago, Desierto/Áridas,
+  Cordillera, Sombras, Ruinas, Gruta): mismo patrón pantalla a pantalla;
+  Jade/Cordillera/Sombras además con rejilla genérica por retrazar.
