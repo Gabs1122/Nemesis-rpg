@@ -625,3 +625,10 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   fragmentos, como antes). Nunca se cierra una zona visitada, un jefe ya
   derrotado se puede rejugar, secundarias libres y exploración entre
   capítulos. Orden de fragmentos en código sin cambiar (nombres actuales).
+- v100 `cine.js` (tras ritmo.js): cinemáticas in-engine con el propio mapa
+  (bandas de cine, actores por waypoints, cámara sigue a Nero, diálogo
+  sincronizado, A avanza, B salta, restaura posición/NPC siempre).
+  Guiones escenificados: cap.1 Oren (Puerto Lunaria), cap.3 Fenrir
+  (arena), cap.13 Eco (Gruta), cap.17 El Vacío (Sombras), cap.18 epílogo
+  (Santuario); resto plantilla genérica en la zona actual. Añadir guion:
+  entrada en CINE_SCRIPTS[capítulo] con map/start/steps.
