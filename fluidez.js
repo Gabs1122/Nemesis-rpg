@@ -226,6 +226,13 @@ document.head.append(depth2);
             // (azul marino o casi negro, máximo 32), así el interior oscuro
             // del jefe queda entero. Probado fuera del juego sobre Custodio,
             // Raíz, araña lunar, Fenrir, Kappa, Tanuki, Boitatá y Anubis.
+            // v98: la telaraña de la Araña Monstruosa (j0-3) encierra bolsas
+            // de fondo que no tocan el borde y quedaban como rectángulo
+            // oscuro. El azul marino exacto de las hojas (b>=r+8, b>=g+8,
+            // máximo 32) se borra también encerrado; el casi negro neutro
+            // sigue borrándose solo desde el borde, para no agujerear capas
+            // ni sombras del propio jefe. Probado fuera del juego sobre la
+            // celda j0-3: bolsas fuera, sprite entero.
             const W = cc.width, H = cc.height;
             const d = g.getImageData(0, 0, W, H), px = d.data;
             let transparent = 0;
@@ -252,13 +259,21 @@ document.head.append(depth2);
                 if(y > 0) seed(x, y - 1);
                 if(y < H - 1) seed(x, y + 1);
               }
+              const navy = i => {
+                const r = px[i], gg = px[i+1], b = px[i+2];
+                return px[i+3] > 0 && Math.max(r, gg, b) <= 32
+                  && b >= r + 8 && b >= gg + 8;
+              };
+              const gone = new Uint8Array(W * H);
+              for(let p = 0; p < W * H; p++)
+                if(seen[p] || navy(p * 4)) gone[p] = 1;
               for(let p = 0; p < W * H; p++){
                 const i = p * 4;
-                if(seen[p]){ px[i+3] = 0; continue; }
+                if(gone[p]){ px[i+3] = 0; continue; }
                 // Borde suave: el halo azulado pegado al fondo se funde.
                 const x = p % W, y = (p / W) | 0;
-                const near = (x > 0 && seen[p-1]) || (x < W-1 && seen[p+1])
-                  || (y > 0 && seen[p-W]) || (y < H-1 && seen[p+W]);
+                const near = (x > 0 && gone[p-1]) || (x < W-1 && gone[p+1])
+                  || (y > 0 && gone[p-W]) || (y < H-1 && gone[p+W]);
                 const r = px[i], gg = px[i+1], b = px[i+2];
                 const m = Math.max(r, gg, b);
                 if(near && m < 75 && (b >= r + 8 || m - Math.min(r, gg, b) <= 14))

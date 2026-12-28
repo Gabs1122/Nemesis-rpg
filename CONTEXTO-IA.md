@@ -602,3 +602,12 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   texto por sílabas. Ahora el menú principal se ensancha (hasta 640px) y
   los comandos van en 2 columnas sin partir palabras. La flecha de salida
   de v96 sí quedó probada: «Guardia del clan» entero en Puerto Lunaria.
+- v98: en v97 tres comandos largos del menú (OBJETOS, HABILIDADES,
+  ELEMENTOS) quedaban cortados por la derecha: la columna de comandos era
+  más estrecha de lo calculado. Menú hasta 680px, columnas del layout
+  1.1fr/1fr y letra de comandos 12px; TIEMPO/ORO sin partir en dos líneas.
+  Además la Araña Monstruosa seguía con rectángulo oscuro en el mapa: su
+  telaraña (celda j0-3) encierra bolsas del fondo azul marino que el
+  recorte desde los bordes de v92 no alcanzaba. En `fluidez.js` el azul
+  marino exacto de las hojas de jefes se borra también encerrado; el casi
+  negro neutro sigue solo desde el borde para no agujerear el sprite.

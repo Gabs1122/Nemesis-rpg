@@ -25,11 +25,14 @@ html .battle #partyBox .prow{display:flex!important;flex-wrap:wrap!important;jus
    y cajas más bajos y comandos en 2 columnas sin partir palabras (en v96
    iban en 3 dentro de la columna derecha estrecha y el texto se partía
    por sílabas: «OB/JET/OS»). El resto de paneles no cambia. */
-#sheet:has(>.head){width:min(94vw,640px)!important}
+#sheet:has(>.head){width:min(94vw,680px)!important}
+#sheet:has(>.head) .ff6-layout{grid-template-columns:1.1fr 1fr!important}
 #sheet:has(>.head) .box{padding:6px 8px!important;margin-bottom:6px!important}
 #sheet:has(>.head) .face{width:54px!important;height:68px!important}
 #sheet:has(>.head) .cmds{grid-template-columns:1fr 1fr!important}
-#sheet:has(>.head) .cmds button{min-height:38px!important;padding:6px 4px 6px 18px!important;font-size:12.5px!important;white-space:nowrap!important;overflow:hidden!important}
+#sheet:has(>.head) .cmds button{min-height:38px!important;padding:6px 4px 6px 16px!important;font-size:12px!important;white-space:nowrap!important;overflow:hidden!important}
+#sheet:has(>.head) .foot2{flex-wrap:nowrap!important}
+#sheet:has(>.head) .foot2 span{white-space:nowrap!important}
 @media (max-height:560px){
  #sheet:has(>.head){padding:10px!important}
  #sheet:has(>.head) .face{width:44px!important;height:56px!important}
