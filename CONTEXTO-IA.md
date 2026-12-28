@@ -556,3 +556,12 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   Jade/Sol/Cordillera/Sombras siguen siendo una rejilla genérica que no
   sigue las calles dibujadas; retrazarlos sobre la imagen es la siguiente
   mejora de colisiones.
+- v92: jefes en el mapa sin rectángulo oscuro. Las hojas de jefes traen fondo
+  azul marino (0,2,22) sin alfa y el umbral de `fluidez.js` lo dejaba al ~15%
+  (rectángulo semitransparente tras Custodio/Raíz); subir el umbral se comía
+  el sprite. Ahora el fondo se recorta desde los bordes de la celda (solo lo
+  conectado con el borde, azul marino o casi negro con máximo 32, borde
+  suavizado) y el interior oscuro del jefe queda entero. Probado fuera del
+  juego sobre Custodio, Raíz, araña lunar, Fenrir, Kappa, Tanuki, Boitatá y
+  Anubis; los sprites que ya traen alfa no se tocan. No volver a subir
+  umbrales a ciegas: si un jefe sale mal, inspeccionar su celda.

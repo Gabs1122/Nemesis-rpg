@@ -218,13 +218,55 @@ document.head.append(depth2);
           const g = cc.getContext("2d");
           g.drawImage(raw, 0, 0);
           try{
-            const d = g.getImageData(0, 0, cc.width, cc.height);
-            for(let i = 0; i < d.data.length; i += 4){
-              const m = Math.max(d.data[i], d.data[i+1], d.data[i+2]);
-              if(m < 18) d.data[i+3] = 0;
-              else if(m < 45) d.data[i+3] = Math.round(d.data[i+3] * (m - 18) / 27);
+            // Recorte desde los bordes (v92): las hojas de jefes traen fondo
+            // azul marino (0,2,22) sin alfa. El umbral anterior lo dejaba al
+            // ~15% y se veía un rectángulo oscuro tras el jefe; subir el
+            // umbral se comía el sprite (la araña lunar, las capas). Aquí
+            // solo se borra el fondo conectado con el borde de la celda
+            // (azul marino o casi negro, máximo 32), así el interior oscuro
+            // del jefe queda entero. Probado fuera del juego sobre Custodio,
+            // Raíz, araña lunar, Fenrir, Kappa, Tanuki, Boitatá y Anubis.
+            const W = cc.width, H = cc.height;
+            const d = g.getImageData(0, 0, W, H), px = d.data;
+            let transparent = 0;
+            for(let i = 3; i < px.length; i += 4) if(px[i] < 255) transparent++;
+            if(transparent < W * H * .01){ // si ya trae alfa, no se toca
+              const bg = i => {
+                const r = px[i], gg = px[i+1], b = px[i+2];
+                const m = Math.max(r, gg, b);
+                return px[i+3] > 0 && m <= 32
+                  && ((b >= r + 8 && b >= gg + 8)
+                      || m - Math.min(r, gg, b) <= 14);
+              };
+              const seen = new Uint8Array(W * H), stack = [];
+              const seed = (x, y) => {
+                const p = y * W + x;
+                if(!seen[p] && bg(p * 4)){ seen[p] = 1; stack.push(p); }
+              };
+              for(let x = 0; x < W; x++){ seed(x, 0); seed(x, H - 1); }
+              for(let y = 0; y < H; y++){ seed(0, y); seed(W - 1, y); }
+              while(stack.length){
+                const p = stack.pop(), x = p % W, y = (p / W) | 0;
+                if(x > 0) seed(x - 1, y);
+                if(x < W - 1) seed(x + 1, y);
+                if(y > 0) seed(x, y - 1);
+                if(y < H - 1) seed(x, y + 1);
+              }
+              for(let p = 0; p < W * H; p++){
+                const i = p * 4;
+                if(seen[p]){ px[i+3] = 0; continue; }
+                // Borde suave: el halo azulado pegado al fondo se funde.
+                const x = p % W, y = (p / W) | 0;
+                const near = (x > 0 && seen[p-1]) || (x < W-1 && seen[p+1])
+                  || (y > 0 && seen[p-W]) || (y < H-1 && seen[p+W]);
+                const r = px[i], gg = px[i+1], b = px[i+2];
+                const m = Math.max(r, gg, b);
+                if(near && m < 75 && (b >= r + 8 || m - Math.min(r, gg, b) <= 14))
+                  px[i+3] = Math.round(px[i+3]
+                    * Math.max(0, Math.min(1, (m - 28) / 47)));
+              }
+              g.putImageData(d, 0, 0);
             }
-            g.putImageData(d, 0, 0);
           }catch(e){}
           cache[b.id] = cc;
         };
