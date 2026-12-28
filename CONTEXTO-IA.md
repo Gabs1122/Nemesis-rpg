@@ -597,3 +597,8 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   fuera de vista): solo el menú con `.head` se compacta en `caminos.js`
   (retratos/cajas más bajos, comandos en 3 columnas; en pantallas bajas
   tarjetas en 2 columnas y comandos en 4). El resto de paneles no cambia.
+- v97: corrección del menú de v96 tras playtest: cabía entero pero los
+  comandos en 3 columnas dentro de la columna derecha estrecha partían el
+  texto por sílabas. Ahora el menú principal se ensancha (hasta 640px) y
+  los comandos van en 2 columnas sin partir palabras. La flecha de salida
+  de v96 sí quedó probada: «Guardia del clan» entero en Puerto Lunaria.

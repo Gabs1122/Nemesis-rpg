@@ -19,23 +19,21 @@ const w=state.w;if(NEW[w.map]&&!walkable(MAPS[w.map],w.x,w.y))[w.x,w.y]=near(MAP
 })();
 const fixCss=document.createElement("style");fixCss.textContent=`#sheet#sheet .map-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#sheet#sheet .map-grid button{min-width:0!important;width:100%!important;padding-left:8px!important}
 html .battle #partyBox .prow{display:flex!important;flex-wrap:wrap!important;justify-content:space-between!important;gap:4px 8px!important}
-/* Menú principal entero sin scroll (v96): GUARDAR y TIEMPO/ORO quedaban
-   fuera de vista y había que desplazar dentro del menú. Solo el menú
-   principal (el que lleva .head) se compacta: retratos y cajas más bajos
-   y comandos en 3 columnas; en pantallas bajas, tarjetas en 2 columnas
-   y comandos en 4. El resto de paneles no cambia. */
+/* Menú principal entero sin scroll (v96/v97): GUARDAR y TIEMPO/ORO
+   quedaban fuera de vista y había que desplazar dentro del menú. Solo el
+   menú principal (el que lleva .head) se compacta y se ensancha: retratos
+   y cajas más bajos y comandos en 2 columnas sin partir palabras (en v96
+   iban en 3 dentro de la columna derecha estrecha y el texto se partía
+   por sílabas: «OB/JET/OS»). El resto de paneles no cambia. */
+#sheet:has(>.head){width:min(94vw,640px)!important}
 #sheet:has(>.head) .box{padding:6px 8px!important;margin-bottom:6px!important}
 #sheet:has(>.head) .face{width:54px!important;height:68px!important}
-#sheet:has(>.head) .cmds{grid-template-columns:1fr 1fr 1fr!important}
-#sheet:has(>.head) .cmds button{min-height:38px!important;padding:6px 4px 6px 20px!important;font-size:13px!important}
-@media (max-width:430px){#sheet:has(>.head) .cmds{grid-template-columns:1fr 1fr!important}}
+#sheet:has(>.head) .cmds{grid-template-columns:1fr 1fr!important}
+#sheet:has(>.head) .cmds button{min-height:38px!important;padding:6px 4px 6px 18px!important;font-size:12.5px!important;white-space:nowrap!important;overflow:hidden!important}
 @media (max-height:560px){
- #sheet:has(>.head){display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
- #sheet:has(>.head)>.box{margin-bottom:0!important}
- #sheet:has(>.head)>.box:not(.card){grid-column:1/-1}
+ #sheet:has(>.head){padding:10px!important}
  #sheet:has(>.head) .face{width:44px!important;height:56px!important}
- #sheet:has(>.head) .cmds{grid-template-columns:repeat(4,1fr)!important}
- #sheet:has(>.head) .cmds button{min-height:34px!important;font-size:12px!important}
+ #sheet:has(>.head) .cmds button{min-height:30px!important;font-size:12px!important}
 }`;document.head.append(fixCss);
 const fixToast=document.createElement("style");fixToast.textContent=`html body .toast{white-space:normal!important;width:max-content;max-width:90vw;text-align:center}`;document.head.append(fixToast);
 
