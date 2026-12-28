@@ -20,3 +20,20 @@ const w=state.w;if(NEW[w.map]&&!walkable(MAPS[w.map],w.x,w.y))[w.x,w.y]=near(MAP
 const fixCss=document.createElement("style");fixCss.textContent=`#sheet#sheet .map-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#sheet#sheet .map-grid button{min-width:0!important;width:100%!important;padding-left:8px!important}
 html .battle #partyBox .prow{display:flex!important;flex-wrap:wrap!important;justify-content:space-between!important;gap:4px 8px!important}`;document.head.append(fixCss);
 const fixToast=document.createElement("style");fixToast.textContent=`html body .toast{white-space:normal!important;width:max-content;max-width:90vw;text-align:center}`;document.head.append(fixToast);
+
+// Colisiones sólidas (v91): el radio de camino se inflaba en varias capas
+// (controles ×1,55, zodiaco ×1,18+3, capas genéricas r=90), así que en Jade,
+// Puerto del Sol, Cordillera y Sombras se caminaba casi por todo el mapa
+// (agua, barcos, tejados) y en Bosque/Posada/Arena/Áridas/Ancestral el radio
+// era 54-74. Las zonas ya probadas juegan bien con r=28; aquí se normaliza el
+// resto a 34-44 (interiores y rejillas genéricas un poco más anchos para no
+// atascarse). Auditoría local: con estos radios toda salida, NPC, jefe y
+// cofre sigue alcanzable con A y toda llegada cae sobre un camino.
+(function(){
+const R={forest:34,arena:44,inn:42,jade:42,sol:42,cordillera:42,sombras:42,aridas:38,ancestral:38,zodiaco:44};
+for(const[k,v]of Object.entries(R))if(MAPS[k])MAPS[k].r=v;
+// Si una partida guardada quedó fuera del radio nuevo, vuelve al camino
+// más cercano en vez de quedarse pegada sin poder moverse.
+const w=state.w,m=MAPS[w.map];
+if(m&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){const p=nearestPathPoint(m,w.x,w.y);if(p){w.x=Math.round(p.x);w.y=Math.round(p.y);}}
+})();

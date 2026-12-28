@@ -542,3 +542,17 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   Guardián del Umbral a 56px de la salida Castillo→Ciudadela (el aviso de A
   acierta en ambos extremos, solo es cercanía visual); Áridas→Cordillera sin
   salida directa de vuelta (se vuelve por Minas).
+- v91: colisiones sólidas. El radio de camino se inflaba en varias capas
+  (controles ×1,55, zodiaco ×1,18+3, capas genéricas r=90), así que en Jade,
+  Puerto del Sol, Cordillera y Sombras se caminaba casi por todo el mapa
+  (agua, barcos, tejados) y en Bosque/Posada/Arena/Áridas/Ancestral el radio
+  era 54-74. `caminos.js` (última capa) normaliza a 34-44, como las zonas ya
+  probadas con r=28, y rescata al camino una partida guardada fuera del
+  radio nuevo. Auditoría local cargando los 32 scripts: toda salida, NPC,
+  jefe y cofre sigue alcanzable con A y toda llegada cae sobre un camino;
+  simulación con `tryMove`: Jade se cruza sur y norte, en Puerto del Sol
+  bajar hacia el agua se para en el borde del camino (y=692) y el Bosque
+  sigue llegando a Puerto Lunaria y al puente. Pendiente: los caminos de
+  Jade/Sol/Cordillera/Sombras siguen siendo una rejilla genérica que no
+  sigue las calles dibujadas; retrazarlos sobre la imagen es la siguiente
+  mejora de colisiones.
