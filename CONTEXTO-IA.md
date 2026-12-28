@@ -572,3 +572,11 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   añade el ramal al muelle este y baja a esos vecinos a la plaza/muelle;
   salidas y llegadas no cambian de sitio. Auditoría local: toda salida,
   llegada, vecino y el Kappa alcanzables con A.
+- v94: corrección de v93 tras playtest (el Mercader seguía sobre el tejado
+  rojo y se podía caminar por él): con la imagen de `port.webp` y rejilla de
+  coordenadas, el camino de la plaza pasa al sur de las casas (470,545 ->
+  540,555 -> 660,500), radio del pueblo 24, calle norte por el centro del
+  adoquín (905,395 -> 925,330 -> 955,270), Mercader junto al puesto
+  (545,545), Kappa en la plaza (610,535), Forjador (675,485), Vendedor en la
+  calle (935,360), Marinero en la plaza sureste (1045,545) y llegada desde
+  la Posada sobre el camino (545,540).

@@ -38,7 +38,7 @@ const w=state.w,m=MAPS[w.map];
 if(m&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){const p=nearestPathPoint(m,w.x,w.y);if(p){w.x=Math.round(p.x);w.y=Math.round(p.y);}}
 })();
 
-// Puerto Lunaria sin tejados transitables (v93): la calle norte cruzaba las
+// Puerto Lunaria sin tejados transitables (v93/v94): la calle norte cruzaba las
 // casas azules y la iglesia (870,450 -> 960,370 -> 1000,280) y varios vecinos
 // vivían sobre tejados o sobre el agua (Mercader rebelde en la casa roja,
 // Marinero viejo en el tejado azul, Vendedor de mapas junto a la iglesia,
@@ -49,15 +49,23 @@ if(m&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){const p=neares
 (function(){
  const m=MAPS.village;if(!m)return;
  m.paths=[
-  "130,90 150,180 230,235 330,275 430,300 500,340 420,390 370,440 430,500 500,540 600,480 740,455 870,450 930,485 990,520 1070,560",
-  "870,450 855,370 880,290 945,245 1005,205 1025,120 1025,50",
+  "130,90 150,180 230,235 330,275 430,300 500,340 420,390 370,440 420,485 470,545 540,555 660,500 740,455 870,450 930,485 990,520 1070,560",
+  "870,450 905,395 925,330 955,270 1000,225 1025,150 1025,50",
   "930,485 900,555"];
- m.r=28;
+ m.r=24;
  m.seg=m.paths.flatMap(p=>{const q=p.split(" ").map(s=>s.split(",").map(Number));return q.slice(1).map((b,i)=>[q[i],b]);});
- const home={"Mercader rebelde":[505,475],"Marinero viejo":[1010,575],
-  "Vendedor de mapas":[895,345],"Niño del puerto":[900,555]};
+ const home={"Mercader rebelde":[545,545],"Marinero viejo":[1045,545],
+  "Vendedor de mapas":[935,360],"Niño del puerto":[900,555]};
  if(typeof NPCS!=="undefined")for(const n of NPCS)
   if(n[2]==="village"&&home[n[1]])[n[3],n[4]]=home[n[1]];
+ // Llegada desde la Posada sobre el camino nuevo y Kappa/Forjador en la
+ // plaza (el Kappa caía sobre el puesto del mercado).
+ for(const e of (MAPS.inn&&MAPS.inn.exits)||[])
+  if(e.to==="village"){e.ax=545;e.ay=540;}
+ if(typeof BOSSES!=="undefined"){const k=BOSSES.find(b=>b.id==="mini-kappa");
+  if(k){k.x=610;k.y=535;}}
+ if(typeof NPCS!=="undefined")for(const n of NPCS)
+  if(n[2]==="village"&&n[1]==="Forjador de almas"){n[3]=675;n[4]=485;}
  const w=state.w;
  if(w.map==="village"&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){
   const p=nearestPathPoint(m,w.x,w.y);if(p){w.x=Math.round(p.x);w.y=Math.round(p.y);}}
