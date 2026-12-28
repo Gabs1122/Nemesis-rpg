@@ -565,3 +565,10 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   juego sobre Custodio, Raíz, araña lunar, Fenrir, Kappa, Tanuki, Boitatá y
   Anubis; los sprites que ya traen alfa no se tocan. No volver a subir
   umbrales a ciegas: si un jefe sale mal, inspeccionar su celda.
+- v93: Puerto Lunaria sin tejados transitables. La calle norte cruzaba las
+  casas azules y la iglesia y había vecinos sobre tejados o sobre el agua
+  (Mercader rebelde, Marinero viejo, Vendedor de mapas, Niño del puerto).
+  `caminos.js` retraza la calle norte por el adoquín al oeste de las casas,
+  añade el ramal al muelle este y baja a esos vecinos a la plaza/muelle;
+  salidas y llegadas no cambian de sitio. Auditoría local: toda salida,
+  llegada, vecino y el Kappa alcanzables con A.
