@@ -104,6 +104,28 @@ function ritmoScenePending(){
     return state.storyScenes["cap" + (step + 1)] ? null : "cap" + (step + 1);
   return state.storyScenes.epilogo ? null : "epilogo";
 }
+
+// Panel de capítulo/sello (respaldo sin cinemática): es un <dialog> modal,
+// así que los botones A/B de pantalla quedan inertes y «a» mueve. A/E/
+// Enter/Z/Espacio pulsan Seguir/Volver y B/X/Escape cierran, sin romper
+// el botón Seguir táctil.
+function ritmoPanelKeys(){
+  // Sin modal: si no, el botón A en pantalla queda inerte tras el diálogo.
+  try{ if(sheet.open){ sheet.close(); sheet.show(); } }catch(e){}
+  const onKey = e => {
+    if(!sheet.open || e.repeat) return;
+    const btnEl = sheet.querySelector('button[data-x="seguir"],button[data-x="volver"]');
+    if(!btnEl){ removeEventListener("keydown", onKey, true); return; }
+    if(/^(a|A|e|E|z|Z|Enter| |b|B|x|X|Escape)$/.test(e.key)){
+      e.preventDefault(); e.stopPropagation();
+      removeEventListener("keydown", onKey, true);
+      btnEl.click();
+    }
+  };
+  addEventListener("keydown", onKey, true);
+  sheet.addEventListener("close", () =>
+    removeEventListener("keydown", onKey, true), {once:true});
+}
 function ritmoShowScene(id){
   // Marcar y guardar ANTES de mostrar: si se cierra el juego a mitad de
   // escena, no se repite al volver.
@@ -122,7 +144,17 @@ function ritmoShowScene(id){
     + `${state.quest.fragments.length}/7</small></p></div>`
     + btn("seguir", "▶ Seguir"),
     {seguir:() => { sheet.close(); updateObjective(); }});
+  ritmoPanelKeys();
 }
+// Botón A en pantalla también avanza el panel de capítulo/sello.
+const ritmoPressA = pressA;
+pressA = function(){
+  if(sheet.open){
+    const b = sheet.querySelector('button[data-x="seguir"],button[data-x="volver"]');
+    if(b){ b.click(); return true; }
+  }
+  return ritmoPressA();
+};
 let ritmoSceneBusy = false;
 function ritmoCheckScene(){
   if(ritmoSceneBusy || state.inBattle || loading || sheet.open) return;
@@ -173,6 +205,7 @@ function ritmoSeal(title, lines){
     + `<p><small>☞ Objetivo actual: ${escapeHtml(ritmoChapter() ? ritmoChapter().goal : "—")}</small></p></div>`
     + btn("volver", "◀ Volver"),
     {volver:() => sheet.close()});
+  ritmoPanelKeys();
 }
 const ritmoStartBoss = startBoss;
 startBoss = function(id){

@@ -9,14 +9,14 @@
 
 const cineStyle = document.createElement("style");
 cineStyle.textContent = `
-#cineBarTop,#cineBarBot{position:fixed;left:0;right:0;height:9vh;background:#000;z-index:40;display:none}
+#cineBarTop,#cineBarBot{position:fixed;left:0;right:0;height:9vh;background:#000;z-index:40;display:none;pointer-events:none}
 #cineBarTop{top:0}#cineBarBot{bottom:0}
-#cineBox{position:fixed;left:4vw;right:4vw;bottom:calc(10vh + 10px);z-index:41;display:none;
+#cineBox{pointer-events:none;position:fixed;left:4vw;right:4vw;bottom:calc(10vh + 10px);z-index:41;display:none;
  background:linear-gradient(180deg,#2b3fa8ee,#0b1448ee);border:3px solid #e8e8f8;border-radius:10px;
  color:#fff;text-shadow:1px 2px 0 #000;padding:14px 16px;font-size:17px;line-height:1.5}
 #cineBox b{color:#ffe9a8}
 #cineBox small{display:block;margin-top:8px;color:#cfcfe8;font-size:12px;text-align:right}
-#cineTitle{position:fixed;left:0;right:0;top:11vh;z-index:41;display:none;text-align:center;
+#cineTitle{pointer-events:none;position:fixed;left:0;right:0;top:11vh;z-index:41;display:none;text-align:center;
  color:#ffe9a8;font-size:clamp(20px,5vw,34px);letter-spacing:.12em;text-shadow:0 2px 12px #000}`;
 document.head.append(cineStyle);
 const cineEls = {};
@@ -178,3 +178,17 @@ pressB = function(){ if(cineActive){ cineSkip = true;
 const cineInput = inputVector;
 inputVector = function(){ return cineActive ? null : cineInput(); };
 setInterval(() => { if(cineActive) dir = target = null; }, 60);
+
+// Teclas durante la cinemática (v101): A/E/Enter/Z/Espacio avanzan y
+// B/X/Escape saltan. En captura, porque «a» es tecla de movimiento en
+// controles.js y el diálogo modal dejaba inertes A/B en el panel.
+addEventListener("keydown", e => {
+  if(!cineActive || e.repeat) return;
+  if(/^(a|A|e|E|z|Z|Enter| )$/.test(e.key)){
+    e.preventDefault(); e.stopPropagation();
+    if(cineAdvance) cineAdvance();
+  } else if(/^(b|B|x|X|Escape)$/.test(e.key)){
+    e.preventDefault(); e.stopPropagation();
+    cineSkip = true; if(cineAdvance) cineAdvance();
+  }
+}, true);
