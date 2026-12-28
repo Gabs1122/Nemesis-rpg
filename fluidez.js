@@ -281,13 +281,15 @@ document.head.append(depth2);
       c.restore();
       const locked = !defeated && typeof bossUnlocked === "function" && !bossUnlocked(b);
       const label = (defeated ? "✓ " : locked ? "🔒 " : "⚔ ") + b.name;
-      c.font = `bold ${11*k}px serif`; c.textAlign = "center";
+      c.textAlign = "center"; c.textBaseline = "alphabetic";
+      labelFont(c, label, 11, k);
       const nw = c.measureText(label).width/2 + 10*k; // margen: el glifo ⚔ mide más al pintar
-      const tx = Math.max(nw + 4*k, Math.min(cv.width - nw - 4*k, a));
-      // Arriba viven el objetivo y el botón Menú: si el nombre caería ahí,
-      // va bajo los pies del jefe en vez de cortado por el HUD.
-      let ty = bb - h - 8*k;
-      if(ty < 68*k) ty = Math.max(76*k, Math.min(cv.height - 14*k, bb + 18*k));
+      // Nombre encima del sprite, entero, fuera del HUD y sin pisar
+      // carteles ni nombres de NPC (registro compartido de ui.js, v95).
+      // Si arriba no cabe, va bajo los pies del jefe.
+      let want = bb - h - 8*k;
+      if(want < 78*k) want = bb + 18*k;
+      const [tx, ty] = placeLabel(a, want, nw, 8*k, k, 78*k, cv.height - 78*k);
       c.fillStyle = "#000a"; c.fillRect(tx - nw, ty - 11*k, nw*2, 15*k);
       c.fillStyle = defeated ? "#b9d9a8" : "#ffe9a8";
       c.fillText(label, tx, ty);

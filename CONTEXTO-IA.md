@@ -580,3 +580,13 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   (545,545), Kappa en la plaza (610,535), Forjador (675,485), Vendedor en la
   calle (935,360), Marinero en la plaza sureste (1045,545) y llegada desde
   la Posada sobre el camino (545,540).
+- v95: etiquetas del mapa sin pisarse entre capas. Carteles de salida
+  (`ui.js`), nombres de NPC (`npcs.js`), indicadores de borde (`zodiaco.js`)
+  y nombres de jefe (`fluidez.js`) se dibujaban sin conocerse y se solapaban
+  (Guardia/Aldea Minera, Mercader/Kappa, Marinero/Carpintera) o se cortaban
+  en el borde. Ahora comparten un registro por frame (`labelReset` /
+  `placeLabel` / `labelFont` en `ui.js`, que es la primera capa que pinta
+  etiquetas): cada etiqueta busca hueco sin solapar, entera en pantalla,
+  fuera del HUD superior y de los botones A/B, y la letra se encoge si el
+  nombre no cabe en vertical. Simulación local con las etiquetas de Puerto
+  Lunaria en 9 cámaras (apaisado y vertical): 0 solapes y 0 cortes.

@@ -47,24 +47,53 @@ const win=document.createElement("style");win.textContent=`
 #sheet{width:96vw;max-width:520px;max-height:92vh;padding:12px;text-shadow:1px 2px 0 #000}#sheet button{background:transparent;border:0;border-bottom:1px solid #ffffff33;text-align:left;font-size:15px}#sheet button:active{background:#ffffff22}
 .ff{display:grid;grid-template-columns:1fr 104px;gap:10px}.ff nav{border-left:2px solid #e6e6f5;padding-left:8px}.who{display:flex;gap:8px;margin-bottom:14px}.who img{width:58px;height:78px;object-fit:contain}.who>div{flex:1;min-width:0}#sheet .stat-line{color:#fff;margin:3px 0}#sheet p.foot{text-align:right;color:#ffe08a}`;
 document.body.append(win);
+// Registro compartido de etiquetas del mapa (v95): carteles de salida,
+// nombres de NPC, indicadores de borde y nombres de jefe se dibujan en
+// capas distintas y se pisaban entre sí (Guardia/Aldea Minera,
+// Mercader/Kappa, Marinero/Carpintera) o se cortaban en el borde derecho.
+// Cada etiqueta se apunta aquí y la siguiente busca hueco sin solapar,
+// entera en pantalla y fuera del HUD superior y de los botones A/B.
+let labelBoxes=[];
+function labelReset(){labelBoxes=[];}
+function labelFont(c,text,base,k){
+ let px=base*k;c.font=`bold ${px}px serif`;
+ const max=cv.width*.94;
+ while(px>7*k&&c.measureText(text).width>max){px*=.92;c.font=`bold ${px}px serif`;}
+ return px;
+}
+function placeLabel(cx,cy,halfW,halfH,k,top,bottom){
+ const minX=Math.min(halfW+3*k,cv.width/2),maxX=Math.max(cv.width-halfW-3*k,cv.width/2);
+ cx=Math.max(minX,Math.min(maxX,cx));
+ const clampY=y=>Math.max(top,Math.min(bottom,y));
+ const free=(x,y)=>!labelBoxes.some(p=>Math.abs(p[0]-x)<p[2]+halfW+2*k&&Math.abs(p[1]-y)<p[3]+halfH+2*k);
+ const step=halfH*2+6*k;let best=null;
+ for(const dy of[0,step,-step,2*step,-2*step,3*step,-3*step,4*step,-4*step]){
+  const y=clampY(cy+dy);if(free(cx,y)){best=[cx,y];break;}
+ }
+ if(!best)for(const dx of[halfW+24*k,-halfW-24*k,2*halfW+48*k,-2*halfW-48*k]){
+  for(const dy of[0,step,-step,2*step,-2*step]){
+   const x=Math.max(minX,Math.min(maxX,cx+dx)),y=clampY(cy+dy);
+   if(free(x,y)){best=[x,y];break;}
+  }
+  if(best)break;
+ }
+ if(!best)best=[cx,clampY(cy)];
+ labelBoxes.push([best[0],best[1],halfW,halfH]);
+ return best;
+}
 // Carteles de salida visibles en cada zona
 const EXITS={forest:[[215,645,"◀ Pueblo"],[466,170,"▲ Santuario"]],village:[[1270,430,"Bosque ▶"]],arena:[[672,700,"▼ Salir"]]};
 const uiDraw=draw;draw=function(){
  uiDraw();const w=state.w,c=cv.getContext("2d"),k=cv.width/vw;
  const ox=Math.max(0,Math.min(1344-vw,w.x-vw/2)),oy=Math.max(0,Math.min(756-vh,w.y-vh/2));
- c.font=`bold ${15*k}px serif`;c.textAlign="center";c.textBaseline="middle";
- const placed=[];
+ c.textAlign="center";c.textBaseline="middle";
+ labelReset(); // los carteles de salida son la primera etiqueta del frame
  for(const[x,y,label]of EXITS[w.map]||[]){
   if(x-ox<-50||x-ox>vw+50||y-oy<-50||y-oy>vh+50)continue; // fuera de vista: no traerlo al borde
+  labelFont(c,label,15,k);
   const wide=c.measureText(label).width+14*k;
-  // Cartel entero en pantalla (las salidas de borde lo cortaban) y sin
-  // solapar otro cartel: si choca, sube un escalón.
-  let py=Math.max(14*k,Math.min(cv.height-72*k,(y-oy-34)*k)); // sobre los botones A/B
-  const rightGap=py<64*k?118*k:4*k; // arriba a la derecha vive el botón Menú
-  let px=Math.max(wide/2+4*k,Math.min(cv.width-wide/2-rightGap,(x-ox)*k));
-  while(placed.some(p=>Math.abs(p[0]-px)<(p[2]+wide)/2&&Math.abs(p[1]-py)<26*k))py-=26*k;
-  if(py<14*k)py=14*k;
-  placed.push([px,py,wide]);
+  // Cartel entero en pantalla, fuera del HUD y sin pisar otra etiqueta.
+  const[px,py]=placeLabel((x-ox)*k,(y-oy-34)*k,wide/2,12*k,k,78*k,cv.height-78*k);
   c.fillStyle="#101a60ee";c.fillRect(px-wide/2,py-12*k,wide,24*k);c.strokeStyle="#fff";c.lineWidth=2*k;c.strokeRect(px-wide/2,py-12*k,wide,24*k);
   c.fillStyle="#ffe08a";c.fillText(label,px,py);
  }

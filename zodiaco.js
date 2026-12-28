@@ -735,26 +735,19 @@ draw = function(){
     if(next) points.push({x:next.x, y:next.y, label:next.name.split(",")[0]});
     else if(!state.zodiac.weapons) points.push({x:1230, y:300, label:"Armas"});
   }
-  c.font = `bold ${13 * k}px serif`;
   c.textAlign = "center"; c.textBaseline = "middle";
-  const edgeLabels = [];
   for(const p of points){
     const sx = (p.x - ox) * k, sy = (p.y - oy) * k;
     // Si la salida ya se ve (su cartel con caja de ui.js está en pantalla),
     // no duplicar el nombre con el indicador de borde: se solapaban.
     if(sx >= -50 * k && sx <= cv.width + 50 * k && sy >= -50 * k && sy <= cv.height + 50 * k) continue;
-    // La etiqueta entera dentro de pantalla: el margen depende de su ancho,
-    // no de un fijo que cortaba nombres largos en los bordes.
+    // La etiqueta entera dentro de pantalla y sin pisar carteles ni
+    // nombres (registro compartido de ui.js, v95). La flecha va sobre ella.
+    labelFont(c, p.label, 13, k);
     const half = c.measureText(p.label).width / 2 + 6 * k;
-    let cx = Math.max(half, Math.min(cv.width - half, sx));
-    let cy = Math.max(72 * k, Math.min(cv.height - 96 * k, sy)); // fuera de Menú y de A/B
-    // Indicadores del mismo borde no se pisan: bajan un escalón si chocan.
-    let guard = 0;
-    while(edgeLabels.some(q => Math.abs(q[0] - cx) < q[2] + half && Math.abs(q[1] - cy) < 38 * k) && guard++ < 8){
-      cy += 38 * k;
-      if(cy > cv.height - 96 * k){ cy = 72 * k; cx = Math.max(half, Math.min(cv.width - half, cx + 2 * half)); }
-    }
-    edgeLabels.push([cx, cy, half]);
+    const wantY = Math.max(98 * k, Math.min(cv.height - 78 * k, sy + 20 * k));
+    const [cx, ly] = placeLabel(sx, wantY, half, 8 * k, k, 98 * k, cv.height - 78 * k);
+    const cy = ly - 20 * k;
     const angle = Math.atan2(sy - cy, sx - cx);
     c.save();
     c.translate(cx, cy); c.rotate(angle);
@@ -763,8 +756,7 @@ draw = function(){
     c.closePath(); c.fill();
     c.restore();
     c.fillStyle = "#fff"; c.shadowColor = "#000"; c.shadowBlur = 6;
-    // Abajo del todo la etiqueta va sobre la flecha, no cortada por el borde.
-    c.fillText(p.label, cx, cy > cv.height - 60 * k ? cy - 20 * k : cy + 20 * k);
+    c.fillText(p.label, cx, ly);
     c.shadowBlur = 0;
   }
 };

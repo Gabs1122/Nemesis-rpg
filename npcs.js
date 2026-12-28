@@ -46,24 +46,15 @@ const npcDraw=draw;draw=function(){
   c.fillStyle="#0007";c.beginPath();c.ellipse(n.a,n.b,n.h*.25,n.h*.08,0,0,7);c.fill();
   c.drawImage(npcArt,n.i*160,0,160,220,n.a-n.W/2,n.b-n.h+3,n.W,n.h);
  }
- // Nombres enteros, fuera del HUD y sin pisarse: si dos vecinos están
- // juntos, el segundo nombre baja o sube un escalón.
- const placed=[];
- c.font=`bold ${10*k}px serif`;c.textAlign="center";
+ // Nombres enteros, fuera del HUD y sin pisarse con carteles ni entre
+ // vecinos (registro compartido de ui.js, v95).
+ c.textAlign="center";c.textBaseline="alphabetic";
  for(const n of vis){
+  labelFont(c,n.name,10,k);
   const nw=c.measureText(n.name).width/2+6*k;
-  const tx=Math.max(nw+2*k,Math.min(cv.width-nw-2*k,n.a));
-  let ty=n.b-n.h-6*k;
-  if(ty<72*k)ty=n.b+16*k; // arriba viven objetivo y Menú: bajo los pies
-  const fits=y=>y>=72*k&&y<=cv.height-8*k
-    &&!placed.some(p=>Math.abs(p[0]-tx)<p[2]+nw&&Math.abs(p[1]-y)<15*k);
-  if(!fits(ty)){
-   for(const off of[15,-15,30,-30,45,-45,60,-60]){
-    if(fits(ty+off*k)){ty+=off*k;break;}
-   }
-  }
-  ty=Math.max(72*k,Math.min(cv.height-8*k,ty));
-  placed.push([tx,ty,nw]);
+  let want=n.b-n.h-6*k;
+  if(want<78*k)want=n.b+16*k; // arriba viven objetivo y Menú: bajo los pies
+  const[tx,ty]=placeLabel(n.a,want,nw,7*k,k,78*k,cv.height-78*k);
   c.fillStyle="#0009";c.fillRect(tx-nw,ty-10*k,nw*2,14*k);
   c.fillStyle="#fff";c.fillText(n.name,tx,ty);
  }
