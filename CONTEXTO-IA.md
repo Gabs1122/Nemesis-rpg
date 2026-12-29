@@ -871,3 +871,9 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   bloqueados/libres, rutas a pie con tryMove, draw sin error).
   Pendiente: playtest en navegador y veredicto de Nero en móvil; si
   gusta, extender tiles zona a zona.
+
+## v112 Gráficos de tiles (2026-12-29)
+Nero pidió nada de colores planos. `tiles.js` pinta al doble de resolución
+con textura, sombras y volumen (hierba, adoquines, tejas, fachadas, árboles
+en capas, agua animada en 2 fotogramas, farolas con halo, luz cálida).
+Colisión y rutas de la v111 sin tocar.
