@@ -751,3 +751,50 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
 - Pendiente resto de zonas de exploración (Áridas, Cordillera,
   Sombras, Ruinas, Gruta) con el mismo patrón; Sombras además con
   rejilla genérica por retrazar.
+
+## v106 Tierras Áridas de 4 pantallas + arreglo del anillo del Desierto
+- `mapas-grandes.js`: Tierras Áridas pasa de 1 a 4 pantallas (centro +
+  `aridas_oeste` espejo x, `aridas_norte` espejo y, `aridas_este` giro
+  xy), mismo patrón que Lago/Desierto: arte propio de la zona
+  (`desert.webp`, el mismo que usa el Desierto Rojo) volteado con
+  tinte/filtro, caminos espejo exacto de los del centro (historia.js,
+  radio 38; Áridas no fue retrazada en `caminos.js`, así que el espejo
+  hereda el ajuste actual del centro — a confirmar en playtest si los
+  caminos casan con el arte), anillo sin callejones con ida y vuelta
+  por cada salida. Nunca arte de otra zona ni mapa superpuesto;
+  pueblos en una sola zona.
+- Salidas del centro en claros del sendero: Oeste (340,595), Norte
+  (760,110) y Este (950,480), separadas ≥100px de los jefes (Azi
+  Dahaka 620,300; Tiamat 1000,300; Pele 800,400), la Nómada (580,430)
+  y las salidas de historia (Desierto Rojo, Puerto del Sol, Cordillera
+  Ancestral), que no se mueven. Ruta principal y objetivo intactos:
+  exploración opcional. Cada pantalla nueva: NPC con frase propia
+  (Pastora de ceniza roja, Vigía del volcán dormido, Mercader de
+  sombras) y cofre oculto (corazón de brasa, éter mayor, poción
+  mayor), en puntos espejo sobre camino. Llegadas separadas >95px de
+  toda salida, sin prompt inmediato al llegar.
+- Herencia de zona madre: ZONE_INFO (Nv. 15–18, fuego, entrada de
+  viaje rápido por pantalla; en el mapa aparecen «???» hasta
+  visitarlas), BATTLE_BG de Áridas, música tema desierto (`musica.js`
+  mapea `aridas_*` a «desierto») y cacerías contadas como `aridas`
+  (`expansion.js`/`secundarias.js` normalizan `aridas_*` a la zona
+  madre). Partidas guardadas intactas, también guardadas en pantalla
+  nueva.
+- Arreglo del anillo del Desierto Rojo (playtest v105, sin tocar arte
+  ni caminos del centro): las salidas Oeste→Norte (344,100) y
+  Norte→centro (1000,656), al final del ramal espejo pegadas al borde
+  bajo HUD/controles, no se completaron caminando; pasan al vértice
+  espejo anterior del mismo ramal (444,250 y 900,506). Este→Norte
+  igual (344,656 → 444,506) y su cartel «▲ Norte» al sur pasa a
+  «◀ Norte». Las llegadas Norte→Oeste (1144,235, a 82px de la salida
+  al centro, prompt inmediato) y Norte→Este (194,326, junto a la
+  salida al centro) pasan al claro central de cada pantalla (784,300
+  y 644,306), también entrada de viaje rápido y llegada desde el
+  centro; la vuelta Oeste→centro cae en 450,265 (antes 200,235, a
+  82px de la salida a Oeste). Queda por confirmar en playtest el
+  caminar sobre caras de
+  acantilado en Oeste/Este (arte volteado vs caminos espejo).
+- Pendiente resto de zonas de exploración (Cordillera, Sombras,
+  Ruinas, Gruta) con el mismo patrón; Sombras además con rejilla
+  genérica por retrazar. Desde el 2026-12-30, solo pulido según el
+  plan aprobado por Nero.

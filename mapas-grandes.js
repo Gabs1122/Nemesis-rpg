@@ -1,4 +1,4 @@
-// Mapas grandes (Gabriel, 2026-12-28): estructura tipo Zenonia como
+// Mapas grandes (Nero, 2026-12-28): estructura tipo Zenonia como
 // referencia de diseño — zonas de exploración conectadas pantalla a
 // pantalla, caminos claros y salidas en los bordes/claros — con arte,
 // nombres y trazado propios de NÉMESIS, sin copiar mapas ajenos.
@@ -7,7 +7,10 @@
 // cada uno (centro actual + 3 pantallas en anillo). Segunda fase (v104):
 // Lago de la Luna igual, con Norte/Oeste/Este sobre su arte volteado y los
 // caminos espejo de los retrazados en caminos.js (NEW.lago, r=28). Tercera
-// fase (v105): Desierto Rojo igual sobre NEW.desert (r=28). Los
+// fase (v105): Desierto Rojo igual sobre NEW.desert (r=28). Cuarta fase
+// (v106): Tierras Áridas igual, espejo de sus caminos de historia.js
+// (radio 38, sin retrazar: comparte desert.webp con el Desierto y sus
+// caminos no se retocaron en caminos.js). Los
 // pueblos quedan en una sola zona. Cada pantalla reutiliza el arte de SU
 // zona volteado (espejo horizontal/vertical/giro) con un tinte propio, y
 // sus caminos son el espejo exacto de los de la zona madre, así coinciden
@@ -23,7 +26,7 @@
 // las pantallas nuevas son exploración larga opcional, en anillo sin
 // callejones, con ida y vuelta por cada salida.
 (function(){
-  if(typeof MAPS === "undefined" || !MAPS.forest || !MAPS.jade || !MAPS.lago || !MAPS.desert) return;
+  if(typeof MAPS === "undefined" || !MAPS.forest || !MAPS.jade || !MAPS.lago || !MAPS.desert || !MAPS.aridas) return;
   const W = 1344, H = 756;
   const flip = {
     x:  ([x, y]) => [W - x, y],
@@ -146,28 +149,73 @@
     // a Ciudadela), norte 1000,100 (fin del ramal, a 245px de Áridas) y
     // este 1250,470 (a 205px de Anubis); Noa, jefes y salidas de
     // historia no se mueven.
+    // v106 (playtest v105): las salidas Oeste→Norte (344,100) y
+    // Norte→centro (1000,656) caían al final del ramal espejo, pegadas
+    // al borde superior/inferior bajo HUD/controles, y no se completaron
+    // caminando; pasan al vértice espejo anterior del mismo ramal
+    // (444,250 y 900,506, espejo de 900,250 del centro). Este→Norte
+    // igual (344,656 → 444,506) y su cartel «▲ Norte» al sur pasa a
+    // «◀ Norte», coherente con su posición. Las llegadas Norte→Oeste
+    // (1144,235, a 82px de la salida al centro: prompt inmediato) y
+    // Norte→Este (194,326, junto a la salida al centro) pasan al claro
+    // central de cada pantalla (784,300 y 644,306, espejo de 560,300 y
+    // 700,450), que también son la entrada de viaje rápido y la llegada
+    // desde el centro; la vuelta Oeste→centro cae en 450,265 (antes
+    // 200,235, a 82px de la salida a Oeste). Arte y caminos del
+    // centro intactos.
     ["desert_oeste", "desert", "Desierto Rojo · Oeste", "x",
-     "hue-rotate(14deg) saturate(1.08)", "rgba(160,60,20,.10)", [1144, 235],
-     [[1194, 300, "desert", 200, 235, "Desierto Rojo ▶"],
-      [344, 100, "desert_norte", 200, 521, "▲ Norte"]],
+     "hue-rotate(14deg) saturate(1.08)", "rgba(160,60,20,.10)", [784, 300],
+     [[1194, 300, "desert", 450, 265, "Desierto Rojo ▶"],
+      [444, 250, "desert_norte", 1000, 556, "▲ Norte"]],
      [3, "Aguadora de la duna", 894, 265,
       "Aquí la arena guarda el agua de ayer. Bebo solo cuando Azure sueña con lluvia."],
      [1044, 240, "corazon_brasa"]],
     ["desert_norte", "desert", "Desierto Rojo · Norte", "y",
      "hue-rotate(-12deg) brightness(1.05)", "rgba(120,40,90,.10)", [1000, 556],
-     [[1000, 656, "desert", 1000, 200, "▼ Desierto Rojo"],
-      [150, 456, "desert_oeste", 1144, 235, "◀ Oeste"],
-      [1250, 286, "desert_este", 194, 326, "Este ▶"]],
+     [[900, 506, "desert", 1000, 200, "▼ Desierto Rojo"],
+      [150, 456, "desert_oeste", 784, 300, "◀ Oeste"],
+      [1250, 286, "desert_este", 644, 306, "Este ▶"]],
      [8, "Vigía de las columnas", 450, 491,
       "Las columnas cuentan los instantes que el Custodio dejó caer. Hoy van tres más que ayer."],
      [300, 516, "eter"]],
     ["desert_este", "desert", "Desierto Rojo · Este", "xy",
-     "hue-rotate(24deg) saturate(1.05)", "rgba(90,30,30,.10)", [194, 326],
+     "hue-rotate(24deg) saturate(1.05)", "rgba(90,30,30,.10)", [644, 306],
      [[94, 286, "desert", 1150, 430, "◀ Desierto Rojo"],
-      [344, 656, "desert_norte", 1150, 326, "▲ Norte"]],
+      [444, 506, "desert_norte", 1000, 556, "◀ Norte"]],
      [11, "Cartógrafo de espejismos", 894, 491,
       "Dibujo los oasis que no existen. Los que existen se dibujan solos, y mienten menos."],
      [1044, 516, "pocion_mayor"]],
+    // Áridas (v106): salidas/NPC/cofres espejo exacto de puntos del
+    // centro (caminos de historia.js, radio 38). Salidas del centro en
+    // claros: oeste 340,595 (sendero sur), norte 760,110 (alto del
+    // sendero) y este 950,480 (ramal sur), separadas >=100px de los
+    // jefes (Azi Dahaka 620,300; Tiamat 1000,300; Pele 800,400), la
+    // Nómada (580,430) y las salidas de historia (Desierto 60,620;
+    // Puerto del Sol 1200,520; Cordillera 1180,300), que no se mueven.
+    // Llegadas separadas >95px de toda salida (sin prompt inmediato al
+    // llegar, lección del playtest v105 en el Desierto).
+    ["aridas_oeste", "aridas", "Tierras Áridas · Oeste", "x",
+     "hue-rotate(-10deg) saturate(1.08)", "rgba(180,70,20,.10)", [844, 540],
+     [[1004, 595, "aridas", 500, 540, "Tierras Áridas ▶"],
+      [494, 170, "aridas_norte", 1000, 376, "▲ Norte"]],
+     [5, "Pastora de ceniza roja", 724, 300,
+      "Mis cabras pastan donde la tierra aún recuerda el volcán. Si Azure huele a azufre, es que Pele sueña cerca."],
+     [344, 380, "corazon_brasa"]],
+    ["aridas_norte", "aridas", "Tierras Áridas · Norte", "y",
+     "hue-rotate(12deg) brightness(1.04)", "rgba(140,40,60,.10)", [1000, 376],
+     [[850, 586, "aridas", 850, 170, "▼ Tierras Áridas"],
+      [340, 161, "aridas_oeste", 844, 540, "◀ Oeste"],
+      [950, 276, "aridas_este", 244, 252, "Este ▶"]],
+     [10, "Vigía del volcán dormido", 580, 326,
+      "Desde aquí vigilo que el volcán siga dormido. Cuando ronca, las tres cabezas de Azi Dahaka se pelean por el eco."],
+     [1200, 236, "eter_mayor"]],
+    ["aridas_este", "aridas", "Tierras Áridas · Este", "xy",
+     "hue-rotate(22deg) saturate(1.06)", "rgba(100,30,20,.10)", [244, 252],
+     [[394, 276, "aridas", 1100, 504, "◀ Tierras Áridas"],
+      [494, 586, "aridas_norte", 1000, 376, "◀ Norte"]],
+     [1, "Mercader de sombras", 924, 156,
+      "Vendo sombra fresca a quien cruza las Áridas. La tuya, Segador, ya viene con luna incorporada."],
+     [1284, 136, "pocion_mayor"]],
   ];
 
   for(const [id, parentId, name, mode, filter, tint, entry, exits, npc, chest]
@@ -211,9 +259,12 @@
     ["lago", 100, 320, "lago_oeste", 1244, 480, "◀ Oeste"],
     ["lago", 820, 200, "lago_norte", 720, 606, "▲ Norte"],
     ["lago", 895, 380, "lago_este", 514, 216, "Este ▶"],
-    ["desert", 150, 300, "desert_oeste", 1144, 235, "◀ Oeste"],
+    ["desert", 150, 300, "desert_oeste", 784, 300, "◀ Oeste"],
     ["desert", 1000, 100, "desert_norte", 1000, 556, "▲ Norte"],
-    ["desert", 1250, 470, "desert_este", 194, 326, "Este ▶"],
+    ["desert", 1250, 470, "desert_este", 644, 306, "Este ▶"],
+    ["aridas", 340, 595, "aridas_oeste", 844, 540, "◀ Oeste"],
+    ["aridas", 760, 110, "aridas_norte", 1000, 376, "▲ Norte"],
+    ["aridas", 950, 480, "aridas_este", 244, 252, "Este ▶"],
   ];
   for(const [from, x, y, to, ax, ay, label] of CENTRE){
     const m = MAPS[from];

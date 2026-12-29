@@ -32,7 +32,7 @@
   };
   const ZONE_THEME = {forest:"bosque", jade:"bosque", ruins:"bosque", ancestral:"zodiaco",
     village:"pueblo", city:"pueblo", inn:"pueblo", sol:"pueblo", lago:"lago", lago_norte:"lago", lago_oeste:"lago", lago_este:"lago",
-    desert:"desierto", desert_norte:"desierto", desert_oeste:"desierto", desert_este:"desierto", aridas:"desierto", castle:"sombras", sombras:"sombras",
+    desert:"desierto", desert_norte:"desierto", desert_oeste:"desierto", desert_este:"desierto", aridas:"desierto", aridas_norte:"desierto", aridas_oeste:"desierto", aridas_este:"desierto", castle:"sombras", sombras:"sombras",
     mines:"sombras", ice:"lago", cordillera:"lago", arena:"jefe", zodiaco:"zodiaco"};
 
   const freq = (root, semis) => root * Math.pow(2, semis / 12);
