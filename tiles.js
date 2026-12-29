@@ -98,7 +98,16 @@
      mg.addColorStop(0,"#a86ab8");mg.addColorStop(1,"#5f3570");
      c.fillStyle=mg;c.beginPath();c.arc(x+24,y+27,16,Math.PI,0);c.fill();
      circ(17,19,2.6,"#e8d8f2");circ(28,15,2,"#e8d8f2");circ(33,23,1.7,"#d8c0e8");break;}
-   case "p":dirt();break;
+   case "p":if(zone==="village"){ // calle empedrada densa tipo FF
+       c.fillStyle="#4c4e66";c.fillRect(x,y,TS,TS);
+       for(let r2=0;r2<4;r2++)for(let q=0;q<4;q++){
+         const px=q*12+((r2%2)*6-3),py=r2*12;
+         const tone=104+Math.floor(rnd(i*4+q,j*4+r2,6)*40);
+         c.fillStyle=`rgb(${tone},${tone+4},${tone+30})`;
+         c.beginPath();c.roundRect(x+px+1,y+py+1,10.4,10.4,3.4);c.fill();
+         c.fillStyle="rgba(255,255,255,.20)";c.fillRect(x+px+2.4,y+py+2,5,1.8);}
+       dirtEdge();
+     }else dirt();break;
    case "P":{ // plaza: adoquines redondeados con luz y junta
      c.fillStyle="#55576a";c.fillRect(x,y,TS,TS);
      for(let r2=0;r2<3;r2++)for(let q=0;q<3;q++){
@@ -210,6 +219,10 @@
        c.fillStyle="rgba(255,255,255,.16)";c.fillRect(x,y+py+1,TS,2);
        for(let q=0;q<4;q++){const px=((q*12)+(r2%2)*6)%TS;
          c.fillStyle="rgba(0,0,0,.20)";c.fillRect(x+px,y+py+2,1.8,8);}}
+     c.strokeStyle="rgba(24,18,26,.85)";c.lineWidth=2.6;
+     if(!"RC".includes(at(0,-1))){c.beginPath();c.moveTo(x,y+1.4);c.lineTo(x+TS,y+1.4);c.stroke();}
+     if(!"RC".includes(at(-1,0))){c.beginPath();c.moveTo(x+1.4,y);c.lineTo(x+1.4,y+TS);c.stroke();}
+     if(!"RC".includes(at(1,0))){c.beginPath();c.moveTo(x+TS-1.4,y);c.lineTo(x+TS-1.4,y+TS);c.stroke();}
      if(!"RC".includes(at(0,-1))){c.fillStyle=dark;c.fillRect(x,y,TS,6);
        c.fillStyle=lite;for(let q=0;q<6;q++)circ(5+q*8,3,3.4,lite);}
      if(!"HD".includes(at(0,1))&&!"RC".includes(at(0,1))){
@@ -334,6 +347,11 @@
   const vg=c.createRadialGradient(GW*TS/2,GH*TS/2,GH*TS*.42,GW*TS/2,GH*TS/2,GW*TS*.72);
   vg.addColorStop(0,"rgba(8,16,28,0)");vg.addColorStop(1,"rgba(8,16,28,.30)");
   c.fillStyle=vg;c.fillRect(0,0,GW*TS,GH*TS);
+  // tramado pixel sobre todo el mapa: nada de superficies lisas
+  for(let n=0;n<9000;n++){
+    const px=rnd(n,7,1)*GW*TS,py=rnd(n,13,2)*GH*TS;
+    c.fillStyle=n%3?"rgba(10,18,30,.13)":"rgba(255,250,230,.10)";
+    c.fillRect(px,py,2.2,2.2);}
   if(tint){c.fillStyle=tint;c.fillRect(0,0,GW*TS,GH*TS);}
   cv2.complete=true;cv2.naturalWidth=cv2.width;cv2.naturalHeight=cv2.height;
   return cv2;
