@@ -339,7 +339,43 @@ if(m&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){const p=neares
 (function(){
  const C=(x,y,r)=>({c:[x,y,r]}), R=(a,b,c,d)=>({r:[a,b,c,d]}),
        P=pts=>({p:pts}), B=(a,b,c,d,r)=>({b:[a,b,c,d,r]});
+ // Desierto Rojo y Tierras Áridas (v110) comparten arte (desert.webp,
+ // Áridas con tinte): mismo suelo libre para las dos. Lago oeste con su
+ // isla del templo bloqueado entero (no hay paso dibujado a la isla),
+ // río sur bajo el puente, agua NE, acantilados del norte, las dos
+ // mesetas centrales, caras de la meseta NE (su cima solo por la
+ // escalera dibujada, como bridge), columnas de las ruinas, garganta y
+ // canal SE, casas del pueblo SE, monumento y árboles grandes del SO.
+ // Libres: orilla este y sendero dibujado, hierba SO, puente sur, arena
+ // central/este, ruinas por su base, plaza del pueblo y cima NE.
+ const DESERT={bounds:[40,45,1305,720],obs:[
+   P([[0,60],[95,18],[175,32],[265,22],[365,28],[435,52],[472,102],
+      [525,150],[548,208],[545,265],[552,322],[552,385],[525,445],
+      [475,495],[402,532],[362,548],[300,562],[262,538],[208,492],
+      [148,442],[88,408],[0,388]]),
+   P([[298,580],[432,580],[448,655],[432,756],[252,756],[272,662],[285,605]]),
+   P([[1155,0],[1344,0],[1344,62],[1248,58],[1185,38],[1160,20]]),
+   P([[552,0],[1008,0],[1012,92],[960,105],[860,110],[760,105],
+      [690,88],[630,70],[580,45],[555,25]]),
+   P([[975,40],[1052,40],[1052,88],[1050,185],[1032,278],[998,288],[982,195]]),
+   P([[1052,88],[1252,88],[1252,185],[1205,218],[1085,218],[1050,185]]),
+   P([[1242,140],[1344,130],[1344,412],[1292,405],[1262,300],[1248,215]]),
+   P([[640,210],[665,160],[720,138],[800,138],[840,165],[855,205],
+      [875,172],[908,178],[922,240],[908,332],[855,340],[852,368],
+      [775,382],[718,362],[660,335],[638,275]]),
+   P([[535,560],[560,500],[600,445],[655,418],[730,410],[775,438],
+      [798,500],[795,570],[760,612],[685,625],[610,618],[555,600]]),
+   P([[845,535],[905,490],[955,455],[978,492],[948,562],[928,652],
+      [918,756],[792,756],[818,665],[852,592]]),
+   R(1012,478,1108,648),R(1110,515,1182,595),R(1180,440,1260,550),
+   R(1205,515,1320,625),R(1080,600,1155,680),R(1185,585,1275,675),
+   R(0,438,58,550),
+   ...[[1062,252,26],[1135,260,30],[1222,242,24],[1038,302,20],
+       [1198,332,22],[1138,348,16],[965,285,18],[128,512,18],
+       [45,668,44],[128,652,38],[192,678,34],[248,658,26]].map(a=>C(...a))],
+  bridges:[B(288,558,444,558,30),B(1160,78,1160,232,26)]};
  const FREE={
+  desert:DESERT, aridas:DESERT,
   forest:{bounds:[45,55,1300,725],obs:[
    P([[555,405],[650,385],[705,455],[770,545],[830,640],[875,756],[715,756],[655,645],[600,545],[560,470]]),
    ...[[150,130,45],[330,150,40],[790,120,45],[1010,130,45],[1210,140,45],
@@ -448,6 +484,39 @@ if(m&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){const p=neares
  for(const k of ["lago","sol"])
   if(typeof EXITS!=="undefined"&&typeof NAMES_M!=="undefined"&&MAPS[k])
    EXITS[k]=(MAPS[k].exits||[]).map(e=>[e.x,e.y,NAMES_M[e.to]||e.to]);
+ // v110: salidas/NPC/jefes/cofres de Desierto y Áridas que caían en el
+ // lago, la isla del templo, las mesetas o los tejados con suelo libre.
+ // Los caminos de referencia se retraza sobre suelo firme (llegadas,
+ // espejos y rescate de partidas viejas); las pantallas espejo y las
+ // salidas del centro al anillo se ajustan en mapas-grandes.js.
+ for(const k of ["desert","aridas"]){
+  const m=MAPS[k];if(!m)continue;
+  m.paths=[
+   "95,430 120,480 180,520 255,560 365,558 460,560 520,490 558,410 570,320 580,230 600,150 605,85",
+   "558,410 700,398 850,402 1000,388 1150,388 1285,470",
+   "1000,388 1090,320 1160,232 1160,95 1090,85",
+   "850,402 975,505 985,600 1045,685 1168,700"];
+  m.seg=m.paths.flatMap(p=>{const q=p.split(" ").map(t=>t.split(",").map(Number));
+   return q.slice(1).map((b,i)=>[q[i],b]);});
+ }
+ mv("desert","city",60,520);
+ mv("desert","aridas",1210,395,1020,360);
+ mv("aridas","desert",60,620,1140,368);
+ mv("aridas","sol",1280,445);
+ mv("aridas","cordillera",1090,85);
+ const ax=(from,to,x,y)=>{const q=((MAPS[from]||{}).exits||[])
+  .find(q=>q.to===to);if(q){q.ax=x;q.ay=y;}};
+ ax("city","desert",185,500);
+ ax("sol","aridas",950,420);
+ ax("cordillera","aridas",1185,75);
+ npc("desert",{"Noa, exploradora":[585,360]});
+ if(typeof BOSSES!=="undefined")for(const b of BOSSES)
+  if(b.zone==="desert"&&b.name==="Anubis del Desierto"){b.x=990;b.y=515;}
+ if(typeof HIDDEN!=="undefined"&&HIDDEN.desert)
+  HIDDEN.desert=[[150,565,"corazon_brasa"],[660,92,"eter_mayor"]];
+ for(const k of ["desert","aridas"])
+  if(typeof EXITS!=="undefined"&&typeof NAMES_M!=="undefined"&&MAPS[k])
+   EXITS[k]=(MAPS[k].exits||[]).map(e=>[e.x,e.y,NAMES_M[e.to]||e.to]);
  // Deslizamiento contra obstáculos: sin tirón al camino (eso pegaba al
  // personaje a la línea vieja al rozar un árbol o una casa).
  const prevTryMove=tryMove;
@@ -476,6 +545,13 @@ if(m&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){const p=neares
    return false;
  };
  const w=state.w,m=MAPS[w.map];
- if(m&&m.free&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){
-  const p=nearestPathPoint(m,w.x,w.y);if(p){w.x=Math.round(p.x);w.y=Math.round(p.y);}}
+ if(m&&m.free&&!walkable(m,w.x,w.y)){
+  // En Desierto/Áridas una partida vieja podía quedar en la isla del
+  // templo o en una meseta: vuelta a la entrada de la zona, no al
+  // camino más cercano (que también podía caer en el lago).
+  if(w.map==="desert"){w.x=180;w.y=470;}
+  else if(w.map==="aridas"){w.x=250;w.y=590;}
+  else if(typeof nearestPathPoint==="function"){
+   const p=nearestPathPoint(m,w.x,w.y);
+   if(p){w.x=Math.round(p.x);w.y=Math.round(p.y);}}}
 })();

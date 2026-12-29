@@ -821,3 +821,33 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   Cordillera, Sombras, Ruinas, Gruta, Ciudadela, Aldea Minera) zona a
   zona, superponiendo bloqueos al arte y auditando BFS + rutas a pie
   antes de subir. No prometer beta para el 2026-12-31.
+
+## v110 Suelo libre en Desierto Rojo y Tierras Áridas (2026-12-29, local)
+- Mismo suelo libre tipo FF que v107-v109, sin expansión: Desierto y
+  Áridas comparten arte (`desert.webp`, Áridas con tinte) y bloqueos
+  (`DESERT` en `caminos.js`, heredados volteados por sus 6 pantallas
+  espejo en `mapas-grandes.js`). Bloquean lago oeste con la isla del
+  templo entera (no hay paso dibujado a la isla), río sur, agua NE,
+  acantilados del norte, las dos mesetas centrales, caras de la meseta
+  NE, columnas de las ruinas, garganta/canal SE, casas del pueblo SE,
+  monumento y árboles grandes. Libres: orilla este y sendero dibujado,
+  hierba SO, puente sur, arena central/este, ruinas por su base, plaza
+  del pueblo y cima NE solo por la escalera dibujada (bridge).
+- Entidades a suelo firme: salidas del centro (Desierto: Ciudadela
+  60,520, Áridas 1210,395, Oeste 95,430, Norte cima NE 1090,85, Este
+  1285,470; Áridas: Desierto 60,620, Sol 1280,445, Cordillera cima NE
+  1090,85, Oeste 255,565, Norte 605,85, Este 1010,445), llegadas
+  (Ciudadela→Desierto 185,500; Desierto→Áridas 1020,360; Sol→Áridas
+  950,420; Cordillera→Áridas 1185,75), Noa 585,360, Anubis 990,515,
+  cofres del Desierto fuera de la isla/meseta (150,565 y 660,92, este
+  sobre el cofre dibujado) y salidas/NPC/cofres de las pantallas espejo
+  que caían en agua/meseta/tejado volteado. Caminos de referencia de
+  ambas zonas retrazados sobre suelo firme. Historia, niveles y
+  recompensas intactos.
+- Auditoría local `audit-v110.js`: sintaxis de todos los scripts OK,
+  508 comprobaciones OK, 0 fallos (BFS en las 8 pantallas, llegadas
+  >60px de otra salida, bloqueados/libres sobre el arte, rutas a pie
+  con tryMove ida/vuelta, regresión Bosque/Jade/Lago). Bloqueos
+  superpuestos al arte y revisados visualmente antes de implementar.
+  Pendiente: subir, probar jugando en navegador y confirmación de Nero
+  en móvil. Siguiente: Cordillera/Sombras/Ruinas/Gruta, zona a zona.
