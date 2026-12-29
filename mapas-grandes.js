@@ -139,7 +139,7 @@
     ["lago_este", "lago", "Lago de la Luna · Este", "xy",
      "hue-rotate(30deg) saturate(1.05)", "rgba(20,120,110,.10)", [514, 216],
      [[449, 376, "lago", 890, 470, "◀ Lago de la Luna"],
-      [524, 556, "lago_norte", 1000, 416, "▲ Norte"]],
+      [524, 556, "lago_norte", 1100, 300, "▲ Norte"]],
      [7, "Remendadora de redes", 1044, 116,
       "Mis redes atrapan peces y, alguna noche, reflejos. Los reflejos los devuelvo; pesan demasiado."],
      [1014, 616, "eter_mayor"]],
@@ -242,6 +242,7 @@
         return [Math.min(p[0], q[0]), Math.min(p[1], q[1]),
                 Math.max(p[0], q[0]), Math.max(p[1], q[1])]; })(),
         obs: parent.free.obs.map(shape),
+        clear: (parent.free.clear || []).map(shape),
         bridges: parent.free.bridges.map(b => ({b:[...F([b.b[0], b.b[1]]),
           ...F([b.b[2], b.b[3]]), b.b[4]]}))};
     }

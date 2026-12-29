@@ -369,6 +369,33 @@ if(m&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){const p=neares
        [1120,490,50],[390,640,45],[640,660,45],[1080,640,45],
        [1240,600,40]].map(a=>C(...a))],
    bridges:[B(585,472,688,428,42),B(852,602,948,572,36),B(282,202,378,172,38)]},
+  // Lago de la Luna (v108): orillas libres, agua del lago y del canal
+  // este bloqueada; isla de ruinas transitable por las piedras y puente
+  // de piedra sobre el canal. Sus pantallas espejo heredan los bloqueos.
+  lago:{bounds:[40,45,1305,720],obs:[
+   P([[270,205],[420,190],[580,198],[680,225],[745,285],[772,380],[750,480],[680,548],[590,575],[500,575],[430,600],[340,605],[265,560],[225,470],[212,380],[228,290]]),
+   P([[790,318],[900,330],[1050,322],[1200,330],[1344,318],[1344,392],[1180,385],[1030,392],[920,385],[815,378],[778,350]]),
+   R(945,285,1155,335),R(995,498,1115,578),
+   ...[[45,285,40],[215,360,46],[55,450,44],[150,640,42],[775,478,48],
+       [1015,478,48],[855,118,46],[760,70,44],[1120,75,44],[1245,140,44],
+       [330,85,44],[520,80,44],[90,120,44],[880,665,48],[1010,690,46],
+       [1180,655,48],[640,700,44],[420,705,44]].map(a=>C(...a))],
+   clear:[P([[345,480],[380,425],[470,410],[540,440],[550,500],[490,550],[400,552],[352,520]])],
+   bridges:[B(260,588,365,525,30),B(883,320,883,470,38),B(1185,285,1185,400,30)]},
+  // Puerto del Sol (v108): plaza, calles, playa y muelles libres; mar y
+  // casas bloqueados, muelles de madera y del faro transitables.
+  sol:{bounds:[40,45,1305,720],obs:[
+   P([[1060,0],[1344,0],[1344,756],[700,756],[720,650],[800,610],[900,585],[1010,555],[1080,520],[1120,470],[1085,420],[1035,380],[1015,300],[1045,200],[1050,90]]),
+   P([[0,600],[780,600],[760,756],[0,756]]),
+   R(0,100,255,195),
+   ...[[430,55,525,175],[590,15,700,185],[700,70,800,185],[880,150,975,265],
+       [65,235,195,345],[345,225,465,345],[540,310,665,435],[695,255,800,375],
+       [800,255,905,375],[905,260,985,370],[255,385,430,535],
+       [1175,395,1245,545]].map(a=>R(...a)),
+   ...[[35,255,30],[95,480,32],[705,305,28],[40,60,36],[320,300,26]].map(a=>C(...a))],
+   bridges:[B(975,215,1120,215,26),B(975,290,1110,290,26),
+            B(990,460,1195,520,42),B(865,605,1005,525,26),
+            B(870,650,1070,580,30),B(435,585,435,695,32)]},
  };
  for(const[k,f]of Object.entries(FREE))if(MAPS[k])MAPS[k].free=f;
  const segD=(x,y,a,b,c,d)=>{const dx=c-a,dy=d-b,
@@ -390,6 +417,7 @@ if(m&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){const p=neares
    const f=m.free,[x1,y1,x2,y2]=f.bounds;
    if(x<x1||x>x2||y<y1||y>y2)return false;
    if(f.bridges.some(b=>segD(x,y,b.b[0],b.b[1],b.b[2],b.b[3])<=b.b[4]))return true;
+   if((f.clear||[]).some(o=>blocked({obs:[o]},x,y)))return true;
    return !blocked(f,x,y);
  };
  // Entidades que caían dentro de una casa/árbol con el suelo libre.
@@ -403,6 +431,21 @@ if(m&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){const p=neares
  if(e){e.x=1185;e.y=545;}
  if(typeof EXITS!=="undefined"&&typeof NAMES_M!=="undefined"&&MAPS.jade)
   EXITS.jade=(MAPS.jade.exits||[]).map(e=>[e.x,e.y,NAMES_M[e.to]||e.to]);
+ // v108: jefes/salidas de Lago y Sol que caían en el agua con suelo libre.
+ if(typeof BOSSES!=="undefined")for(const b of BOSSES){
+  if(b.zone==="lago"&&b.name==="Bakunawa Devorador de Lunas"){b.x=1040;b.y=262;}
+  if(b.zone==="lago"&&b.name==="Mishipeshu del Lago"){b.x=1130;b.y=425;}}
+ const mv=(from,to,x,y,ax,ay)=>{const q=((MAPS[from]||{}).exits||[])
+  .find(q=>q.to===to);if(q){q.x=x;q.y=y;if(ax!==undefined){q.ax=ax;q.ay=ay;}}};
+ mv("lago","sol",1235,415);
+ mv("sol","aridas",1000,85);
+ const ice=((MAPS.ice||{}).exits||[]).find(q=>q.to==="lago");
+ if(ice){ice.ax=1000;ice.ay=430;}
+ const ar=((MAPS.aridas||{}).exits||[]).find(q=>q.to==="sol");
+ if(ar){ar.ax=995;ar.ay=150;}
+ for(const k of ["lago","sol"])
+  if(typeof EXITS!=="undefined"&&typeof NAMES_M!=="undefined"&&MAPS[k])
+   EXITS[k]=(MAPS[k].exits||[]).map(e=>[e.x,e.y,NAMES_M[e.to]||e.to]);
  // Deslizamiento contra obstáculos: sin tirón al camino (eso pegaba al
  // personaje a la línea vieja al rozar un árbol o una casa).
  const prevTryMove=tryMove;

@@ -798,3 +798,26 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   Ruinas, Gruta) con el mismo patrón; Sombras además con rejilla
   genérica por retrazar. Desde el 2026-12-30, solo pulido según el
   plan aprobado por Nero.
+
+## v107-v108 Suelo libre tipo FF (PARA la expansión, 2026-12-29)
+- Corrección del creador: las pantallas nuevas son sosas/pequeñas y se
+  anda mal; los caminos dibujados no eran transitables. No expandir
+  más zonas/pantallas hasta nueva orden. Prioridad única: caminar bien
+  en las zonas que hay.
+- v107: Bosque de Ceniza, Puerto Lunaria y Bosque de Jade (y sus
+  pantallas espejo) caminan libre por hierba/suelo/plaza; bloquean
+  solo agua, casas, árboles grandes y bordes (`free` en `caminos.js`,
+  puentes como excepción). Deslizamiento contra obstáculos.
+- v108: mismo suelo libre en Lago de la Luna (agua del lago y canal
+  este bloqueados; isla de ruinas transitable por las piedras con
+  forma `clear`, puente de piedra y escaleras este como excepción;
+  Bakunawa a la terraza norte y Mishipeshu a la orilla sur, salida a
+  Puerto del Sol a la orilla sureste) y Puerto del Sol (mar y casas
+  bloqueados; plaza, calles, playa y muelles libres, muelle del faro
+  transitable; salida a Áridas sobre la playa norte). Las pantallas
+  espejo del Lago heredan bloqueos volteados, incluida `clear`
+  (`mapas-grandes.js`).
+- Pendiente: aplicar suelo libre al resto (Desierto, Áridas,
+  Cordillera, Sombras, Ruinas, Gruta, Ciudadela, Aldea Minera) zona a
+  zona, superponiendo bloqueos al arte y auditando BFS + rutas a pie
+  antes de subir. No prometer beta para el 2026-12-31.
