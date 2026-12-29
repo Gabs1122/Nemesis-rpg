@@ -851,3 +851,23 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   superpuestos al arte y revisados visualmente antes de implementar.
   Pendiente: subir, probar jugando en navegador y confirmación de Nero
   en móvil. Siguiente: Cordillera/Sombras/Ruinas/Gruta, zona a zona.
+
+## v111 Mapas de tiles cenitales en Bosque y Puerto (2026-12-29)
+- Nero autorizó mapas de cero estilo FF vista cenital y eliminar/
+  bloquear el anterior si solapa: el arte está bien pero se juega mal.
+  `tiles.js` (último script) sustituye Bosque de Ceniza, Puerto
+  Lunaria y las 3 pantallas del anillo del Bosque por mapas de tiles
+  28x16 (48px, mismas coordenadas 1344x756) dibujados por código con
+  arte propio: hierba/caminos/plaza/puentes/muelle transitables;
+  árboles, río, mar, casas, iglesia, pozo y rocas bloquean. Lo que se
+  ve es lo que bloquea; la imagen anterior no se dibuja debajo.
+- NPC, jefes, cofres, salidas, llegadas y posición guardada que caían
+  en tile sólido se recolocan en el suelo firme más cercano (nada se
+  borra; partidas intactas). Recolectora a 320,500 (la Posada ocupa su
+  sitio), altar del Bosque a 456,84. Resto de zonas sigue con suelo
+  libre v107-v110 sobre su arte.
+- Auditoría local `audit-v111.js`: 161 comprobaciones OK, 0 fallos
+  (BFS a salidas/NPC/jefes/cofres en las 5 pantallas de tiles,
+  bloqueados/libres, rutas a pie con tryMove, draw sin error).
+  Pendiente: playtest en navegador y veredicto de Nero en móvil; si
+  gusta, extender tiles zona a zona.
