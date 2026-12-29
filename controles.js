@@ -53,11 +53,7 @@ function tryMove(m, w, dx, dy, s){
       return true;
     }
   }
-  const tries = [
-    [dx, dy], [dx, 0], [0, dy],
-    [dx, dy*.45], [dx*.45, dy],
-    [dx*.7, dy*.7], [dx*.4, 0], [0, dy*.4],
-  ];
+  const tries = [[dx, dy], [dx*.5, dy*.5]];
   for(const [tx,ty] of tries){
     if(!tx && !ty) continue;
     const nx = w.x + tx*s, ny = w.y + ty*s*.92;
@@ -230,11 +226,12 @@ addEventListener("keyup", e => {
 });
 addEventListener("blur", () => { keysHeld.clear(); padHeld.clear(); running = false; });
 function inputVector(){
-  let x = 0, y = 0;
-  for(const v of padHeld.values()){ x += v[0]; y += v[1]; }
-  for(const k of keysHeld){ const v = KEY_DIRS[k]; if(v){ x += v[0]; y += v[1]; } }
-  if(x || y){ const d = Math.hypot(x, y); return [x/d, y/d]; }
-  return null;
+  // Movimiento lineal tipo FF: solo arriba/abajo/izquierda/derecha, sin
+  // diagonales. Si se pulsan dos ejes, manda el último pulsado.
+  let last = null;
+  for(const v of padHeld.values()) last = v;
+  for(const k of keysHeld){ const v = KEY_DIRS[k]; if(v) last = v; }
+  return last ? [last[0], last[1]] : null;
 }
 let tapStart = 0, tapMoved = false;
 function aimAt(e){
@@ -272,7 +269,8 @@ loop = function(now){
       dx = target.x - w.x; dy = target.y - w.y;
       const d = Math.hypot(dx, dy);
       if(d < 7){ dx = dy = 0; target = null; dir = null; }
-      else { dx /= d; dy /= d; dir = [dx, dy]; }
+      else if(Math.abs(dx) >= Math.abs(dy)){ dx = Math.sign(dx); dy = 0; dir = [dx, dy]; }
+      else { dy = Math.sign(dy); dx = 0; dir = [dx, dy]; }
     } else dir = null;
     if(Math.abs(dx) > .3) face = dx < 0 ? -1 : 1;
     if(dx || dy){
