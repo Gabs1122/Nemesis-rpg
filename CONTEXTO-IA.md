@@ -877,3 +877,5 @@ Nero pidió nada de colores planos. `tiles.js` pinta al doble de resolución
 con textura, sombras y volumen (hierba, adoquines, tejas, fachadas, árboles
 en capas, agua animada en 2 fotogramas, farolas con halo, luz cálida).
 Colisión y rutas de la v111 sin tocar.
+
+- v114: Bosque/Puerto usan tileset pixel-art original generado (atlas 4x4 en tiles.js), no dibujo procedural plano. Colisión de tiles intacta.
