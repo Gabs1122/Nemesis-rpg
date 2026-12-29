@@ -879,3 +879,6 @@ en capas, agua animada en 2 fotogramas, farolas con halo, luz cálida).
 Colisión y rutas de la v111 sin tocar.
 
 - v114: Bosque/Puerto usan tileset pixel-art original generado (atlas 4x4 en tiles.js), no dibujo procedural plano. Colisión de tiles intacta.
+
+## v116 — Piloto Bosque de Ceniza FF I–VI (2026-12-29)
+Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/isométrico/moderno. Piloto solo Bosque de Ceniza (y sus espejos): tileset propio generado 4×4 (hierba, tierra, piedra, agua, ceniza, suelo bosque, arena, puente, árbol, pino, roca, ruina, cristal, valla, bayas, altar) en `tiles.js`, rejilla recompuesta con altar norte, río con 3 puentes, estanque con orilla, ruinas, claro de cristal secreto, bayas y rutas en bucle/alternativas. Movimiento 4 direcciones, NPC/jefes/cofres/salidas/misiones intactos (recolocación a suelo firme). Resto de zonas sin sustituir hasta veredicto de Nero. Preview: workspace/nemesis-tileset/preview-bosque-piloto.jpg
