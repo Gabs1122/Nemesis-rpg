@@ -722,3 +722,32 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
 - Pendiente resto de zonas de exploración (Desierto/Áridas, Cordillera,
   Sombras, Ruinas, Gruta) con el mismo patrón; Sombras además con
   rejilla genérica por retrazar.
+
+## v105 Desierto Rojo de 4 pantallas
+- `mapas-grandes.js`: Desierto Rojo pasa de 1 a 4 pantallas (centro +
+  `desert_oeste` espejo x, `desert_norte` espejo y, `desert_este` giro
+  xy), mismo patrón que Lago/Jade: arte propio del Desierto volteado
+  con tinte/filtro, caminos espejo exacto de los del centro retrazados
+  en `caminos.js` (radio 28), anillo sin callejones con ida y vuelta
+  por cada salida (centro↔Oeste/Norte/Este, Norte↔Oeste/Este). Nunca
+  arte de otra zona ni mapa superpuesto; pueblos en una sola zona.
+- Salidas del centro en claros del sendero: Oeste (150,300), Norte
+  (1000,100, fin del ramal) y Este (1250,470), separadas de Noa, los
+  jefes (Custodio del Instante, Anubis) y las salidas de historia
+  (Ciudadela, Tierras Áridas), que no se mueven. Ruta principal y
+  objetivo intactos: exploración opcional. Cada pantalla nueva: NPC
+  con frase propia (Aguadora de la duna, Vigía de las columnas,
+  Cartógrafo de espejismos) y cofre oculto (corazón de brasa, éter,
+  poción mayor), en puntos espejo sobre sendero.
+- Herencia de zona madre: ZONE_INFO (Nv. 9–12, fuego, entrada de viaje
+  rápido por pantalla; en el mapa aparecen «???» hasta visitarlas),
+  BATTLE_BG del Desierto, música tema desierto (`musica.js` mapea
+  `desert_*` a «desierto») y cacerías contadas como `desert`
+  (`expansion.js`/`secundarias.js` normalizan `desert_*` a la zona
+  madre). Partidas guardadas intactas.
+- Centro: los dos cofres ocultos (250,590 y 1000,350) y la entrada de
+  viaje rápido (250,590) caían fuera del sendero retrazado; pasan a
+  300,240 / 900,250 y 180,470, sobre camino.
+- Pendiente resto de zonas de exploración (Áridas, Cordillera,
+  Sombras, Ruinas, Gruta) con el mismo patrón; Sombras además con
+  rejilla genérica por retrazar.

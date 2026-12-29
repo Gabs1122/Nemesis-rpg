@@ -99,7 +99,7 @@ const HIDDEN = {
   jade:[[300,300,"miel_jade"],[1000,500,"semilla_jade"]],
   ruins:[[400,300,"reloj_roto"],[900,450,"pocion_mayor"]],
   lago:[[460,610,"perla"],[800,300,"lagrima_luz"]],
-  desert:[[250,590,"corazon_brasa"],[1000,350,"eter_mayor"]],
+  desert:[[300,240,"corazon_brasa"],[900,250,"eter_mayor"]], // v105: sobre el sendero (antes fuera de camino)
   mines:[[830,640,"cristal_hielo"],[400,400,"ojo_bestia"]],
   sombras:[[670,620,"colmillo"],[300,300,"panacea"]],
   cordillera:[[830,640,"pluma_tormenta"],[350,350,"pluma_fenix"]],

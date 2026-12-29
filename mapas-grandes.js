@@ -6,7 +6,8 @@
 // Primera fase: Bosque de Ceniza y Bosque de Jade pasan de 1 a 4 pantallas
 // cada uno (centro actual + 3 pantallas en anillo). Segunda fase (v104):
 // Lago de la Luna igual, con Norte/Oeste/Este sobre su arte volteado y los
-// caminos espejo de los retrazados en caminos.js (NEW.lago, r=28). Los
+// caminos espejo de los retrazados en caminos.js (NEW.lago, r=28). Tercera
+// fase (v105): Desierto Rojo igual sobre NEW.desert (r=28). Los
 // pueblos quedan en una sola zona. Cada pantalla reutiliza el arte de SU
 // zona volteado (espejo horizontal/vertical/giro) con un tinte propio, y
 // sus caminos son el espejo exacto de los de la zona madre, así coinciden
@@ -22,7 +23,7 @@
 // las pantallas nuevas son exploración larga opcional, en anillo sin
 // callejones, con ida y vuelta por cada salida.
 (function(){
-  if(typeof MAPS === "undefined" || !MAPS.forest || !MAPS.jade || !MAPS.lago) return;
+  if(typeof MAPS === "undefined" || !MAPS.forest || !MAPS.jade || !MAPS.lago || !MAPS.desert) return;
   const W = 1344, H = 756;
   const flip = {
     x:  ([x, y]) => [W - x, y],
@@ -139,6 +140,34 @@
      [7, "Remendadora de redes", 1044, 116,
       "Mis redes atrapan peces y, alguna noche, reflejos. Los reflejos los devuelvo; pesan demasiado."],
      [1014, 616, "eter_mayor"]],
+    // Desierto (v105): salidas/NPC/cofres espejo exacto de puntos del
+    // centro retrazado (caminos.js), sobre sendero y no en la duna.
+    // Salidas del centro en claros: oeste 150,300 (a 201px de la salida
+    // a Ciudadela), norte 1000,100 (fin del ramal, a 245px de Áridas) y
+    // este 1250,470 (a 205px de Anubis); Noa, jefes y salidas de
+    // historia no se mueven.
+    ["desert_oeste", "desert", "Desierto Rojo · Oeste", "x",
+     "hue-rotate(14deg) saturate(1.08)", "rgba(160,60,20,.10)", [1144, 235],
+     [[1194, 300, "desert", 200, 235, "Desierto Rojo ▶"],
+      [344, 100, "desert_norte", 200, 521, "▲ Norte"]],
+     [3, "Aguadora de la duna", 894, 265,
+      "Aquí la arena guarda el agua de ayer. Bebo solo cuando Azure sueña con lluvia."],
+     [1044, 240, "corazon_brasa"]],
+    ["desert_norte", "desert", "Desierto Rojo · Norte", "y",
+     "hue-rotate(-12deg) brightness(1.05)", "rgba(120,40,90,.10)", [1000, 556],
+     [[1000, 656, "desert", 1000, 200, "▼ Desierto Rojo"],
+      [150, 456, "desert_oeste", 1144, 235, "◀ Oeste"],
+      [1250, 286, "desert_este", 194, 326, "Este ▶"]],
+     [8, "Vigía de las columnas", 450, 491,
+      "Las columnas cuentan los instantes que el Custodio dejó caer. Hoy van tres más que ayer."],
+     [300, 516, "eter"]],
+    ["desert_este", "desert", "Desierto Rojo · Este", "xy",
+     "hue-rotate(24deg) saturate(1.05)", "rgba(90,30,30,.10)", [194, 326],
+     [[94, 286, "desert", 1150, 430, "◀ Desierto Rojo"],
+      [344, 656, "desert_norte", 1150, 326, "▲ Norte"]],
+     [11, "Cartógrafo de espejismos", 894, 491,
+      "Dibujo los oasis que no existen. Los que existen se dibujan solos, y mienten menos."],
+     [1044, 516, "pocion_mayor"]],
   ];
 
   for(const [id, parentId, name, mode, filter, tint, entry, exits, npc, chest]
@@ -182,6 +211,9 @@
     ["lago", 100, 320, "lago_oeste", 1244, 480, "◀ Oeste"],
     ["lago", 820, 200, "lago_norte", 720, 606, "▲ Norte"],
     ["lago", 895, 380, "lago_este", 514, 216, "Este ▶"],
+    ["desert", 150, 300, "desert_oeste", 1144, 235, "◀ Oeste"],
+    ["desert", 1000, 100, "desert_norte", 1000, 556, "▲ Norte"],
+    ["desert", 1250, 470, "desert_este", 194, 326, "Este ▶"],
   ];
   for(const [from, x, y, to, ax, ay, label] of CENTRE){
     const m = MAPS[from];

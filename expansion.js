@@ -61,7 +61,7 @@ const ZONE_INFO = {
   sol:{min:6, max:9, el:"fuego", entry:[500,470], safe:true},
   city:{min:7, max:10, el:"luz", entry:[300,590], safe:true},
   mines:{min:8, max:11, el:"tierra", entry:[830,640]},
-  desert:{min:9, max:12, el:"fuego", entry:[250,590]},
+  desert:{min:9, max:12, el:"fuego", entry:[180,470]},
   lago:{min:11, max:14, el:"agua", entry:[460,610]},
   castle:{min:12, max:15, el:"sombra", entry:[670,620]},
   ice:{min:13, max:16, el:"hielo", entry:[260,620]},
@@ -559,7 +559,7 @@ hit = function(d, s){
       log(`Botín: ${{potion:"poción",ether:"éter",elixir:"elixir"}[foe.loot]}.`, "BOTÍN");
     }
     if(foe.element) state.killElem[foe.element] = (state.killElem[foe.element] || 0) + 1;
-    const zone = (foe.zone || (state.w && state.w.map) || "").replace(/^(forest|jade|lago)_.+/, "$1"); // pantallas nuevas cuentan para su zona madre
+    const zone = (foe.zone || (state.w && state.w.map) || "").replace(/^(forest|jade|lago|desert)_.+/, "$1"); // pantallas nuevas cuentan para su zona madre
     if(zone) state.killZone[zone] = (state.killZone[zone] || 0) + 1;
     if(foe.entryId) state.seen3[foe.entryId] = 1;
     if(foe.bossId){

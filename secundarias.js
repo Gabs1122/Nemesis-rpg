@@ -31,7 +31,7 @@ setInterval(() => {
   if(state.inBattle && state.enemy && state.enemy.hp <= 0 && sideKillFor !== state.enemy){
     sideKillFor = state.enemy;
     state.sideKills = state.sideKills || {};
-    const z = ((state.w && state.w.map) || "").replace(/^(forest|jade|lago)_.+/, "$1"); // pantallas nuevas cuentan para su zona madre
+    const z = ((state.w && state.w.map) || "").replace(/^(forest|jade|lago|desert)_.+/, "$1"); // pantallas nuevas cuentan para su zona madre
     if(z) state.sideKills[z] = (state.sideKills[z] || 0) + 1;
     saveQuiet();
   }
