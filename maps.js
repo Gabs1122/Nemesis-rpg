@@ -18,8 +18,10 @@ for(const[k,[img,paths,exits]]of Object.entries(WORLD)){
 MAPS.forest.paths.push("1100,662 1200,645");
 MAPS.forest.exits=[{x:200,y:650,to:"village",ax:170,ay:185},{x:1200,y:642,to:"ruins",ax:650,ay:665}];
 EXITS.forest=[[215,645,"◀ Puerto"],[1190,640,"Ruinas ▶"],[466,170,"▲ Santuario"]];
-// si la partida estaba fuera de un camino, vuelve a la entrada
-if(!MAPS[state.w.map]||!walkable(MAPS[state.w.map],state.w.x,state.w.y))state.w={map:"forest",x:300,y:645};
+// La posición guardada se valida al final de la carga (mapas-grandes.js,
+// último script): aquí aún no existen Lago/Jade/Sol/Cordillera/Sombras ni
+// las pantallas nuevas, y validar ahora devolvía al Bosque de Ceniza a
+// quien guardaba en esas zonas al recargar (v104).
 [[470,470],[640,475],[500,330],[870,450],[960,490],[1000,290]].forEach(([x,y],i)=>{PEOPLE[i][1]=x;PEOPLE[i][2]=y;});
 const prevUse=use;use=function(){
  const w=state.w,m=MAPS[w.map],e=(m.exits||[]).find(e=>Math.hypot(w.x-e.x,w.y-e.y)<30);

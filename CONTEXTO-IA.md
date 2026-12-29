@@ -689,3 +689,36 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   Jade» en Puerto Lunaria) pese al registro de etiquetas de v95;
   acompañante sobre decorado; iconos tofu en el navegador de pruebas;
   vertical de móvil sin probar.
+
+## v104 Lago de la Luna de 4 pantallas
+- `mapas-grandes.js`: Lago de la Luna pasa de 1 a 4 pantallas (centro +
+  `lago_oeste` espejo x, `lago_norte` espejo y, `lago_este` giro xy),
+  mismo patrón que Jade: arte propio del Lago volteado con tinte/filtro,
+  caminos espejo exacto de los del centro retrazados en `caminos.js`
+  (radio 28), anillo sin callejones con ida y vuelta por cada salida
+  (centro↔Oeste/Norte/Este, Norte↔Oeste/Este). Nunca arte de otra zona
+  ni mapa superpuesto; pueblos en una sola zona.
+- Salidas del centro en claros del sendero de orilla: Oeste (100,320),
+  Norte (820,200) y Este (895,380), separadas de jefes (Leviatán, Naga,
+  Bakunawa, Mishipeshu, Azure Primigenia), NPC, cofres y salidas de
+  historia (Jade, Puerto del Sol, Gruta de Hielo), que no se mueven.
+  Ruta principal y objetivo intactos: exploración opcional. Cada
+  pantalla nueva: NPC con frase propia (Buceadora de perlas, Vigía de
+  la segunda luna, Remendadora de redes) y cofre oculto (escama
+  abisal, sopa de luna, éter mayor), en puntos espejo sobre sendero.
+- Herencia de zona madre: ZONE_INFO (Nv. 11–14, agua, entrada de viaje
+  rápido por pantalla; en el mapa aparecen «???» hasta visitarlas),
+  BATTLE_BG del Lago, música tema lago (`musica.js` mapea `lago_*` a
+  «lago») y cacerías contadas como `lago` (`expansion.js`/
+  `secundarias.js` normalizan `lago_*` a la zona madre). Partidas
+  guardadas intactas; guardada en pantalla nueva fuera de camino
+  vuelve al camino más cercano.
+- Recarga sin perder la zona: `maps.js` validaba la posición guardada
+  antes de que existieran Lago/Jade/Sol/Cordillera/Sombras y las
+  pantallas nuevas, así que guardar ahí y recargar devolvía al Bosque
+  de Ceniza. La validación pasa al final de `mapas-grandes.js` (último
+  script, caminos y radios finales): zona inexistente → Bosque;
+  fuera de camino → camino más cercano; si no, se queda donde estaba.
+- Pendiente resto de zonas de exploración (Desierto/Áridas, Cordillera,
+  Sombras, Ruinas, Gruta) con el mismo patrón; Sombras además con
+  rejilla genérica por retrazar.

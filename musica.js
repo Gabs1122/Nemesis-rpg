@@ -31,7 +31,7 @@
               melody:[0,-1,2,4, -1,3,-1,2, 4,-1,-1,3, 2,-1,0,-1]},
   };
   const ZONE_THEME = {forest:"bosque", jade:"bosque", ruins:"bosque", ancestral:"zodiaco",
-    village:"pueblo", city:"pueblo", inn:"pueblo", sol:"pueblo", lago:"lago",
+    village:"pueblo", city:"pueblo", inn:"pueblo", sol:"pueblo", lago:"lago", lago_norte:"lago", lago_oeste:"lago", lago_este:"lago",
     desert:"desierto", aridas:"desierto", castle:"sombras", sombras:"sombras",
     mines:"sombras", ice:"lago", cordillera:"lago", arena:"jefe", zodiaco:"zodiaco"};
 

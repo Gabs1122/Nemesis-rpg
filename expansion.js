@@ -559,7 +559,7 @@ hit = function(d, s){
       log(`Botín: ${{potion:"poción",ether:"éter",elixir:"elixir"}[foe.loot]}.`, "BOTÍN");
     }
     if(foe.element) state.killElem[foe.element] = (state.killElem[foe.element] || 0) + 1;
-    const zone = (foe.zone || (state.w && state.w.map) || "").replace(/^(forest|jade)_.+/, "$1"); // pantallas nuevas cuentan para su zona madre
+    const zone = (foe.zone || (state.w && state.w.map) || "").replace(/^(forest|jade|lago)_.+/, "$1"); // pantallas nuevas cuentan para su zona madre
     if(zone) state.killZone[zone] = (state.killZone[zone] || 0) + 1;
     if(foe.entryId) state.seen3[foe.entryId] = 1;
     if(foe.bossId){

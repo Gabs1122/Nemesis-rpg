@@ -4,21 +4,25 @@
 // nombres y trazado propios de NÉMESIS, sin copiar mapas ajenos.
 //
 // Primera fase: Bosque de Ceniza y Bosque de Jade pasan de 1 a 4 pantallas
-// cada uno (centro actual + 3 pantallas en anillo). Los pueblos quedan en
-// una sola zona. Cada pantalla nueva reutiliza el arte de SU zona volteado
-// (espejo horizontal/vertical/giro) con un tinte propio, y sus caminos son
-// el espejo exacto de los de la zona madre, así coinciden con los claros
+// cada uno (centro actual + 3 pantallas en anillo). Segunda fase (v104):
+// Lago de la Luna igual, con Norte/Oeste/Este sobre su arte volteado y los
+// caminos espejo de los retrazados en caminos.js (NEW.lago, r=28). Los
+// pueblos quedan en una sola zona. Cada pantalla reutiliza el arte de SU
+// zona volteado (espejo horizontal/vertical/giro) con un tinte propio, y
+// sus caminos son el espejo exacto de los de la zona madre, así coinciden
+// con los claros
 // de la imagen volteada. Nunca se superpone otro mapa ni arte de otra zona.
 //
 // Las pantallas heredan de la zona madre: nivel/elemento de encuentros
-// (ZONE_INFO), fondo de batalla, música (respaldo bosque) y conteo de
-// cacerías (expansion.js/secundarias.js cuentan la zona madre). Jefes,
+// (ZONE_INFO), fondo de batalla, música (bosque en los bosques, lago en
+// las pantallas del Lago) y conteo de cacerías (expansion.js/
+// secundarias.js cuentan la zona madre). Jefes,
 // NPC y cofres actuales no se mueven; cada pantalla nueva añade un NPC y
 // un cofre oculto. La ruta principal y el objetivo de historia no cambian:
 // las pantallas nuevas son exploración larga opcional, en anillo sin
 // callejones, con ida y vuelta por cada salida.
 (function(){
-  if(typeof MAPS === "undefined" || !MAPS.forest || !MAPS.jade) return;
+  if(typeof MAPS === "undefined" || !MAPS.forest || !MAPS.jade || !MAPS.lago) return;
   const W = 1344, H = 756;
   const flip = {
     x:  ([x, y]) => [W - x, y],
@@ -108,6 +112,33 @@
      [10, "Vigía de la raíz", 844, 471,
       "El Quetzalcóatl cruza por encima de estos árboles. En el suelo, manda la Raíz."],
      [344, 256, "pocion_mayor"]],
+    // Lago (v104): salidas/NPC/cofres espejo exacto de puntos del centro
+    // retrazado (caminos.js), sobre sendero de orilla y no en el agua.
+    // Salidas del centro en claros: oeste 100,320 (a 214px de la Naga),
+    // norte 820,200 (a 144px de la salida a la Gruta) y este 895,380
+    // (a 160px de Bakunawa); jefes/NPC/cofres del centro no se mueven.
+    ["lago_oeste", "lago", "Lago de la Luna · Oeste", "x",
+     "hue-rotate(18deg) saturate(1.08)", "rgba(30,90,140,.10)", [1244, 480],
+     [[1244, 320, "lago", 100, 480, "Lago de la Luna ▶"],
+      [524, 200, "lago_norte", 100, 276, "▲ Norte"]],
+     [5, "Buceadora de perlas", 1044, 640,
+      "En esta orilla el agua guarda las perlas que la luna pierde. Si Azure aúlla, el lago devuelve una."],
+     [1014, 140, "escama"]],
+    ["lago_norte", "lago", "Lago de la Luna · Norte", "y",
+     "hue-rotate(-16deg) brightness(1.05)", "rgba(70,60,150,.10)", [720, 606],
+     [[820, 556, "lago", 870, 280, "▼ Lago de la Luna"],
+      [100, 436, "lago_oeste", 624, 150, "◀ Oeste"],
+      [895, 376, "lago_este", 514, 216, "Este ▶"]],
+     [2, "Vigía de la segunda luna", 300, 116,
+      "Desde aquí se ven dos lunas: la del cielo y la que duerme bajo el agua. La de abajo parpadea."],
+     [330, 616, "sopa_luna"]],
+    ["lago_este", "lago", "Lago de la Luna · Este", "xy",
+     "hue-rotate(30deg) saturate(1.05)", "rgba(20,120,110,.10)", [514, 216],
+     [[449, 376, "lago", 890, 470, "◀ Lago de la Luna"],
+      [524, 556, "lago_norte", 1000, 416, "▲ Norte"]],
+     [7, "Remendadora de redes", 1044, 116,
+      "Mis redes atrapan peces y, alguna noche, reflejos. Los reflejos los devuelvo; pesan demasiado."],
+     [1014, 616, "eter_mayor"]],
   ];
 
   for(const [id, parentId, name, mode, filter, tint, entry, exits, npc, chest]
@@ -148,6 +179,9 @@
     ["jade", 620, 150, "jade_norte", 700, 600, "▲ Norte"],
     ["jade", 365, 500, "jade_oeste", 950, 470, "◀ Oeste"],
     ["jade", 1150, 440, "jade_este", 270, 300, "Este ▶"],
+    ["lago", 100, 320, "lago_oeste", 1244, 480, "◀ Oeste"],
+    ["lago", 820, 200, "lago_norte", 720, 606, "▲ Norte"],
+    ["lago", 895, 380, "lago_este", 514, 216, "Este ▶"],
   ];
   for(const [from, x, y, to, ax, ay, label] of CENTRE){
     const m = MAPS[from];
@@ -157,10 +191,15 @@
     if(!EXITS[from].some(e => e[2] === label)) EXITS[from].push([x, y, label]);
   }
 
-  // Partida guardada en una pantalla nueva: si quedó fuera de camino,
-  // vuelve al camino más cercano en vez de quedarse pegada.
+  // Posición guardada, validada con los caminos y radios finales (este
+  // es el último script): si la zona ya no existe, vuelta al Bosque de
+  // Ceniza; si quedó fuera de camino (radio estrechado, camino
+  // retrazado), vuelve al camino más cercano en vez de quedarse pegada
+  // o de perder la zona al recargar (v104: maps.js validaba antes de
+  // que existieran Lago/Jade/Sol y las pantallas nuevas).
   const w = state.w, m = MAPS[w.map];
-  if(m && SCREENS.some(s => s[0] === w.map) && !walkable(m, w.x, w.y)
+  if(!m){ w.map = "forest"; w.x = 300; w.y = 645; }
+  else if(!walkable(m, w.x, w.y)
      && typeof nearestPathPoint === "function"){
     const p = nearestPathPoint(m, w.x, w.y);
     if(p){ w.x = Math.round(p.x); w.y = Math.round(p.y); }
