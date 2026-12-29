@@ -131,3 +131,108 @@ if(m&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){const p=neares
  if(w.map==="sol"&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){
   const p=nearestPathPoint(m,w.x,w.y);if(p){w.x=Math.round(p.x);w.y=Math.round(p.y);}}
 })();
+
+// Cordillera Ancestral sobre sus terrazas dibujadas (v103): la rejilla
+// genérica cruzaba el desfiladero, los acantilados y el río (x=672 e
+// y=450/250 sobre el vacío), Kael vivía a 72px del camino sobre la roca,
+// el cofre de la pluma de tormenta y la llegada de viaje rápido caían
+// sobre el puente bajo y la llegada desde Áridas sobre el acantilado
+// oeste. Se retraza sobre el arte de CORDILLERA_BASE: camino bajo con
+// sus dos puentes, escalera central a la terraza media, escalera y
+// escalerilla a la terraza alta, puente alto a la cueva del cofre y
+// ladera este a la terraza de los troncos. Radio 26, como Puerto del Sol.
+(function(){
+ const m=MAPS.cordillera;if(!m)return;
+ m.paths=[
+  "120,625 260,618 380,628 470,642 570,640 645,622 730,608 820,608 910,608 1005,602 1120,600 1240,612",
+  "730,608 695,555 678,495 678,435 665,390 600,365 540,348 455,355 425,338",
+  "435,338 435,275 435,228",
+  "175,218 320,212 470,205 600,195 720,202 830,220 905,222 975,232 1045,228",
+  "600,195 565,245 540,300 520,345",
+  "1045,228 1090,205 1145,182 1215,178",
+  "1120,600 1135,530 1150,472 1150,455 1080,450",
+  "1150,455 1245,462"];
+ m.r=26;
+ m.seg=m.paths.flatMap(p=>{const q=p.split(" ").map(s=>s.split(",").map(Number));return q.slice(1).map((b,i)=>[q[i],b]);});
+ const move=(from,to,x,y,ax,ay)=>{
+  const e=((MAPS[from]||{}).exits||[]).find(e=>e.to===to);
+  if(e){e.x=x;e.y=y;e.ax=ax;e.ay=ay;}
+ };
+ move("cordillera","mines",120,625,1200,394);
+ move("mines","cordillera",1260,450,250,620);
+ move("cordillera","sombras",1240,612,300,650);
+ move("sombras","cordillera",100,650,1120,600);
+ move("aridas","cordillera",1180,300,480,352);
+ if(typeof EXITS!=="undefined"&&typeof NAMES_M!=="undefined")
+  EXITS.cordillera=(m.exits||[]).map(e=>[e.x,e.y,NAMES_M[e.to]||e.to]);
+ if(typeof NPCS!=="undefined")for(const n of NPCS){
+  if(n[2]==="cordillera"&&n[1]==="Minero de la Cordillera"){n[3]=760;n[4]=600;}
+  if(n[2]==="cordillera"&&n[1]==="Kael, lancero de tormenta"){n[3]=625;n[4]=355;}
+ }
+ if(typeof BOSSES!=="undefined"){
+  const home={"Asura de la Cordillera":[330,200],
+   "Tejedora del Destino":[715,190],
+   "Dragón de la Cordillera Ancestral":[1130,185],
+   "Impundulu de la Tormenta":[470,342],
+   "Pájaro de Trueno":[1210,450]};
+  for(const b of BOSSES)if(b.zone==="cordillera"&&home[b.name]){[b.x,b.y]=home[b.name];}
+ }
+ if(typeof HIDDEN!=="undefined"&&HIDDEN.cordillera)
+  HIDDEN.cordillera=[[1245,190,"pluma_tormenta"],[175,218,"pluma_fenix"]];
+ if(typeof ZONE_INFO!=="undefined"&&ZONE_INFO.cordillera)
+  ZONE_INFO.cordillera.entry=[700,615];
+ const w=state.w;
+ if(w.map==="cordillera"&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){
+  const p=nearestPathPoint(m,w.x,w.y);if(p){w.x=Math.round(p.x);w.y=Math.round(p.y);}}
+})();
+
+// Bosque de Jade sobre sus senderos dibujados (v103): la rejilla genérica
+// cruzaba el estanque y el río — se caminaba dentro del agua, la Raíz del
+// Origen vivía dentro del río, la llegada desde el Bosque de Ceniza caía
+// sobre la copa de un árbol y las pantallas nuevas (que espejan estos
+// caminos en mapas-grandes.js) heredaban el mismo defecto: llegada a Este
+// dentro del estanque y NPC dentro del río o de una copa. Se retraza
+// sobre JADE_BASE: camino sur con el puente, escaleras del oeste a la
+// terraza de la estatua, sendero norte sobre la cascada, orilla norte del
+// estanque, orilla este y bajada del este. Radio 26, como Puerto del Sol.
+(function(){
+ const m=MAPS.jade;if(!m)return;
+ m.paths=[
+  "150,600 300,600 450,590 540,565 600,545 680,600 850,625 1050,610 1200,650",
+  "300,600 340,545 380,450 400,380 430,320 500,285 600,270",
+  "430,320 380,260 420,200 520,165 620,150 720,155 850,170 1000,190 1120,230",
+  "1120,230 1160,320 1150,430 1180,540 1200,650",
+  "600,270 760,285 900,300 1020,340 1150,430",
+  "500,285 575,365 635,435 640,500 600,545",
+  "680,600 760,545 880,530 1000,500 1150,440"];
+ m.r=26;
+ m.seg=m.paths.flatMap(p=>{const q=p.split(" ").map(s=>s.split(",").map(Number));return q.slice(1).map((b,i)=>[q[i],b]);});
+ const move=(from,to,x,y,ax,ay)=>{
+  const e=((MAPS[from]||{}).exits||[]).find(e=>e.to===to);
+  if(e){e.x=x;e.y=y;e.ax=ax;e.ay=ay;}
+ };
+ move("jade","village",150,600,930,470);
+ move("village","jade",1070,560,300,600);
+ move("jade","lago",1200,650,300,640);
+ move("lago","jade",180,590,1080,618);
+ move("jade","forest",685,612,590,612);
+ move("forest","jade",705,545,450,590);
+ if(typeof EXITS!=="undefined"&&typeof NAMES_M!=="undefined")
+  EXITS.jade=(m.exits||[]).map(e=>[e.x,e.y,NAMES_M[e.to]||e.to]);
+ if(typeof NPCS!=="undefined")for(const n of NPCS)
+  if(n[2]==="jade"&&n[1]==="Guardiana de Jade"){n[3]=625;n[4]=505;}
+ if(typeof BOSSES!=="undefined"){
+  const home={"Raíz del Origen":[620,440],
+   "Gumiho de Nueve Colas":[420,255],
+   "Quetzalcóatl de Jade":[1020,215],
+   "Mapinguari de Jade":[1165,505]};
+  for(const b of BOSSES)if(b.zone==="jade"&&home[b.name]){[b.x,b.y]=home[b.name];}
+ }
+ if(typeof HIDDEN!=="undefined"&&HIDDEN.jade)
+  HIDDEN.jade=[[470,265,"miel_jade"],[1000,500,"semilla_jade"]];
+ if(typeof ZONE_INFO!=="undefined"&&ZONE_INFO.jade)
+  ZONE_INFO.jade.entry=[720,606];
+ const w=state.w;
+ if(w.map==="jade"&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){
+  const p=nearestPathPoint(m,w.x,w.y);if(p){w.x=Math.round(p.x);w.y=Math.round(p.y);}}
+})();

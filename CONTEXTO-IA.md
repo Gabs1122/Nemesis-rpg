@@ -642,8 +642,8 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   sobre camino; Mercader en la plaza baja, Oni en la plaza este, Garuda
   en la calle alta y Kanaloa en el muelle del faro. `nemesis-build`
   vuelve a ir con la versión (quedó en 98 en v99-v101).
-- Pendiente de retrazar igual: Jade, Cordillera y Sombras (rejilla
-  genérica); Kael sigue a 72px del camino en Cordillera.
+- Jade y Cordillera retrazadas en v103 (abajo); queda Sombras con
+  rejilla genérica.
 
 ## v102 Mapas grandes: bosques de 4 pantallas
 - `mapas-grandes.js` (última capa, tras cine.js): estructura tipo Zenonia
@@ -663,4 +663,29 @@ sprites de batalla que se veían mal. Todo en `sprites-zodiaco.js` +
   guardada en pantalla nueva fuera de camino vuelve al camino.
 - Pendiente resto de zonas de exploración (Lago, Desierto/Áridas,
   Cordillera, Sombras, Ruinas, Gruta): mismo patrón pantalla a pantalla;
-  Jade/Cordillera/Sombras además con rejilla genérica por retrazar.
+  Sombras además con rejilla genérica por retrazar.
+
+## v103 Jade y Cordillera sobre sus senderos
+- Playtest de v102 (navegador apaisado): el anillo de Ceniza funciona en
+  ambos sentidos; en Jade se caminaba dentro del estanque/río, la Raíz
+  vivía dentro del río, la llegada desde Ceniza caía sobre una copa y
+  las pantallas nuevas heredaban la rejilla (llegada a Este en el
+  estanque, NPC en el río/copa, salidas Norte↔Este poco legibles).
+- `caminos.js` retraza Jade sobre JADE_BASE (camino sur con puente,
+  escaleras del oeste, sendero norte sobre la cascada, orillas del
+  estanque, bajada del este; radio 26) y Cordillera sobre
+  CORDILLERA_BASE (camino bajo con sus dos puentes, escalera central,
+  terraza alta, puente alto a la cueva del cofre, ladera este; radio
+  26). Jefes/NPC/cofres/salidas/llegadas movidos sobre sendero: Kael ya
+  no vive a 72px del camino, el cofre de la pluma de tormenta y la
+  llegada de viaje rápido salen del puente bajo de Cordillera.
+- `mapas-grandes.js`: salidas/NPC/cofres de las pantallas de Jade son el
+  espejo exacto de puntos del centro nuevo. Auditoría local: 0 puntos
+  fuera de camino en todo el juego; BFS caminando alcanza salidas, NPC,
+  jefes y cofres de Jade (4 pantallas) y Cordillera; toda llegada a
+  esas zonas cae sobre sendero.
+- Pendiente: Sombras con rejilla genérica; carteles de salida cortados
+  en el borde derecho según cámara (visto en v102: «▼ Sur», «Bosque de
+  Jade» en Puerto Lunaria) pese al registro de etiquetas de v95;
+  acompañante sobre decorado; iconos tofu en el navegador de pruebas;
+  vertical de móvil sin probar.
