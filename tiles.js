@@ -2101,10 +2101,91 @@
   if(ch==="a"){c.fillStyle="rgba(150,220,255,.9)";c.beginPath();c.moveTo(x+24,y+4);c.lineTo(x+32,y+18);c.lineTo(x+24,y+30);c.lineTo(x+16,y+18);c.closePath();c.fill();}
   if(ch==="l"){c.fillStyle="#2c2c36";c.fillRect(x+22,y+16,4,28);c.fillStyle="#ffd76e";c.beginPath();c.arc(x+24,y+12,7,0,7);c.fill();}
  }
+ // --- Pulido visual v117: autotiling orgánico reutilizable ---
+ // Solo dibujo: no toca rejillas, colisión, NPC, cofres ni eventos.
+ const GROUND=new Set(["grass","dirt","cobble","water","forestfloor","stone","ash","floor","sand","bridge"]);
+ const PAL={grass:["#2e7d32","#1b4d24","#57a64b"],dirt:["#9a6a3b","#6e4a26","#c08d52"],
+  cobble:["#7d8aa0","#55627a","#a7b4c8"],water:["#1d5fa8","#123f74","#7fc4e8"],
+  forestfloor:["#3a5f3a","#27402a","#5d8a55"],stone:["#8a8f9a","#5d626e","#b9bec9"],
+  ash:["#6b6f78","#454953","#9aa0ab"],floor:["#4a6b4a","#2f4a32","#6f9a68"],
+  sand:["#d9bd85","#b2945c","#f0dcab"],bridge:["#8a5a33","#5f3d20","#b07c46"]};
+ const hash=(i,j,k)=>{let h=(i*374761393+j*668265263+(k||0)*974634211)>>>0;
+  h=(h^(h>>13))*1274126177>>>0;return((h^(h>>16))>>>0)/4294967295;};
+ const px=(c,x,y,s,col)=>{c.fillStyle=col;c.fillRect(x|0,y|0,s,s);};
+ function fringe(c,x0,y0,x1,y1,name,seed){
+  const pal=PAL[name]||PAL.grass,len=Math.hypot(x1-x0,y1-y0),steps=Math.max(3,len/7|0);
+  for(let s=0;s<=steps;s++){const t=s/steps,h1=hash(seed,s,1),h2=hash(seed,s,2);
+   const cx=x0+(x1-x0)*t+(h1-.5)*6,cy=y0+(y1-y0)*t+(h2-.5)*6,r=3+h1*5;
+   for(let a=0;a<9;a++){const ang=a/9*6.283,rr=r*(.45+hash(seed,s*9+a,3)*.6);
+    px(c,cx+Math.cos(ang)*rr,cy+Math.sin(ang)*rr*.72,3,pal[a%3]);}
+   px(c,cx,cy,3,pal[0]);}}
+ function polish(c,grid,zone,frame){
+  const nameAt=(i,j)=>(i<0||j<0||i>=GW||j>=GH)?null:tileName(grid[j][i],zone);
+  // 1) Transiciones orgánicas entre terrenos (autotiling de bordes)
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
+   const n=nameAt(i,j);if(!GROUND.has(n))continue;
+   const x=i*TS,y=j*TS;
+   for(const[di,dj]of[[1,0],[0,1]]){
+    const m=nameAt(i+di,j+dj);if(!m||m===n||!GROUND.has(m))continue;
+    const fm=(zone!=="village"&&m==="grass")?"floor":m;
+    if(di)fringe(c,x+TS,y+3,x+TS,y+TS-3,fm,i*31+j*7);
+    else fringe(c,x+3,y+TS,x+TS-3,y+TS,fm,i*17+j*41);
+    // espuma donde el agua toca tierra
+    if(n==="water"||m==="water"){
+     c.fillStyle="rgba(230,248,255,.85)";
+     for(let s=0;s<7;s++){const h=hash(i*13+s,j*7,5);
+      if(di)c.fillRect(x+TS-3+(h*6|0),y+4+s*6+(h*3|0),4,2);
+      else c.fillRect(x+4+s*6+(h*3|0),y+TS-3+(h*6|0),4,2);}}}}
+  // 2) Variación de suelo: briznas, flores, piedras, grietas
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
+   const n=nameAt(i,j),x=i*TS,y=j*TS,h=hash(i,j,9);
+   if(n==="grass"||n==="floor"||n==="forestfloor"){
+    for(let s=0;s<6;s++){const gx=x+4+hash(i,j,s)*40,gy=y+6+hash(j,i,s)*38;
+     px(c,gx,gy,2,s%2?"#6fbf5a":"#1e5527");px(c,gx+2,gy-3,2,"#57a64b");}
+    if(h>.72){const cols=["#fff3f6","#ffe27a","#ffb3c8"];
+     for(let s=0;s<4;s++)px(c,x+8+hash(i,j,20+s)*32,y+8+hash(j,i,20+s)*32,3,cols[s%3]);}}
+   else if(n==="dirt"||n==="sand"||n==="ash"){
+    for(let s=0;s<5;s++)px(c,x+5+hash(i,j,s)*38,y+5+hash(j,i,s)*38,3,s%2?"#00000033":"#ffffff2e");}
+   else if(n==="cobble"||n==="stone"){
+    for(let s=0;s<4;s++)px(c,x+6+hash(i,j,s)*36,y+6+hash(j,i,s)*36,2,"#0000002b");}}
+  // 3) Sombras de contacto y bases integradas
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
+   const ch=grid[j][i],x=i*TS,y=j*TS;
+   if("TNoBucW#".includes(ch)){
+    c.fillStyle="rgba(6,18,10,.34)";c.beginPath();
+    c.ellipse(x+24,y+TS-5,17+hash(i,j,4)*7,6,0,0,7);c.fill();
+    // hierba/roca al pie: la base deja de parecer pegatina
+    fringe(c,x+6,y+TS-4,x+TS-6,y+TS-4,zone==="village"?"grass":"floor",i*23+j*11);}
+   if("RHCD".includes(ch)){
+    c.fillStyle="rgba(10,14,24,.30)";c.fillRect(x,y+TS-7,TS,7);
+    if(ch==="H"&&hash(i,j,6)>.4){ // jardinera bajo ventana
+     px(c,x+8,y+TS-13,5,"#c94f6d");px(c,x+16,y+TS-12,4,"#57a64b");
+     px(c,x+30,y+TS-13,5,"#ffe27a");px(c,x+37,y+TS-12,4,"#57a64b");}}}
+  // 4) Árboles con tamaño variado (copas que se solapan, no casillas)
+  const img=zone==="village"?atlasImg:forestAtlasImg;
+  const order=zone==="village"?ATLAS_ORDER:FOREST_ORDER;
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
+   const ch=grid[j][i];if(ch!=="T"&&ch!=="N")continue;
+   const idx=order.indexOf(tileName(ch,zone));if(idx<0)continue;
+   const sc=1.06+hash(i,j,7)*.2,w=TS*sc;
+   c.drawImage(img,(idx%4)*128,Math.floor(idx/4)*128,128,128,
+    i*TS-(w-TS)/2,j*TS-(w-TS),w,w);}
+  // 5) Primer plano: copas colgantes al sur de cada arboleda
+  for(let j=0;j<GH-1;j++)for(let i=0;i<GW;i++){
+   if(grid[j][i]!=="T"||grid[j+1][i]==="T")continue;
+   c.fillStyle="rgba(16,52,26,.55)";
+   for(let s=0;s<5;s++){c.beginPath();
+    c.arc(i*TS+6+s*9,j*TS+TS+1+hash(i,j,s)*4,5+hash(j,i,s)*3,0,7);c.fill();}}
+  // 6) Luz ambiental cálida por manchas (profundidad sin filtros)
+  for(let s=0;s<7;s++){const lx=hash(s,3,1)*GW*TS,ly=hash(3,s,2)*GH*TS;
+   const g=c.createRadialGradient(lx,ly,10,lx,ly,190);
+   g.addColorStop(0,"rgba(255,236,180,.07)");g.addColorStop(1,"rgba(255,236,180,0)");
+   c.fillStyle=g;c.fillRect(lx-190,ly-190,380,380);}}
  function render(grid,zone,tint,frame){
   const cv2=document.createElement("canvas");cv2.width=GW*TS;cv2.height=GH*TS;
   const c=cv2.getContext("2d");c.imageSmoothingEnabled=false;
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)drawTile(c,grid[j][i],i,j,zone,frame||0);
+  polish(c,grid,zone,frame||0);
   const vg=c.createRadialGradient(GW*TS/2,GH*TS/2,GH*TS*.45,GW*TS/2,GH*TS/2,GW*TS*.72);
   vg.addColorStop(0,"rgba(8,16,28,0)");vg.addColorStop(1,"rgba(8,16,28,.22)");
   c.fillStyle=vg;c.fillRect(0,0,GW*TS,GH*TS);
