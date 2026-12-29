@@ -70,7 +70,7 @@
     ["forest_noroeste", "forest", "Bosque de Ceniza · Noroeste", "x",
      "hue-rotate(-12deg) saturate(1.1)", "rgba(70,40,110,.10)", [1014, 268],
      [[1184, 259, "forest", 330, 268, "Bosque de Ceniza ▶"],
-      [546, 165, "forest_noreste", 600, 490, "▲ Noreste"],
+      [500, 205, "forest_noreste", 600, 490, "▲ Noreste"],
       [1144, 650, "forest_sur", 1014, 111, "▼ Sur"]],
      [9, "Leñadora de ceniza", 654, 240,
       "La ceniza cae hacia el norte cuando Fenrir sueña. Aquí el bosque respira distinto."],
@@ -96,23 +96,23 @@
     // puntos del centro, para caer sobre sendero y no en el estanque.
     ["jade_norte", "jade", "Bosque de Jade · Norte", "y",
      "hue-rotate(16deg) saturate(1.12)", "rgba(30,110,80,.10)", [700, 600],
-     [[620, 606, "jade", 700, 158, "▼ Bosque de Jade"],
+     [[620, 606, "jade", 620, 158, "▼ Bosque de Jade"],
       [365, 256, "jade_oeste", 979, 430, "◀ Oeste"],
-      [1150, 316, "jade_este", 270, 300, "Este ▶"]],
+      [1185, 286, "jade_este", 270, 385, "Este ▶"]],
      [8, "Recolector de savia", 500, 471,
       "La Raíz del Origen sueña hacia el norte. Su savia brilla cuando alguien devora un fragmento."],
      [980, 271, "miel_jade"]],
     ["jade_oeste", "jade", "Bosque de Jade · Oeste", "x",
      "hue-rotate(-14deg) saturate(1.08)", "rgba(20,70,110,.10)", [950, 470],
      [[979, 500, "jade", 395, 470, "Bosque de Jade ▶"],
-      [724, 150, "jade_norte", 700, 600, "▲ Norte"]],
+      [724, 150, "jade_norte", 620, 606, "▲ Norte"]],
      [6, "Cartógrafa de jade", 844, 285,
       "Este bosque tiene más pantallas que mi mapa. Cada sendero vuelve, si sabes mirar las raíces."],
      [344, 500, "semilla_jade"]],
     ["jade_este", "jade", "Bosque de Jade · Este", "xy",
      "hue-rotate(26deg) brightness(1.04)", "rgba(80,110,30,.10)", [270, 300],
-     [[194, 316, "jade", 1090, 462, "◀ Bosque de Jade"],
-      [724, 606, "jade_norte", 1090, 292, "▲ Norte"]],
+     [[160, 345, "jade", 1090, 545, "◀ Bosque de Jade"],
+      [724, 606, "jade_norte", 1090, 345, "▲ Norte"]],
      [10, "Vigía de la raíz", 844, 471,
       "El Quetzalcóatl cruza por encima de estos árboles. En el suelo, manda la Raíz."],
      [344, 256, "pocion_mayor"]],
@@ -225,6 +225,26 @@
     const paths = mirrorPaths(parent.paths, mode);
     const m = {img: parent.img, r: parent.r, paths, tint,
       exits: exits.map(([x, y, to, ax, ay]) => ({x, y, to, ax, ay}))};
+    // Suelo libre espejado (v107): si la zona madre camina libre con
+    // obstáculos, la pantalla volteada hereda los mismos obstáculos
+    // volteados, para no volver a corredores estrechos en el anillo.
+    if(parent.free){
+      const F = ([x, y]) => flip[mode]([x, y]);
+      const rect = o => { const p = F([o.r[0], o.r[1]]), q = F([o.r[2], o.r[3]]);
+        return {r:[Math.min(p[0], q[0]), Math.min(p[1], q[1]),
+                   Math.max(p[0], q[0]), Math.max(p[1], q[1])]}; };
+      const shape = o => o.c ? {c:[...F([o.c[0], o.c[1]]), o.c[2]]}
+        : o.r ? rect(o)
+        : o.e ? {e:[...F([o.e[0], o.e[1]]), o.e[2], o.e[3]]}
+        : {p:o.p.map(F)};
+      m.free = {bounds: (() => { const p = F([parent.free.bounds[0], parent.free.bounds[1]]),
+          q = F([parent.free.bounds[2], parent.free.bounds[3]]);
+        return [Math.min(p[0], q[0]), Math.min(p[1], q[1]),
+                Math.max(p[0], q[0]), Math.max(p[1], q[1])]; })(),
+        obs: parent.free.obs.map(shape),
+        bridges: parent.free.bridges.map(b => ({b:[...F([b.b[0], b.b[1]]),
+          ...F([b.b[2], b.b[3]]), b.b[4]]}))};
+    }
     m.seg = segOf(paths);
     const art = flippedImage(parent, mode, filter);
     if(art && art.tagName === "CANVAS") m.image = art;
@@ -253,9 +273,9 @@
     ["forest", 160, 259, "forest_noroeste", 1014, 268, "◀ Noroeste"],
     ["forest", 1205, 275, "forest_noreste", 1100, 368, "Noreste ▶"],
     ["forest", 940, 570, "forest_sur", 494, 256, "▼ Sur"],
-    ["jade", 620, 150, "jade_norte", 700, 600, "▲ Norte"],
+    ["jade", 620, 150, "jade_norte", 620, 606, "▲ Norte"],
     ["jade", 365, 500, "jade_oeste", 950, 470, "◀ Oeste"],
-    ["jade", 1150, 440, "jade_este", 270, 300, "Este ▶"],
+    ["jade", 1185, 470, "jade_este", 270, 385, "Este ▶"],
     ["lago", 100, 320, "lago_oeste", 1244, 480, "◀ Oeste"],
     ["lago", 820, 200, "lago_norte", 720, 606, "▲ Norte"],
     ["lago", 895, 380, "lago_este", 514, 216, "Este ▶"],

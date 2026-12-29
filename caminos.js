@@ -236,3 +236,189 @@ if(m&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){const p=neares
  if(w.map==="jade"&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){
   const p=nearestPathPoint(m,w.x,w.y);if(p){w.x=Math.round(p.x);w.y=Math.round(p.y);}}
 })();
+
+// Ruta principal sobre lo dibujado y caminos anchos (v107): Nero reportó
+// que se anda mal, que los caminos dibujados no son transitables y que las
+// zonas nuevas son sosas/pequeñas. Causa comprobada superponiendo los
+// corredores al arte: en Puerto y Jade la línea transitables cruzaba
+// bosque, casas y copas mientras el sendero de tierra/adoquín dibujado
+// quedaba fuera, y el radio era 24-26 (corredor de ~50px para un sprite
+// de ~50px: atasco constante en bordes). Aquí la ruta Bosque de Ceniza
+// <-> Puerto Lunaria <-> Bosque de Jade se retraza sobre los senderos
+// que el arte realmente dibuja y se ensancha (42/36/40). Sin expansión.
+(function(){
+ const set=(k,paths,r)=>{
+  const m=MAPS[k];if(!m)return null;
+  m.paths=paths;m.r=r;
+  m.seg=paths.flatMap(p=>{const q=p.split(" ").map(s=>s.split(",").map(Number));return q.slice(1).map((b,i)=>[q[i],b]);});
+  return m;
+ };
+ const move=(from,to,x,y,ax,ay)=>{
+  const e=((MAPS[from]||{}).exits||[]).find(e=>e.to===to);
+  if(e){e.x=x;e.y=y;if(ax!==undefined){e.ax=ax;e.ay=ay;}}
+ };
+ const npc=(zone,home)=>{if(typeof NPCS!=="undefined")for(const n of NPCS)
+  if(n[2]===zone&&home[n[1]])[n[3],n[4]]=home[n[1]];};
+ const boss=(zone,home)=>{if(typeof BOSSES!=="undefined")for(const b of BOSSES)
+  if(b.zone===zone&&home[b.name])[b.x,b.y]=home[b.name];};
+
+ // Bosque de Ceniza: la red de piedra/tierra dibujada, con los ramales
+ // del sur y suroeste que se veían pero no se podían pisar.
+ set("forest",[
+  "130,625 250,620 330,645 460,635 590,618 660,580 720,545 800,515 880,540 960,600 1060,615 1160,610",
+  "330,645 385,575 405,510 450,450 478,390 472,320 466,250 466,185",
+  "385,185 466,185 548,185",
+  "115,240 230,262 360,258 466,242 600,258 690,238 760,205 800,172",
+  "800,515 835,455 820,390 812,325 800,260 800,200",
+  "812,325 900,270 1000,245 1100,238 1228,235",
+  "880,540 905,475 960,445 1040,420 1120,400 1190,340 1228,275",
+  "590,618 615,675 650,725",
+  "250,620 210,565 180,510"],42);
+
+ // Puerto Lunaria: sendero de tierra de la cueva al puente norte, bajada
+ // a la plaza oeste, puente sur y plaza este de adoquín, calle norte a
+ // la Aldea Minera y muelle. Nada de cruzar bosque ni tejados.
+ set("village",[
+  "135,90 165,140 205,185 190,235 250,278 345,308 440,332 530,328 605,302 660,275 712,248 765,258 845,272 925,302 968,355 988,425 960,485 930,470",
+  "345,308 335,372 365,432 425,478 475,522 548,545 645,522 745,472 872,458 960,488 1075,532 1180,545",
+  "365,432 292,458 218,478",
+  "925,302 962,242 1002,208 1028,152 1038,82 1045,45",
+  "872,458 952,432 1032,452 1115,482 1180,545",
+  "930,488 908,542"],36);
+ npc("village",{"Mercader rebelde":[548,532],"Forjador de almas":[662,502],
+  "Anciano mentor":[530,332],"Guardia del clan":[1002,212],
+  "Huérfano":[872,462],"Recolectora de moras":[408,492],
+  "Pescadora":[440,338],"Niño del puerto":[908,542],
+  "Herborista":[800,462],"Marinero viejo":[1045,545],
+  "Carpintera":[990,522],"Mendiga sabia":[345,312],
+  "Vendedor de mapas":[968,360],"Lavandera":[288,268]});
+ boss("village",{"Kappa del Puente":[645,512]});
+ move("village","jade",1205,560,300,600);
+ move("forest","village",200,650,408,492);
+ move("village","forest",135,90,250,628);
+
+ // Bosque de Jade: senderos dibujados (puente de madera oeste, escaleras,
+ // orilla norte del estanque, puente de piedra, camino sur y bajada este),
+ // sin corredores sobre copas ni dentro del agua.
+ set("jade",[
+  "150,600 300,598 435,585 545,565 625,545 700,598 850,605 985,580 1085,545 1160,520",
+  "300,598 345,505 300,452 245,405 175,428 120,448",
+  "175,428 230,375 300,345 420,330 540,345 640,400 645,470 625,545",
+  "120,155 200,168 275,182 340,188 430,180 525,190 600,215 600,275 588,345 620,400",
+  "600,215 612,140 620,60",
+  "640,400 735,362 845,348 950,362 1015,405 1085,470 1160,520",
+  "950,362 985,300 1052,262 1122,205 1185,150",
+  "985,580 925,600 880,578 855,605"],40);
+ npc("jade",{"Guardiana de Jade":[645,505]});
+ boss("jade",{"Raíz del Origen":[628,452],"Gumiho de Nueve Colas":[430,205],
+  "Quetzalcóatl de Jade":[1052,268],"Mapinguari de Jade":[1152,505]});
+ if(typeof HIDDEN!=="undefined"&&HIDDEN.jade)
+  HIDDEN.jade=[[500,195,"miel_jade"],[1085,548,"semilla_jade"]];
+ move("jade","village",150,600,930,470);
+ move("jade","lago",1160,520,300,640);
+ move("lago","jade",180,590,1085,552);
+ move("jade","forest",700,598,590,612);
+ move("forest","jade",720,545,450,590);
+
+ for(const k of ["forest","village","jade"])
+  if(typeof EXITS!=="undefined"&&typeof NAMES_M!=="undefined"&&MAPS[k])
+   EXITS[k]=(MAPS[k].exits||[]).map(e=>[e.x,e.y,NAMES_M[e.to]||e.to]);
+ const w=state.w,m=MAPS[w.map];
+ if(m&&["forest","village","jade"].includes(w.map)&&!walkable(m,w.x,w.y)
+    &&typeof nearestPathPoint==="function"){
+  const p=nearestPathPoint(m,w.x,w.y);if(p){w.x=Math.round(p.x);w.y=Math.round(p.y);}}
+})();
+
+// Suelo libre tipo FF en la ruta principal (v107, aclaración de Nero):
+// el arte está bien, se juega mal con corredores estrechos obligatorios.
+// En Bosque de Ceniza, Puerto Lunaria y Bosque de Jade se camina libre
+// por hierba, suelo y plaza; solo bloquean agua, casas, árboles grandes
+// y bordes. Los puentes son excepción transitable sobre el agua. Los
+// caminos de arriba quedan como referencia (llegadas, espejos de las
+// pantallas nuevas y vuelta al suelo si una partida vieja quedó en agua).
+(function(){
+ const C=(x,y,r)=>({c:[x,y,r]}), R=(a,b,c,d)=>({r:[a,b,c,d]}),
+       P=pts=>({p:pts}), B=(a,b,c,d,r)=>({b:[a,b,c,d,r]});
+ const FREE={
+  forest:{bounds:[45,55,1300,725],obs:[
+   P([[555,405],[650,385],[705,455],[770,545],[830,640],[875,756],[715,756],[655,645],[600,545],[560,470]]),
+   ...[[150,130,45],[330,150,40],[790,120,45],[1010,130,45],[1210,140,45],
+       [270,330,45],[520,330,40],[700,320,45],[930,320,50],[1150,330,50],
+       [300,520,45],[555,500,40],[1080,520,50],[760,675,45],[1010,690,40],
+       [140,430,40]].map(a=>C(...a))],
+   bridges:[B(660,580,850,495,56)]},
+  village:{bounds:[40,45,1305,720],obs:[
+   P([[430,605],[650,590],[760,545],[880,588],[1050,608],[1240,598],[1344,540],[1344,756],[0,756],[0,668],[200,640],[360,622]]),
+   P([[1215,170],[1344,110],[1344,560],[1240,598],[1248,478],[1225,330]]),
+   P([[505,0],[590,0],[640,120],[700,210],[790,300],[800,420],[740,470],[690,400],[650,300],[590,200],[540,90]]),
+   P([[700,472],[885,472],[900,562],[760,562],[705,542]]),
+   R(425,425,520,525),R(520,395,605,490),R(600,385,690,485),
+   R(935,355,1025,460),R(1035,375,1120,475),R(1085,255,1185,390),
+   R(985,445,1075,535),R(1075,475,1175,555),
+   ...[[210,120,45],[330,150,50],[450,180,45],[250,300,45],[380,285,40],
+       [180,430,45],[300,500,45],[760,150,45],[900,140,45],[1050,120,40],
+       [820,300,35]].map(a=>C(...a))],
+   bridges:[B(660,275,770,240,42),B(720,472,900,458,40),
+            B(560,578,662,642,30),B(905,548,1012,628,30)]},
+  jade:{bounds:[40,45,1305,725],obs:[
+   {e:[868,455,212,96]},
+   P([[238,0],[348,0],[372,140],[400,280],[470,400],[600,470],[620,522],[500,522],[410,430],[340,320],[300,180],[260,60]]),
+   P([[845,562],[950,562],[960,756],[850,756]]),
+   ...[[140,90,45],[470,110,40],[720,140,50],[950,120,45],[300,300,45],
+       [560,320,45],[870,270,45],[1230,330,45],[240,490,45],[820,520,45],
+       [1120,490,50],[390,640,45],[640,660,45],[1080,640,45],
+       [1240,600,40]].map(a=>C(...a))],
+   bridges:[B(585,472,688,428,42),B(852,602,948,572,36),B(282,202,378,172,38)]},
+ };
+ for(const[k,f]of Object.entries(FREE))if(MAPS[k])MAPS[k].free=f;
+ const segD=(x,y,a,b,c,d)=>{const dx=c-a,dy=d-b,
+   t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)));
+   return Math.hypot(x-a-t*dx,y-b-t*dy);};
+ const inPoly=(x,y,p)=>{let inside=false;
+   for(let i=0,j=p.length-1;i<p.length;j=i++){
+     const[xi,yi]=p[i],[xj,yj]=p[j];
+     if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside;}
+   return inside;};
+ const blocked=(f,x,y)=>f.obs.some(o=>
+   o.c?Math.hypot(x-o.c[0],y-o.c[1])<o.c[2]
+   :o.r?x>o.r[0]&&x<o.r[2]&&y>o.r[1]&&y<o.r[3]
+   :o.e?((x-o.e[0])/o.e[2])**2+((y-o.e[1])/o.e[3])**2<1
+   :inPoly(x,y,o.p));
+ const prevWalkable=walkable;
+ walkable=function(m,x,y){
+   if(!m||!m.free)return prevWalkable(m,x,y);
+   const f=m.free,[x1,y1,x2,y2]=f.bounds;
+   if(x<x1||x>x2||y<y1||y>y2)return false;
+   if(f.bridges.some(b=>segD(x,y,b.b[0],b.b[1],b.b[2],b.b[3])<=b.b[4]))return true;
+   return !blocked(f,x,y);
+ };
+ // Entidades que caían dentro de una casa/árbol con el suelo libre.
+ const npc=(zone,home)=>{if(typeof NPCS!=="undefined")for(const n of NPCS)
+  if(n[2]===zone&&home[n[1]])[n[3],n[4]]=home[n[1]];};
+ npc("village",{"Recolectora de moras":[412,502],"Vendedor de mapas":[928,382],
+  "Carpintera":[972,556],"Marinero viejo":[1045,562]});
+ if(typeof BOSSES!=="undefined")for(const b of BOSSES)
+  if(b.zone==="jade"&&b.name==="Mapinguari de Jade"){b.x=1100;b.y=548;}
+ const e=((MAPS.jade||{}).exits||[]).find(e=>e.to==="lago");
+ if(e){e.x=1185;e.y=545;}
+ if(typeof EXITS!=="undefined"&&typeof NAMES_M!=="undefined"&&MAPS.jade)
+  EXITS.jade=(MAPS.jade.exits||[]).map(e=>[e.x,e.y,NAMES_M[e.to]||e.to]);
+ // Deslizamiento contra obstáculos: sin tirón al camino (eso pegaba al
+ // personaje a la línea vieja al rozar un árbol o una casa).
+ const prevTryMove=tryMove;
+ tryMove=function(m,w,dx,dy,s){
+   if(!m||!m.free)return prevTryMove(m,w,dx,dy,s);
+   if(!walkable(m,w.x,w.y))return prevTryMove(m,w,dx,dy,s);
+   const tries=[[dx,dy],[dx,0],[0,dy],[-dy,dx],[dy,-dx],
+                [dx,dy*.4],[dx*.4,dy],[-dy*.6,dx*.6],[dy*.6,-dx*.6]];
+   for(const[tx,ty]of tries){
+     if(!tx&&!ty)continue;
+     const nx=w.x+tx*s,ny=w.y+ty*s*.92;
+     if(walkable(m,nx,ny)){w.x=nx;w.y=ny;return true;}
+   }
+   return false;
+ };
+ const w=state.w,m=MAPS[w.map];
+ if(m&&m.free&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){
+  const p=nearestPathPoint(m,w.x,w.y);if(p){w.x=Math.round(p.x);w.y=Math.round(p.y);}}
+})();
