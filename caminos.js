@@ -373,7 +373,7 @@ if(m&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){const p=neares
   // este bloqueada; isla de ruinas transitable por las piedras y puente
   // de piedra sobre el canal. Sus pantallas espejo heredan los bloqueos.
   lago:{bounds:[40,45,1305,720],obs:[
-   P([[270,205],[420,190],[580,198],[680,225],[745,285],[772,380],[750,480],[680,548],[590,575],[500,575],[430,600],[340,605],[265,560],[225,470],[212,380],[228,290]]),
+   P([[270,205],[420,190],[580,198],[680,225],[745,285],[772,380],[750,480],[680,560],[610,600],[520,608],[440,612],[355,612],[265,560],[225,470],[212,380],[228,290]]),
    P([[790,318],[900,330],[1050,322],[1200,330],[1344,318],[1344,392],[1180,385],[1030,392],[920,385],[815,378],[778,350]]),
    R(945,285,1155,335),R(995,498,1115,578),
    ...[[45,285,40],[215,360,46],[55,450,44],[150,640,42],[775,478,48],
@@ -443,6 +443,8 @@ if(m&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){const p=neares
  if(ice){ice.ax=1000;ice.ay=430;}
  const ar=((MAPS.aridas||{}).exits||[]).find(q=>q.to==="sol");
  if(ar){ar.ax=995;ar.ay=150;}
+ if(typeof HIDDEN!=="undefined"&&HIDDEN.lago)
+  HIDDEN.lago=HIDDEN.lago.map(h=>h[2]==="perla"?[460,632,h[2]]:h);
  for(const k of ["lago","sol"])
   if(typeof EXITS!=="undefined"&&typeof NAMES_M!=="undefined"&&MAPS[k])
    EXITS[k]=(MAPS[k].exits||[]).map(e=>[e.x,e.y,NAMES_M[e.to]||e.to]);
@@ -451,7 +453,19 @@ if(m&&!walkable(m,w.x,w.y)&&typeof nearestPathPoint==="function"){const p=neares
  const prevTryMove=tryMove;
  tryMove=function(m,w,dx,dy,s){
    if(!m||!m.free)return prevTryMove(m,w,dx,dy,s);
-   if(!walkable(m,w.x,w.y))return prevTryMove(m,w,dx,dy,s);
+   if(!walkable(m,w.x,w.y)){
+     // Si una partida vieja o un borde te deja dentro de un bloqueo,
+     // salir siempre es posible: nunca quedarse atrapado sobre un NPC.
+     const esc=[[dx,dy],[dx,0],[0,dy],[-dx,-dy],[0,-dy],[-dx,0],[-dy,dx],[dy,-dx]];
+     for(const[tx,ty]of esc){if(!tx&&!ty)continue;
+       const nx=w.x+tx*s,ny=w.y+ty*s*.92;
+       if(walkable(m,nx,ny)){w.x=nx;w.y=ny;return true;}}
+     if(typeof nearestPathPoint==="function"){
+       const p=nearestPathPoint(m,w.x,w.y);
+       if(p){const gx=p.x-w.x,gy=p.y-w.y,gd=Math.hypot(gx,gy);
+         if(gd>.5){w.x+=gx/gd*Math.min(s,gd);w.y+=gy/gd*Math.min(s,gd);return true;}}}
+     return false;
+   }
    const tries=[[dx,dy],[dx,0],[0,dy],[-dy,dx],[dy,-dx],
                 [dx,dy*.4],[dx*.4,dy],[-dy*.6,dx*.6],[dy*.6,-dx*.6]];
    for(const[tx,ty]of tries){
