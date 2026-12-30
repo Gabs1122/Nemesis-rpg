@@ -27,8 +27,11 @@ const npcArt=new Image();npcArt.src="npcs.webp";
 // completa del cuerpo (v123) incluía mochila, bastón, yunque o cesta y
 // desplazaba el nombre de la cabeza; además las celdas traen mucho
 // transparente arriba (hasta 114px). El nombre se centra sobre la cabeza.
-const NPC_HEAD=[[64.5,19],[75,98],[72.7,26],[57.7,67],[79.3,13],[63.3,13],
-[96,50],[48.9,48],[54.4,48],[78.5,114],[77,100],[55.7,57]];
+// v125: remedido sobre la cara visible de cada celda (la franja
+// superior incluía mochila del Mercader, bastón del Anciano, máscara
+// de Yuna o cesta de la Recolectora y el nombre caía al noroeste).
+const NPC_HEAD=[[65,19],[75,98],[80,26],[72,67],[82,13],[68,13],
+[85,50],[58,48],[62,48],[78.5,114],[82,100],[62,57]];
 // Ancla de la etiqueta: (a,b) = pies del sprite en pantalla, h = alto,
 // W = ancho. Devuelve [centroX, baseY] con centroX = centro de la cabeza.
 function npcLabelAnchor(a,b,h,W,i){
@@ -77,7 +80,7 @@ const npcDraw=draw;draw=function(){
   labelFont(c,n.name,10,k);
   const nw=c.measureText(n.name).width/2+6*k;
   const[hx,hy]=npcLabelAnchor(n.a,n.b,n.h,n.W,n.i);
-  const tx=hx,ty=hy-6*k; // centrada sobre la cabeza, pegada a ella
+  const tx=hx,ty=hy-4*k; // v125: centrada y pegada a la cabeza visible
   if(tx-nw<2*k||tx+nw>cv.width-2*k||ty<84*k||ty>cv.height-70*k)continue;
   if(!labelFree(tx,ty,nw,7*k,k))continue;
   if(!claimLabel("npc"))continue;

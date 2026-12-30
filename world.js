@@ -22,12 +22,18 @@ let azurePos=null; // v123: dónde se dibuja Azure este frame (tiles.js lo usa p
 // otros 30px al oeste sin comprobar, y Azure caía en agua/tejados/puerta
 // y el primer plano la recortaba donde no estaba.
 function azureSpot(m,w,azBase){
+ // v125: veto a salidas/puertas más ancho y franja sur de la puerta de
+ // la Posada (Azure quedaba justo debajo de Nero frente a la puerta).
+ const blocked=(px,py)=>(m.exits||[]).some(e=>
+  Math.hypot(px-e.x,py-e.y)<54 ||
+  (e.to==="inn"&&Math.abs(px-e.x)<36&&py>e.y-12&&py<e.y+76));
  let az=null,bestScore=-1e9;
  for(const[dx,dy]of[[-30,6],[30,6],[0,22],[-36,-14],[36,-14],[0,-24],[-20,18],[20,18],[-48,10],[48,10],[0,36],[-48,-20],[48,-20]]){
   const px=azBase.x+dx,py=azBase.y+dy;
   if(!walkable(m,px,py))continue;
-  if((m.exits||[]).some(e=>Math.hypot(px-e.x,py-e.y)<42))continue;
+  if(blocked(px,py))continue;
   let score=-Math.hypot(dx+30,dy-6);
+  if(dy>8&&Math.abs(dx)<28)score-=30; // no justo debajo de Nero en una salida
   score-=Math.max(0,34-Math.hypot(px-w.x,py-w.y))*2;
   if(score>bestScore){bestScore=score;az={x:px,y:py};}
  }
@@ -37,7 +43,7 @@ function azureSpot(m,w,azBase){
  for(let r=40;r<=104;r+=16)for(let q=0;q<16;q++){
   const px=w.x+Math.cos(q/16*6.283)*r,py=w.y+Math.sin(q/16*6.283)*r;
   if(!walkable(m,px,py))continue;
-  if((m.exits||[]).some(e=>Math.hypot(px-e.x,py-e.y)<42))continue;
+  if(blocked(px,py))continue;
   return{x:Math.round(px),y:Math.round(py)};}
  return azBase;
 }

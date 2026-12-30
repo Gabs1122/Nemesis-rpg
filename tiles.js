@@ -2115,9 +2115,33 @@
     c.rotate((hash(i,j,53)*4|0)*Math.PI/2);
    c.scale(hash(i,j,51)>.5?-1:1,hash(i,j,52)>.5?-1:1);
    c.drawImage(img,sx+ox,sy+oy,sw,sw,-TS/2,-TS/2,TS,TS);c.restore();
+  }else if(ch==="R"||ch==="C"){
+   // v125: alero al norte. El tejado se dibuja 16px sobre la calle de
+   // atrás y el primer plano lo redibuja igual: quien pasa por detrás
+   // queda con las piernas tapadas por el alero, nunca entero sobre
+   // las tejas; por delante (fachada) se ve entero.
+   c.drawImage(img,sx,sy,128,128,x-2,y-16,TS+4,TS+16);
+  }else if("TNW#obu".includes(ch)){
+   // v125: objetos con fondo opaco cuadrado en el atlas (árbol, pozo,
+   // valla, roca, ruina): suelo debajo y recorte orgánico irregular,
+   // para que no se lean como bloques cuadrados pegados.
+   const gname=zone==="village"?"grass":"floor";
+   const gidx=order.indexOf(gname);
+   c.drawImage(img,(gidx%4)*128,Math.floor(gidx/4)*128,128,128,x,y,TS,TS);
+   const rx=ch==="#"?TS*.56:TS*.54, ry=ch==="#"?TS*.34:ch==="o"||ch==="b"?TS*.44:TS*.52;
+   const cy=y+TS*(ch==="#"?.62:.5);
+   c.save();c.beginPath();
+   for(let q=0;q<=10;q++){const ang=q/10*6.283;
+    const rr=.86+hash(i*3+q,j*5,121)*.22;
+    const vx=x+TS/2+Math.cos(ang)*rx*rr,vy=cy+Math.sin(ang)*ry*rr;
+    if(q===0)c.moveTo(vx,vy);else c.lineTo(vx,vy);}
+   c.closePath();c.clip();
+   const sc=ch==="T"||ch==="N"?1.12:1.06,w2=TS*sc;
+   c.drawImage(img,sx,sy,128,128,x-(w2-TS)/2,y-(w2-TS)*.7,w2,w2);
+   c.restore();
   }else c.drawImage(img,sx+ox,sy+oy,sw,sw,x,y,TS,TS);
   
-  if(ch==="W"){c.drawImage(img,sx+18,sy+18,92,92,x-7,y-9,TS+14,TS+14);}
+
   if(ch==="a"){c.fillStyle="rgba(150,220,255,.9)";c.beginPath();c.moveTo(x+24,y+4);c.lineTo(x+32,y+18);c.lineTo(x+24,y+30);c.lineTo(x+16,y+18);c.closePath();c.fill();}
   if(ch==="l"){c.fillStyle="#2c2c36";c.fillRect(x+22,y+16,4,28);c.fillStyle="#ffd76e";c.beginPath();c.arc(x+24,y+12,7,0,7);c.fill();}
  }
@@ -2162,26 +2186,32 @@
   // opaca más corta, para que la textura del otro terreno invada de
   // forma irregular y se funda sin recta visible. Solo dibujo, una vez
   // al cargar (2 fotogramas), sin coste por frame.
-  const depthAt=(seed,s2,seg,scale)=>{
-   const u=s2/seg*3,iu=Math.floor(u),fu=u-iu;
+  // v125: la profundidad depende de la coordenada ABSOLUTA a lo largo
+  // del borde (ruido de valor continuo), no de la casilla: antes cada
+  // tile reiniciaba su patrón y la costura se leía en escalones
+  // cuadrados cada 48px (rectángulo de adoquín, río y caminos rectos).
+  const depthAt=(seed,abs,scale)=>{
+   const u=abs/47,iu=Math.floor(u),fu=u-iu;
    const a=hash(seed,iu,71),b=hash(seed,iu+1,71);
    const lobe=a+(b-a)*(fu*fu*(3-2*fu));
-   const det=hash(seed,s2,72);
-   let d=(2+lobe*22+det*7)*(scale||1);
-   if(det<.12)d*=.25; // alguna muesca donde el borde casi no entra
+   const det=hash(seed,Math.floor(abs/9),72);
+   let d=(3+lobe*24+det*8)*(scale||1);
+   if(det<.1)d*=.3; // alguna muesca donde el borde casi no entra
    return Math.round(d/3)*3;};
   const teeth=(bx,by,di,name,seed,into,scale)=>{
    const src=srcOf(name);if(!src)return;
    const seg=12,step=TS/seg;
-   for(const[layer,alpha,extra]of[[0,.5,11],[1,1,0]]){
+   // v125: una sola capa OPACA. La capa profunda semitransparente de
+   // v124 dejaba cuadrados de hierba translúcidos sobre el adoquín.
+   for(const[layer,alpha,extra]of[[1,1,0]]){
     c.save();c.globalAlpha=alpha;c.beginPath();
     if(di){c.moveTo(bx,by);
      for(let s2=0;s2<=seg;s2++)
-      c.lineTo(bx+into*(depthAt(seed,s2,seg,scale)+extra),by+s2*step);
+      c.lineTo(bx+into*(depthAt(seed,by+s2*step,scale)+extra),by+s2*step);
      c.lineTo(bx,by+TS);
     }else{c.moveTo(bx,by);
      for(let s2=0;s2<=seg;s2++)
-      c.lineTo(bx+s2*step,by+into*(depthAt(seed,s2,seg,scale)+extra));
+      c.lineTo(bx+s2*step,by+into*(depthAt(seed,bx+s2*step,scale)+extra));
      c.lineTo(bx+TS,by);}
     c.closePath();c.clip();
     // Tile espejado: en el borde se ve el mismo dibujo que en el tile
@@ -2197,7 +2227,10 @@
     const m=nameAt(i+di,j+dj);if(!m||m===n||!GROUND.has(m))continue;
     if(n==="bridge"||m==="bridge")continue; // el tablón se dibuja entero (sección 2)
     const bx=di?x+TS:x,by=di?y:y+TS;
-    const seed=i*131+j*17+(di?7:13);
+    // Semilla de la LÍNEA del borde + par de terrenos: continua a lo
+    // largo de toda la recta, sin reinicio por casilla (v125).
+    const seed=(di?bx*3+orderA.indexOf(n)*31+orderA.indexOf(m)
+                   :by*3+orderA.indexOf(n)*31+orderA.indexOf(m));
     // v124 visual=colisión en orillas: el agua NUNCA invade suelo
     // transitable (antes una dirección metía textura de agua ~11px en
     // la casilla que se pisa y parecía que Nero/Azure andaban sobre el
@@ -2258,7 +2291,7 @@
      const rr=r*(.72+hash(seed,s2,92)*.5);
      const px2=cx+dx*Math.cos(ang)*rr,py2=cy+dy*Math.sin(ang)*rr;
      if(s2===0)c.moveTo(px2,py2);else c.lineTo(px2,py2);}
-    c.lineTo(cx,cy);c.closePath();c.clip();c.globalAlpha=.85;
+    c.lineTo(cx,cy);c.closePath();c.clip();c.globalAlpha=1; // v125: sin cuadrados translúcidos
     c.drawImage(imgA,src[0],src[1],128,128,cx-TS/2,cy-TS/2,TS,TS);
     c.restore();}}
   // 1c) Base integrada suelo-sólido (v124): hierba/tierra al pie de
@@ -2388,14 +2421,42 @@
    const ch=grid[j][i];if(ch!=="T"&&ch!=="N")continue;
    const idx=order.indexOf(tileName(ch,zone));if(idx<0)continue;
    const sc=1.06+hash(i,j,7)*.2,w=TS*sc;
+   c.save();c.beginPath(); // v125: copa redonda irregular, no bloque
+   for(let q=0;q<=10;q++){const ang=q/10*6.283;
+    const rr=.84+hash(i*3+q,j*5,131)*.24;
+    const vx=i*TS+TS/2+Math.cos(ang)*w*.52*rr;
+    const vy=j*TS+TS/2-Math.abs(Math.sin(ang))*w*.1+Math.sin(ang)*w*.5*rr;
+    if(q===0)c.moveTo(vx,vy);else c.lineTo(vx,vy);}
+   c.closePath();c.clip();
    c.drawImage(img,(idx%4)*128,Math.floor(idx/4)*128,128,128,
-    i*TS-(w-TS)/2,j*TS-(w-TS),w,w);}
+    i*TS-(w-TS)/2,j*TS-(w-TS),w,w);c.restore();}
   // 5) Primer plano: copas colgantes al sur de cada arboleda
   for(let j=0;j<GH-1;j++)for(let i=0;i<GW;i++){
    if(grid[j][i]!=="T"||grid[j+1][i]==="T")continue;
+   if(zone!=="village"&&j===GH-2&&i<8)continue; // v125: claro suroeste
    c.fillStyle="rgba(16,52,26,.55)";
    for(let s=0;s<5;s++){c.beginPath();
     c.arc(i*TS+6+s*9,j*TS+TS+1+hash(i,j,s)*4,5+hash(j,i,s)*3,0,7);c.fill();}}
+  // 5b) v125: salida oeste de Puerto legible entre árboles (sendero de
+  // piedras claras + poste con flecha al oeste) y claro en la esquina
+  // suroeste del Bosque para que Nero no quede oculto tras las copas.
+  if(zone==="village"){
+   for(let s2=0;s2<9;s2++){const px2=52+s2*13,py2=118+Math.sin(s2*1.7)*7;
+    c.fillStyle=s2%2?"rgba(240,230,200,.85)":"rgba(200,190,160,.85)";
+    c.beginPath();c.ellipse(px2,py2,7,4,0,0,7);c.fill();}
+   c.fillStyle="#5f3d20";c.fillRect(130,92,5,34);
+   c.fillStyle="#8a5a33";c.beginPath();
+   c.moveTo(98,96);c.lineTo(136,96);c.lineTo(136,108);c.lineTo(98,108);
+   c.lineTo(88,102);c.closePath();c.fill();
+   c.fillStyle="#ffe9a8";c.fillRect(104,100,24,3);
+  }else{
+   const g2=c.createRadialGradient(170,690,10,170,690,150);
+   g2.addColorStop(0,"rgba(255,240,190,.16)");g2.addColorStop(1,"rgba(255,240,190,0)");
+   c.fillStyle=g2;c.fillRect(20,540,300,216);
+   for(let s2=0;s2<7;s2++){const px2=196+s2*4,py2=700+s2*7;
+    c.fillStyle="rgba(240,230,200,.7)";
+    c.beginPath();c.ellipse(px2,py2,6,3.5,0,0,7);c.fill();}
+  }
   // 6) Luz ambiental cálida por manchas (profundidad sin filtros)
   for(let s=0;s<7;s++){const lx=hash(s,3,1)*GW*TS,ly=hash(3,s,2)*GH*TS;
    const g=c.createRadialGradient(lx,ly,10,lx,ly,190);
@@ -2425,9 +2486,16 @@
    const sx=(idx%4)*128,sy=Math.floor(idx/4)*128,x=i*TS,y=j*TS;
    if(ch==="T"||ch==="N"){
     const sc=1.06+hash(i,j,7)*.2,w=TS*sc;
-    c.drawImage(img,sx,sy,128,128,x-(w-TS)/2,y-(w-TS)-6,w,w);
+    c.save();c.beginPath(); // v125: copa orgánica también en primer plano
+    for(let q=0;q<=10;q++){const ang=q/10*6.283;
+     const rr=.84+hash(i*3+q,j*5,131)*.24;
+     const vx=x+TS/2+Math.cos(ang)*w*.52*rr;
+     const vy=y+TS/2-Math.abs(Math.sin(ang))*w*.1+Math.sin(ang)*w*.5*rr-6;
+     if(q===0)c.moveTo(vx,vy);else c.lineTo(vx,vy);}
+    c.closePath();c.clip();
+    c.drawImage(img,sx,sy,128,128,x-(w-TS)/2,y-(w-TS)-6,w,w);c.restore();
    }else if(ch==="R"||ch==="C"){
-    c.drawImage(img,sx,sy,128,128,x-3,y-14,TS+6,TS+14);
+    c.drawImage(img,sx,sy,128,128,x-2,y-16,TS+4,TS+16); // alero v125
    }else c.drawImage(img,sx,sy,128,128,x,y,TS,TS);
   }
   return cv3;}
@@ -2465,6 +2533,14 @@
    for(const[px,py]of[[x-10,y-4],[x+10,y-4],[x-10,y+5],[x+10,y+5]]){
      const i=Math.floor(px/TS),j=Math.floor(py/TS);
      if(i<0||j<0||i>=GW||j>=GH||SOLID.has(g[j][i]))return false;}
+   // v125: margen de casa. Los pies no pueden pegarse al tejado/fachada
+   // por el norte ni por los lados (antes Nero/Azure quedaban enteros
+   // sobre las tejas caminando por el norte de las casas): a 16px al
+   // sur o a los lados no puede haber tejado/iglesia/fachada. Por el
+   // sur de la fachada sí se puede llegar a la puerta (delante, entero).
+   for(const[px,py]of[[x-10,y+16],[x+10,y+16],[x-16,y],[x+16,y]]){
+     const i=Math.floor(px/TS),j=Math.floor(py/TS);
+     if(i>=0&&j>=0&&i<GW&&j<GH&&"RCH".includes(g[j][i]))return false;}
    return true;};
  const prevWalkable=walkable;
  walkable=function(m,x,y){
@@ -2505,12 +2581,27 @@
    else[s[1],s[2]]=snap("forest",s[1],s[2]);}
  // Recolectora vivía donde ahora está el tejado de la Posada.
  if(typeof NPCS!=="undefined")for(const n of NPCS){
-   if(n[2]==="village"&&n[1]==="Recolectora de moras"){n[3]=320;n[4]=500;}
+   // v125: algo más al oeste/sur, fuera del margen de la Posada, con la
+   // etiqueta sobre su cabeza y no sobre la pared.
+   if(n[2]==="village"&&n[1]==="Recolectora de moras"){n[3]=300;n[4]=512;}
+   // v125: Mercader/Forjador algo más al este/sur: sus etiquetas caían
+   // sobre la esquina del tejado de la Posada y el tejadillo del pozo.
+   if(n[2]==="village"&&n[1]==="Mercader rebelde"){n[3]=580;n[4]=552;}
+   if(n[2]==="village"&&n[1]==="Forjador de almas"){n[3]=675;n[4]=518;}
    // v122: la Lavandera caía en la fachada y el snap la dejaba pegada a
    // la casa, con la etiqueta sobre el tejado; va a la orilla oeste.
    if(n[2]==="village"&&n[1]==="Lavandera"){n[3]=168;n[4]=312;}}
  if(typeof EXITS!=="undefined"&&EXITS.forest)
    EXITS.forest.push([466,168,"▲ Santuario"]);
+ // v125: llegadas a Puerto en suelo firme y legible, nunca sobre tejado.
+ // Bosque->Puerto apuntaba a (408,492), dentro del tejado de la Posada,
+ // y el snap dejaba a Nero pegado a su borde norte como sobre las tejas;
+ // ahora entra por la calle oeste junto al poste. Posada->Puerto llega
+ // delante de la puerta, no en mitad de la plaza.
+ for(const m of Object.values(MAPS))for(const e of m.exits||[]){
+   if(e.to==="village"&&m===MAPS.forest){e.ax=120;e.ay=120;}
+   if(e.to==="village"&&m===MAPS.inn){e.ax=504;e.ay=600;}
+ }
  const w=state.w;
  if(TILE_ZONES.includes(w.map))[w.x,w.y]=snap(w.map,w.x,w.y);
  // --- v118/v119: capa de primer plano (profundidad FF) ---
@@ -2541,6 +2632,7 @@
    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
     if(i<0||j<0||i>=GW||j>=GH)continue;
     if(!TALL.has(m.tileGrid[j][i]))continue;
+    if(w.map!=="village"&&j===GH-1&&i<8)continue; // claro suroeste v125
     if((j+1)*TS<=p.y+2)continue; // tile entero al norte: no tapa
     // Recorte con voladizo al norte: la copa/tejado tapa las piernas.
     c.drawImage(m.tileFg,i*TS-8,j*TS-22,TS+16,TS+22,

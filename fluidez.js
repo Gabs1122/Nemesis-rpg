@@ -188,13 +188,21 @@ document.head.append(depth2);
 // [centroCabezaX, arriba, centroCabezaX, abajo] para anclar el nombre.
 function headBox(px, W, H){
   let x0=W, y0=H, x1=0, y1=0;
+  const rowCount = new Float64Array(H);
   for(let yy=0; yy<H; yy+=2) for(let xx=0; xx<W; xx+=2)
     if(px[(yy*W+xx)*4+3] > 16){
       if(xx<x0)x0=xx; if(xx>x1)x1=xx;
       if(yy<y0)y0=yy; if(yy>y1)y1=yy;
+      rowCount[yy] += 2;
     }
   if(x1<=x0) return null;
-  const bandTop = y0, bandBot = y0 + (y1-y0)*.2, cols = new Float64Array(W);
+  // v125: la cabeza empieza donde la fila ya es densa, no en el primer
+  // píxel (dish del Kappa, antenas, armas alzadas): con el primer píxel
+  // el nombre flotaba muy por encima de la cabeza visible.
+  let maxRow=0; for(let yy=y0; yy<=y1; yy+=2) maxRow=Math.max(maxRow,rowCount[yy]);
+  let headTop=y0;
+  for(let yy=y0; yy<=y1; yy+=2) if(rowCount[yy] >= Math.max(4,maxRow*.18)){ headTop=yy; break; }
+  const bandTop = headTop, bandBot = headTop + (y1-headTop)*.16, cols = new Float64Array(W);
   // Columnas enteras: muestrear x de 2 en 2 dejaba las impares a cero,
   // el grupo denso se rompía en columnas sueltas y el centro caía en el
   // borde oeste de la cabeza (etiqueta desplazada al noroeste).
@@ -214,7 +222,7 @@ function headBox(px, W, H){
     }
   }
   const hx = best && best[2] ? best[3]/best[2] : (x0+x1)/2;
-  return [hx/W, y0/H, hx/W, y1/H];
+  return [hx/W, headTop/H, hx/W, y1/H];
 }
 
 // Jefes con su sprite en el mapa, sin fondo negro y nombre encima.
@@ -350,7 +358,7 @@ function headBox(px, W, H){
       const nw = c.measureText(label).width/2 + 10*k; // margen: el glifo ⚔ mide más al pintar
       const vb = im._bbox || [0, 0, 1, 1];
       const tx = a + ((vb[0] + vb[2]) / 2 - .5) * h;
-      const ty = bb - h + vb[1] * h - 8*k; // pegada a la cabeza visible
+      const ty = bb - h + vb[1] * h - 4*k; // v125: pegada a la cabeza visible
       if(tx - nw < 2*k || tx + nw > cv.width - 2*k || ty < 84*k || ty > cv.height - 70*k) continue;
       if(!labelFree(tx, ty, nw, 8*k, k)) continue;
       if(!claimLabel("boss")) continue;

@@ -989,3 +989,37 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   después; este commit solo toca CONTEXTO-IA.md para relanzar el
   despliegue de Pages con la v124 tal cual, sin cambios de código.
   Playtest v124 pendiente hasta que Pages la sirva.
+- Playtest v124 (2026-12-31, apaisado, Continuar cap.5, Pages ya en
+  v124): fallos a corregir en v125 — Nero/Azure enteros sobre tejas al
+  norte de las casas de Puerto y al llegar Bosque->Puerto sobre el
+  tejado norte de la Posada; etiquetas aún al noroeste en casos
+  concretos (Recolectora, Mercader, Forjador, Kappa, Lavandera);
+  damero cuadrado en Puerto/Bosque; salida oeste poco legible.
+- v125 (LOCAL, pendiente subida y playtest): tejados nunca pisables ni
+  de llegada. `tileWalk` con margen de casa (a 16px al sur/lados no
+  puede haber tejado/iglesia/fachada; por el sur de la fachada sí se
+  llega a la puerta), alero de tejado dibujado 16px al norte en base y
+  primer plano (detrás = piernas tapadas por el alero, delante =
+  entero), llegadas a Puerto recolocadas (Bosque->Puerto entra por la
+  calle oeste 120,120 —antes apuntaba a 408,492, dentro del tejado de
+  la Posada— y Posada->Puerto delante de la puerta 504,600). Azure:
+  veto a <54px de salidas y franja sur de la puerta de la Posada, sin
+  quedarse justo debajo de Nero en una salida. Etiquetas: `NPC_HEAD`
+  remedido sobre la cara visible (la franja superior incluía mochila/
+  bastón/máscara/cesta), `headBox` de jefes desde la primera fila
+  densa (el dish del Kappa ya no flota el nombre), hueco a la cabeza
+  reducido, y Recolectora/Mercader/Forjador algo más al este/sur para
+  que el nombre no caiga sobre pared/tejado/pozo. Damero (solo
+  dibujo): dientes de transición con profundidad continua por
+  coordenada absoluta a lo largo del borde (sin reinicio por casilla),
+  una sola capa opaca (fuera los cuadrados translúcidos), objetos del
+  atlas con fondo cuadrado (árbol/pozo/valla/roca/ruina) recortados
+  en forma orgánica sobre suelo, copas orgánicas en base y primer
+  plano, esquinas opacas; salida oeste de Puerto con sendero de
+  piedras y poste con flecha, claro suroeste del Bosque sin primer
+  plano que oculte a Nero. Honesto: sigue siendo procedural sobre
+  atlas de tiles; si el playtest sigue viendo damero, el siguiente
+  paso es tileset con autotiling real por esquinas, no más fleco.
+  Rejilla/colisión salvo el margen de casa, movimiento 4 direcciones
+  y conexiones intactos; sin extender zonas. Pendiente: subir
+  (1 tarjeta), playtest del agente principal y veredicto de Nero.
