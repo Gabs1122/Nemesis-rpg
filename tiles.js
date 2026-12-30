@@ -2191,6 +2191,26 @@
   c.fillStyle=vg;c.fillRect(0,0,GW*TS,GH*TS);
   if(tint){c.fillStyle=tint;c.fillRect(0,0,GW*TS,GH*TS);}
   cv2.complete=true;cv2.naturalWidth=cv2.width;cv2.naturalHeight=cv2.height;return cv2;}
+ // Primer plano transparente: solo tiles altos (copas con su
+ // voladizo hacia el norte, tejados anclados abajo y algo más altos).
+ // Se redibuja sobre Nero/Azure cuando quedan detrás (v120).
+ function renderFg(grid,zone){
+  const cv3=document.createElement("canvas");cv3.width=GW*TS;cv3.height=GH*TS;
+  const c=cv3.getContext("2d");c.imageSmoothingEnabled=false;
+  const img=zone==="village"?atlasImg:forestAtlasImg;
+  const order=zone==="village"?ATLAS_ORDER:FOREST_ORDER;
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
+   const ch=grid[j][i];if(!"TNRCH".includes(ch))continue;
+   const idx=order.indexOf(tileName(ch,zone));if(idx<0)continue;
+   const sx=(idx%4)*128,sy=Math.floor(idx/4)*128,x=i*TS,y=j*TS;
+   if(ch==="T"||ch==="N"){
+    const sc=1.06+hash(i,j,7)*.2,w=TS*sc;
+    c.drawImage(img,sx,sy,128,128,x-(w-TS)/2,y-(w-TS)-6,w,w);
+   }else if(ch==="R"||ch==="C"){
+    c.drawImage(img,sx,sy,128,128,x-3,y-14,TS+6,TS+14);
+   }else c.drawImage(img,sx,sy,128,128,x,y,TS,TS);
+  }
+  return cv3;}
  const mirror=(grid,mode)=>{let g=grid.slice();if(mode.includes("y"))g=g.reverse();if(mode.includes("x"))g=g.map(r=>r.split("").reverse().join(""));return g;};
  const ROUTES={
   forest:["216,648 456,648 456,264 216,264","456,648 456,168","216,504 1176,504 1176,264","696,648 696,552"],
@@ -2204,6 +2224,7 @@
   if(paintZone==="village"?!atlasReady:!forestAtlasReady){pendingApply.push([zone,grid,paintZone,tint]);return;}
   const img=render(grid,paintZone,tint,0);
   m.tileFrames=[img,render(grid,paintZone,tint,1)];m.image=img;
+  m.tileFg=renderFg(grid,paintZone);
   try{m.img=img.toDataURL();}catch(e){}}
  const flush=()=>{for(let i=pendingApply.length-1;i>=0;i--){const a=pendingApply[i];if(a[2]==="village"?atlasReady:forestAtlasReady){pendingApply.splice(i,1);apply(...a);}}};
  atlasImg.onload=()=>{atlasReady=true;flush();};
@@ -2281,7 +2302,7 @@
  draw=function(){
   prevDraw118();
   const w=state.w,m=MAPS[w.map];
-  if(!m||!m.tileGrid||!m.image||!m.image.complete)return;
+  if(!m||!m.tileGrid||!m.tileFg)return;
   const c=cv.getContext("2d"),k=cv.width/vw;
   const ox=Math.max(0,Math.min(1344-vw,w.x-vw/2));
   const oy=Math.max(0,Math.min(756-vh,w.y-vh/2));
@@ -2294,7 +2315,9 @@
     if(i<0||j<0||i>=GW||j>=GH)continue;
     if(!TALL.has(m.tileGrid[j][i]))continue;
     if((j+1)*TS<=p.y+2)continue; // tile entero al norte: no tapa
-    c.drawImage(m.image,i*TS,j*TS,TS,TS,(i*TS-ox)*k,(j*TS-oy)*k,TS*k,TS*k);
+    // Recorte con voladizo al norte: la copa/tejado tapa las piernas.
+    c.drawImage(m.tileFg,i*TS-8,j*TS-22,TS+16,TS+22,
+     (i*TS-8-ox)*k,(j*TS-22-oy)*k,(TS+16)*k,(TS+22)*k);
    }
   }
   c.imageSmoothingEnabled=true;
@@ -2305,7 +2328,7 @@
  // a un rincón); el Kappa estaba en la puerta de la Posada, no en su
  // puente. Boitatá y Ouroboros ya estaban en suelo visible.
  if(typeof BOSSES!=="undefined"){
-  const spots={"arana-monstruosa":[888,264],"mini-tanuki":[1104,456],"oculto-ouroboros":[408,504],
+  const spots={"arana-monstruosa":[936,264],"mini-tanuki":[1104,456],"oculto-ouroboros":[408,504],
    "mini-kappa":[888,600]};
   for(const b of BOSSES)if(spots[b.id])[b.x,b.y]=spots[b.id];
  }

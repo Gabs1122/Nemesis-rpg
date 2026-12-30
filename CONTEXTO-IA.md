@@ -901,3 +901,8 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   desplazaban a los pies/lejos del sprite). Título con versión para
   verificar qué build se juega. Playtest v118 probablemente jugó la
   v117 servida aún (Kappa en su sitio viejo, sin primer plano).
+- v120: primer plano real con lienzo transparente propio (copas con
+  voladizo y tejados más altos anclados abajo) redibujado sobre
+  Nero/Azure solo en tiles al sur de los pies; el recorte del mapa
+  entero de v118/v119 no tapaba porque el sprite queda al norte del
+  tile. Nombres de vecinos solo a <200px. Araña a 936,264.
