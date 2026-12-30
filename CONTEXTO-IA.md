@@ -906,3 +906,11 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   Nero/Azure solo en tiles al sur de los pies; el recorte del mapa
   entero de v118/v119 no tapaba porque el sprite queda al norte del
   tile. Nombres de vecinos solo a <200px. Araña a 936,264.
+- v121: fuera las franjas de profundidad del mapa-imagen (world.js)
+  en mapas de tiles: tapaban a Nero entero en el borde sur del
+  Bosque; la profundidad la hace solo tiles.js. Primer plano con
+  recorte a la altura de los hombros (tapa piernas, nunca la cabeza).
+  Puerto Lunaria: franjas de transición más anchas y de ambos
+  terrenos (adoquín/hierba/agua menos rectos) y manchas en el agua
+  que rompen la repetición del tile. Solo dibujo; colisión,
+  rejillas, NPC, cofres y misiones intactos.

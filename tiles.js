@@ -2112,10 +2112,10 @@
  const hash=(i,j,k)=>{let h=(i*374761393+j*668265263+(k||0)*974634211)>>>0;
   h=(h^(h>>13))*1274126177>>>0;return((h^(h>>16))>>>0)/4294967295;};
  const px=(c,x,y,s,col)=>{c.fillStyle=col;c.fillRect(x|0,y|0,s,s);};
- function fringe(c,x0,y0,x1,y1,name,seed){
-  const pal=PAL[name]||PAL.grass,len=Math.hypot(x1-x0,y1-y0),steps=Math.max(3,len/7|0);
+ function fringe(c,x0,y0,x1,y1,name,seed,scale){
+  const pal=PAL[name]||PAL.grass,len=Math.hypot(x1-x0,y1-y0),steps=Math.max(3,len/7|0),sc=scale||1;
   for(let s=0;s<=steps;s++){const t=s/steps,h1=hash(seed,s,1),h2=hash(seed,s,2);
-   const cx=x0+(x1-x0)*t+(h1-.5)*6,cy=y0+(y1-y0)*t+(h2-.5)*6,r=3+h1*5;
+   const cx=x0+(x1-x0)*t+(h1-.5)*6*sc,cy=y0+(y1-y0)*t+(h2-.5)*6*sc,r=(3+h1*5)*sc;
    for(let a=0;a<9;a++){const ang=a/9*6.283,rr=r*(.45+hash(seed,s*9+a,3)*.6);
     px(c,cx+Math.cos(ang)*rr,cy+Math.sin(ang)*rr*.72,3,pal[a%3]);}
    px(c,cx,cy,3,pal[0]);}}
@@ -2128,8 +2128,11 @@
    for(const[di,dj]of[[1,0],[0,1]]){
     const m=nameAt(i+di,j+dj);if(!m||m===n||!GROUND.has(m))continue;
     const fm=(zone!=="village"&&m==="grass")?"floor":m;
-    if(di)fringe(c,x+TS,y+3,x+TS,y+TS-3,fm,i*31+j*7);
-    else fringe(c,x+3,y+TS,x+TS-3,y+TS,fm,i*17+j*41);
+    const wide=zone==="village"?1.7:1; // v121: Puerto, bordes menos rectos
+    if(di){fringe(c,x+TS,y+3,x+TS,y+TS-3,fm,i*31+j*7,wide);
+     if(wide>1)fringe(c,x+TS,y+3,x+TS,y+TS-3,n,i*13+j*29,1.25);}
+    else{fringe(c,x+3,y+TS,x+TS-3,y+TS,fm,i*17+j*41,wide);
+     if(wide>1)fringe(c,x+3,y+TS,x+TS-3,y+TS,n,i*19+j*23,1.25);}
     // espuma donde el agua toca tierra
     if(n==="water"||m==="water"){
      c.fillStyle="rgba(230,248,255,.85)";
@@ -2146,6 +2149,11 @@
      for(let s=0;s<4;s++)px(c,x+8+hash(i,j,20+s)*32,y+8+hash(j,i,20+s)*32,3,cols[s%3]);}}
    else if(n==="dirt"||n==="sand"||n==="ash"){
     for(let s=0;s<5;s++)px(c,x+5+hash(i,j,s)*38,y+5+hash(j,i,s)*38,3,s%2?"#00000033":"#ffffff2e");}
+   else if(n==="water"){ // v121: manchas que rompen la repetición del tile
+    for(let s=0;s<3;s++){const wx=x+6+hash(i,j,30+s)*34,wy=y+6+hash(j,i,30+s)*34;
+     c.fillStyle=s%2?"rgba(10,40,90,.20)":"rgba(140,220,255,.14)";
+     c.beginPath();c.ellipse(wx,wy,9+hash(i,j,s)*8,4+hash(j,i,s)*3,0,0,7);c.fill();}
+    for(let s=0;s<4;s++)px(c,x+4+hash(i,j,40+s)*40,y+4+hash(j,i,40+s)*40,3,"rgba(220,248,255,.5)");}
    else if(n==="cobble"||n==="stone"){
     for(let s=0;s<4;s++)px(c,x+6+hash(i,j,s)*36,y+6+hash(j,i,s)*36,2,"#0000002b");}}
   // 3) Sombras de contacto y bases integradas
@@ -2309,6 +2317,8 @@
   const actors=[w];if(typeof trail!=="undefined"&&trail[0])actors.push(trail[0]);
   c.imageSmoothingEnabled=false;
   for(const p of actors){
+   c.save();c.beginPath(); // v121: la copa/tejado tapa piernas, nunca la cabeza
+   c.rect(0,(p.y-36-oy)*k,cv.width,cv.height);c.clip();
    const i0=Math.floor((p.x-30)/TS),i1=Math.floor((p.x+30)/TS);
    const j0=Math.floor((p.y-64)/TS),j1=Math.floor(p.y/TS)+1; // +1: el tile al sur de los pies es el que tapa
    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
@@ -2319,6 +2329,7 @@
     c.drawImage(m.tileFg,i*TS-8,j*TS-22,TS+16,TS+22,
      (i*TS-8-ox)*k,(j*TS-22-oy)*k,(TS+16)*k,(TS+22)*k);
    }
+   c.restore();
   }
   c.imageSmoothingEnabled=true;
  };

@@ -48,11 +48,13 @@ function draw(){
    c.ellipse((w.x-ox)*k,(w.y-oy)*k,26*k,7*k,0,0,7); c.fill(); }
  // Profundidad con el propio mapa: la franja inferior y las copas
  // superiores se redibujan por delante, sin otra imagen superpuesta.
- c.save();c.globalAlpha=.88;
+ // En mapas de tiles (v111+) la profundidad la hace tiles.js; estas
+ // franjas del mapa-imagen tapaban a Nero entero en el borde sur (v121).
+ if(!m.tileGrid){c.save();c.globalAlpha=.88;
  c.drawImage(m.image,ox,oy+vh*.82,vw,vh*.18,0,cv.height*.82,cv.width,cv.height*.18);
  c.globalAlpha=.45;
  c.drawImage(m.image,ox,oy,vw,vh*.16,0,0,cv.width,cv.height*.16);
- c.restore();
+ c.restore();}
  const vg=c.createRadialGradient(cv.width/2,cv.height/2,cv.height*.35,cv.width/2,cv.height/2,cv.height*.85);
  vg.addColorStop(0,"#0000");vg.addColorStop(1,"#0007");c.fillStyle=vg;c.fillRect(0,0,cv.width,cv.height);
 }
