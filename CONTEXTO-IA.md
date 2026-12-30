@@ -983,3 +983,9 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   Bosque+Puerto (y espejos del Bosque). Pendiente: subir (1 tarjeta),
   playtest del agente principal y veredicto de Nero en móvil; no
   extender a otras zonas hasta comprobar el piloto.
+
+- Nota despliegue (2026-12-30 22:09 CET): v124 está en el repo
+  (3855030) pero GitHub Pages seguía sirviendo v123 más de 3 h
+  después; este commit solo toca CONTEXTO-IA.md para relanzar el
+  despliegue de Pages con la v124 tal cual, sin cambios de código.
+  Playtest v124 pendiente hasta que Pages la sirva.
