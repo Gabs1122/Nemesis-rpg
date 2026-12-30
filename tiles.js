@@ -2269,7 +2269,7 @@
    EXITS.forest.push([466,168,"▲ Santuario"]);
  const w=state.w;
  if(TILE_ZONES.includes(w.map))[w.x,w.y]=snap(w.map,w.x,w.y);
- // --- v118: capa de primer plano (profundidad FF) ---
+ // --- v118/v119: capa de primer plano (profundidad FF) ---
  // Nero/Azure se dibujan sobre el mapa entero, así que al pasar por
  // detrás (norte) de un árbol o una casa se veían ENCIMA de la copa o
  // el tejado. Aquí se redibuja, tras todo, solo el recorte del propio
@@ -2289,7 +2289,7 @@
   c.imageSmoothingEnabled=false;
   for(const p of actors){
    const i0=Math.floor((p.x-30)/TS),i1=Math.floor((p.x+30)/TS);
-   const j0=Math.floor((p.y-64)/TS),j1=Math.floor(p.y/TS);
+   const j0=Math.floor((p.y-64)/TS),j1=Math.floor(p.y/TS)+1; // +1: el tile al sur de los pies es el que tapa
    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
     if(i<0||j<0||i>=GW||j>=GH)continue;
     if(!TALL.has(m.tileGrid[j][i]))continue;

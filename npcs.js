@@ -49,7 +49,11 @@ const npcDraw=draw;draw=function(){
  // Nombres enteros, fuera del HUD y sin pisarse con carteles ni entre
  // vecinos (registro compartido de ui.js, v95).
  c.textAlign="center";c.textBaseline="alphabetic";
+ // v119: el nombre solo cerca de Nero; con todos los vecinos en
+ // pantalla las etiquetas se desplazaban y quedaban a los pies o
+ // lejos del sprite. Cerca, quedan centradas sobre la cabeza.
  for(const n of vis){
+  if(Math.hypot(n.a-(w.x-ox)*k,n.b-(w.y-oy)*k)>320*k)continue;
   labelFont(c,n.name,10,k);
   const nw=c.measureText(n.name).width/2+6*k;
   let want=n.b-n.h-6*k;

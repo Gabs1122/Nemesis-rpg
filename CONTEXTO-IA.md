@@ -895,3 +895,9 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   dibujo/posiciones de jefe; colisión, rejillas y misiones intactas.
   Pendiente: playtest, veredicto de Nero en móvil, costuras de tiles
   en Puerto Lunaria y extender el sistema zona a zona.
+- v119: corrección del primer plano (faltaba la fila de tiles al sur
+  de los pies: no tapaba en árboles/casas interiores) y nombres de
+  vecinos solo cerca de Nero (con todos en pantalla las etiquetas se
+  desplazaban a los pies/lejos del sprite). Título con versión para
+  verificar qué build se juega. Playtest v118 probablemente jugó la
+  v117 servida aún (Kappa en su sitio viejo, sin primer plano).
