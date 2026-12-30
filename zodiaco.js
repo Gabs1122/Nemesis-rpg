@@ -736,11 +736,19 @@ draw = function(){
     else if(!state.zodiac.weapons) points.push({x:1230, y:300, label:"Armas"});
   }
   c.textAlign = "center"; c.textBaseline = "middle";
+  const seenEdge = new Set();
   for(const p of points){
+    if(seenEdge.has(p.label)) continue; // v123: un destino, un indicador
+    seenEdge.add(p.label);
     const sx = (p.x - ox) * k, sy = (p.y - oy) * k;
     // Si la salida ya se ve (su cartel con caja de ui.js está en pantalla),
     // no duplicar el nombre con el indicador de borde: se solapaban.
-    if(sx >= -50 * k && sx <= cv.width + 50 * k && sy >= -50 * k && sy <= cv.height + 50 * k) continue;
+    // v123: mismo criterio en coordenadas del mundo que ui.js (con el
+    // lienzo capado, cv.width !== vw*k y salían dos carteles iguales,
+    // p. ej. «Bosque de Ceniza · Sur») y respeto al registro de carteles.
+    if(typeof signLabels !== "undefined" && signLabels.has(p.label)) continue;
+    if(p.x - ox >= -50 && p.x - ox <= vw + 50
+       && p.y - oy >= -50 && p.y - oy <= vh + 50) continue;
     // La etiqueta entera dentro de pantalla y sin pisar carteles ni
     // nombres (registro compartido de ui.js, v95). La flecha va sobre ella
     // y se reserva junto con el nombre en una sola caja (v96): antes solo

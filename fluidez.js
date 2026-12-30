@@ -195,7 +195,9 @@ document.head.append(depth2);
     const oy = Math.max(0, Math.min(756 - vh, w.y - vh/2));
     const done = state.bossesDone || {};
     const zodDone = BOSSES.filter(b => b.kind === "zodiaco" && done[b.id]).length;
-    for(const b of BOSSES){
+    // v123: el más cercano manda también entre jefes (tope de etiquetas).
+    for(const b of [...BOSSES].sort((p,q)=>
+        Math.hypot(p.x-w.x,p.y-w.y)-Math.hypot(q.x-w.x,q.y-w.y))){
       if(b.zone !== w.map) continue;
       const defeated = !!done[b.id];
       // Incógnita: lo no descubierto no se anuncia en el mapa.
@@ -282,6 +284,15 @@ document.head.append(depth2);
               }
               g.putImageData(d, 0, 0);
             }
+            // v123: caja visible del sprite ya limpio, para anclar el
+            // nombre a la cabeza real y no al borde de la celda (las
+            // hojas traen transparente arriba y el nombre flotaba).
+            let x0=W,y0=H,x1=0,y1=0;
+            for(let yy=0;yy<H;yy+=2)for(let xx=0;xx<W;xx+=2)
+              if(px[(yy*W+xx)*4+3]>16){
+                if(xx<x0)x0=xx;if(xx>x1)x1=xx;
+                if(yy<y0)y0=yy;if(yy>y1)y1=yy;}
+            if(x1>x0)cc._bbox=[x0/W,y0/H,x1/W,y1/H];
           }catch(e){}
           cache[b.id] = cc;
         };
@@ -298,15 +309,18 @@ document.head.append(depth2);
       // sobre el sprite, sin desplazarlo buscando hueco (Kappa quedaba
       // desplazado en su puente); si no cabe entero o pisa otra etiqueta,
       // se omite. El sprite se ve de lejos; el nombre, al acercarse.
-      if(Math.hypot(b.x - w.x, b.y - w.y) > 280) continue;
+      if(Math.hypot(b.x - w.x, b.y - w.y) > 220) continue;
       const locked = !defeated && typeof bossUnlocked === "function" && !bossUnlocked(b);
       const label = (defeated ? "✓ " : locked ? "🔒 " : "⚔ ") + b.name;
       c.textAlign = "center"; c.textBaseline = "alphabetic";
       labelFont(c, label, 11, k);
       const nw = c.measureText(label).width/2 + 10*k; // margen: el glifo ⚔ mide más al pintar
-      const tx = a, ty = bb - h - 8*k;
+      const vb = im._bbox || [0, 0, 1, 1];
+      const tx = a + ((vb[0] + vb[2]) / 2 - .5) * h;
+      const ty = bb - h + vb[1] * h - 8*k; // pegada a la cabeza visible
       if(tx - nw < 2*k || tx + nw > cv.width - 2*k || ty < 84*k || ty > cv.height - 70*k) continue;
       if(!labelFree(tx, ty, nw, 8*k, k)) continue;
+      if(!claimLabel("boss")) continue;
       labelBoxes.push([tx, ty, nw, 8*k]);
       queueLabel(() => { labelFont(c, label, 11, k);
         c.textAlign = "center"; c.textBaseline = "alphabetic";

@@ -21,6 +21,14 @@ const NPCS=[
 [3,"Vendedor de mapas","village",960,370,"Mapas de todo Aethelia. Algunos hasta son verdad."],
 [11,"Lavandera","village",230,235,"El agua del puerto guarda los secretos de todos."]];
 const npcArt=new Image();npcArt.src="npcs.webp";
+// v123: caja visible (alfa) de cada celda 160x220 de npcs.webp, medida
+// fuera del juego. Las celdas traen mucho transparente arriba (hasta
+// 98px) y el personaje descentrado: la etiqueta centrada sobre la celda
+// quedaba ~1 casilla al norte de la cabeza visible. La etiqueta se
+// ancla ahora a la cabeza visible, no a la celda.
+const NPC_BBOX=[[16,19,126,219],[0,98,160,220],[19,25,158,220],[0,67,118,218],
+[4,13,125,218],[0,13,160,220],[0,50,160,220],[0,47,87,220],[1,48,132,216],
+[1,95,129,220],[4,95,160,220],[0,57,159,220]];
 PEOPLE.length=0;
 let talking=null;
 function npcFace(i){const c=document.createElement("canvas");c.width=160;c.height=220;c.getContext("2d").drawImage(npcArt,i*160,0,160,220,0,0,160,220);return c.toDataURL();}
@@ -52,18 +60,22 @@ const npcDraw=draw;draw=function(){
  // v119: el nombre solo cerca de Nero; con todos los vecinos en
  // pantalla las etiquetas se desplazaban y quedaban a los pies o
  // lejos del sprite. Cerca, quedan centradas sobre la cabeza.
- // v122: nombre solo cerca de Nero (<200 del mundo), centrado de verdad
+ // v123: nombre solo cerca de Nero (<150 del mundo, máx. 3 vecinos),
+ // anclado a la cabeza visible (NPC_BBOX). v122: centrado de verdad
  // sobre el sprite y sin desplazarlo buscando hueco: si pisaría otra
  // etiqueta, si no cabe entero en pantalla o si caería bajo el HUD, se
  // omite. El más cercano manda. Se pinta tras el primer plano (cola).
- const near=vis.filter(n=>Math.hypot(n.a-(w.x-ox)*k,n.b-(w.y-oy)*k)<=200*k)
+ const near=vis.filter(n=>Math.hypot(n.a-(w.x-ox)*k,n.b-(w.y-oy)*k)<=150*k)
   .sort((p,q)=>Math.hypot(p.a-(w.x-ox)*k,p.b-(w.y-oy)*k)-Math.hypot(q.a-(w.x-ox)*k,q.b-(w.y-oy)*k));
  for(const n of near){
   labelFont(c,n.name,10,k);
   const nw=c.measureText(n.name).width/2+6*k;
-  const tx=n.a,ty=n.b-n.h-6*k;
+  const bb=NPC_BBOX[n.i]||[0,0,160,220];
+  const tx=n.a+(((bb[0]+bb[2])/2-80)/160)*n.W;
+  const ty=(n.b-n.h+3)+(bb[1]/220)*n.h-6*k; // pegada a la cabeza visible
   if(tx-nw<2*k||tx+nw>cv.width-2*k||ty<84*k||ty>cv.height-70*k)continue;
   if(!labelFree(tx,ty,nw,7*k,k))continue;
+  if(!claimLabel("npc"))continue;
   labelBoxes.push([tx,ty,nw,7*k]);
   queueLabel(()=>{labelFont(c,n.name,10,k);c.textAlign="center";c.textBaseline="alphabetic";
    c.fillStyle="#0009";c.fillRect(tx-nw,ty-10*k,nw*2,14*k);

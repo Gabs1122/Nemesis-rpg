@@ -55,7 +55,16 @@ document.body.append(win);
 // entera en pantalla y fuera del HUD superior y de los botones A/B.
 let labelBoxes=[];
 let labelQueue=[];
-function labelReset(){labelBoxes=[];labelQueue=[];}
+// v123: máximo 4 nombres de vecino/jefe a la vez (máx. 3 vecinos, para
+// que un jefe cercano no quede fuera) y registro de carteles ya
+// dibujados, para que el indicador de borde de zodiaco.js no repita el
+// mismo destino (salían dos «Bosque de Ceniza · Sur»).
+let labelShown=0,labelNpc=0;
+const signLabels=new Set();
+function labelReset(){labelBoxes=[];labelQueue=[];labelShown=0;labelNpc=0;signLabels.clear();}
+function claimLabel(kind){
+ if(labelShown>=4||(kind==="npc"&&labelNpc>=3))return false;
+ labelShown++;if(kind==="npc")labelNpc++;return true;}
 // v122: las etiquetas se encolan y se pintan al final del frame (tras el
 // primer plano de copas/tejados de tiles.js), para que ninguna copa ni
 // tejado tape un nombre. El hueco se reserva al encolar, en orden.
@@ -99,7 +108,9 @@ const uiDraw=draw;draw=function(){
  c.textAlign="center";c.textBaseline="middle";
  labelReset(); // los carteles de salida son la primera etiqueta del frame
  for(const[x,y,label]of EXITS[w.map]||[]){
+  if(signLabels.has(label))continue; // v123: un destino, un cartel
   if(x-ox<-50||x-ox>vw+50||y-oy<-50||y-oy>vh+50)continue; // fuera de vista: no traerlo al borde
+  signLabels.add(label);
   labelFont(c,label,15,k);
   const wide=c.measureText(label).width+14*k;
   // Cartel entero en pantalla, fuera del HUD y sin pisar otra etiqueta.

@@ -13,11 +13,16 @@
  "T...p~~ddp.....~~..sops....T",
  "T...pm~~dpppppppppmppppppo.T",
  "T..TpT...p..f.====...pTpT..T",
- "T..TpTf..pTTT..~~...f.pTpT.T",
+ "T..TpTf..pTTT..==...f.pTpT.T",
  "T.ppppppppppppp==ppppppppp.T",
  "T..A...A.......~~.TTTT.....T",
  "TTTTpTTTTTTTTTTTTTpTTTTTpTTT"];
  // v122: tejado de la Posada entero y muelle unido a la orilla oeste.
+ // v123: el muelle quedaba separado por una casilla de agua (col. 11,
+ // fila 12) que se pisaba sin verse tablón: ahora es tablón. En el
+ // Bosque, el puente sur (fila 13) quedaba partido por la fila 12 de
+ // agua: ahora la fila 12 cols. 15-16 también es tablón, un solo
+ // puente ancho; el agua de alrededor sigue bloqueando.
  const VILLAGE=[
  "TTpTTTTTTTTTTTTTTTTTTpTTTTTT",
  "T.....T........T.....p.....T",
@@ -31,7 +36,7 @@
  "T.p.HDHPPPpPPPPPPP..HHDH...T",
  "T.pT...RRRRPPPPPlP...pb...TT",
  "T.p....HHHDPPPPPPP==.p..pppp",
- "T.p###......~=======.......T",
+ "T.p###......========.......T",
  "~~~~~~~~~~~~~~~~~~==~~~~~~~~",
  "~~~~~~~~~~~~~~~~~~==~~~~~~~~",
  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~"];
@@ -2129,42 +2134,71 @@
  function polish(c,grid,zone,frame){
   const nameAt=(i,j)=>(i<0||j<0||i>=GW||j>=GH)?null:tileName(grid[j][i],zone);
   // 1) Transiciones orgánicas entre terrenos (autotiling de bordes)
+  // v123: el fleco de colores planos de v117-v122 seguía leyéndose como
+  // damero. Ahora cada borde entre dos suelos se cose con dientes
+  // irregulares de la TEXTURA real del atlas del otro terreno (hasta
+  // ~21px a cada lado, con huecos), espejada para que el dibujo
+  // continúe a través de la costura en vez de cortarse en la recta del
+  // tile. En orillas, el diente que entra al agua es arena + espuma.
+  // Solo dibujo: rejilla y colisión intactas. Bosque y Puerto igual.
+  const imgA=zone==="village"?atlasImg:forestAtlasImg;
+  const orderA=zone==="village"?ATLAS_ORDER:FOREST_ORDER;
+  const srcOf=name=>{const idx=orderA.indexOf(name);
+   return idx<0?null:[(idx%4)*128,Math.floor(idx/4)*128];};
+  // Dientes de `name` desde el borde (bx,by) hacia `into` (+1/-1 en el
+  // eje del borde: di=1 borde vertical, di=0 horizontal).
+  const teeth=(bx,by,di,name,seed,into,scale)=>{
+   const src=srcOf(name);if(!src)return;
+   const seg=6,step=TS/seg;
+   c.save();c.beginPath();
+   if(di){c.moveTo(bx,by);
+    for(let s2=0;s2<=seg;s2++){const hh=hash(seed,s2,71);
+     c.lineTo(bx+into*(hh<.18?0:(4+hh*17)*(scale||1)),by+s2*step);}
+    c.lineTo(bx,by+TS);
+   }else{c.moveTo(bx,by);
+    for(let s2=0;s2<=seg;s2++){const hh=hash(seed,s2,71);
+     c.lineTo(bx+s2*step,by+into*(hh<.18?0:(4+hh*17)*(scale||1)));}
+    c.lineTo(bx+TS,by);}
+   c.closePath();c.clip();
+   // Tile espejado: en el borde se ve el mismo dibujo que en el tile
+   // vecino, así la textura continúa y no reinicia.
+   if(di){c.translate(into>0?bx+TS:bx,by);c.scale(-1,1);}
+   else{c.translate(bx,into>0?by+TS:by);c.scale(1,-1);}
+   c.drawImage(imgA,src[0],src[1],128,128,0,0,TS,TS);
+   c.restore();};
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
    const n=nameAt(i,j);if(!GROUND.has(n))continue;
    const x=i*TS,y=j*TS;
    for(const[di,dj]of[[1,0],[0,1]]){
     const m=nameAt(i+di,j+dj);if(!m||m===n||!GROUND.has(m))continue;
+    if(n==="bridge"||m==="bridge")continue; // el tablón se dibuja entero (sección 2)
+    const bx=di?x+TS:x,by=di?y:y+TS;
+    const seed=i*131+j*17+(di?7:13);
+    // Nombre que entra en el otro terreno; en orilla, arena al agua.
+    const intoN=m==="water"&&n!=="water"?"sand":n;
+    const intoM=n==="water"&&m!=="water"?"sand":m;
+    // Orilla más fina: arena y agua entran menos que el resto de suelos.
+    teeth(bx,by,di,intoN,seed,1,intoN==="sand"||intoN==="water"?.55:1);
+    teeth(bx,by,di,intoM,seed+999,-1,intoM==="sand"||intoM==="water"?.55:1);
+    // Fleco de píxeles de ambos terrenos sobre la costura cosida.
     const fm=(zone!=="village"&&m==="grass")?"floor":m;
-    if(zone==="village"&&n!=="bridge"&&m!=="bridge"){
-     // v122 Puerto: franja ancha de ambos terrenos con dientes pixelados
-     // irregulares (hasta ~22px a cada lado) + fleco de los dos terrenos.
-     // La costura deja de ser la recta del tile; solo dibujo.
-     const shore=(n==="water"||m==="water");
-     const TEETH={grass:["#37913c","#2c7a34","#4da653"],cobble:["#6d7b96","#5d6b86","#8292ad"],
-      water:["#1d5fa8","#18548f","#2a72b8"],dirt:["#9a6a3b","#86603a","#b07c46"]};
-     for(let s=0;s<12;s++){
-      const hA=hash(i*7+s,j*13,61),hB=hash(i*11+s,j*17,62);
-      const dA=hA<.25?0:3+hA*13,dB=hB<.25?0:3+hB*13;
-      const cA=shore&&n!=="water"?"#cbb27f":(TEETH[n]||PAL[n]||PAL.grass)[s%3];
-      const cB=shore&&m!=="water"?"#cbb27f":(TEETH[m]||PAL[m]||PAL.grass)[(s+1)%3];
-      c.globalAlpha=.62;
-      if(di){c.fillStyle=cA;c.fillRect(x+TS,y+s*4,dA,4);
-       c.fillStyle=cB;c.fillRect(x+TS-dB,y+s*4,dB,4);}
-      else{c.fillStyle=cA;c.fillRect(x+s*4,y+TS,4,dA);
-       c.fillStyle=cB;c.fillRect(x+s*4,y+TS-dB,4,dB);}
-      c.globalAlpha=1;}
-     if(di){fringe(c,x+TS,y+2,x+TS,y+TS-2,fm,i*31+j*7,2.3);
-      fringe(c,x+TS,y+2,x+TS,y+TS-2,n,i*13+j*29,1.9);}
-     else{fringe(c,x+2,y+TS,x+TS-2,y+TS,fm,i*17+j*41,2.3);
-      fringe(c,x+2,y+TS,x+TS-2,y+TS,n,i*19+j*23,1.9);}
-    }else if(di)fringe(c,x+TS,y+3,x+TS,y+TS-3,fm,i*31+j*7,1);
-    else fringe(c,x+3,y+TS,x+TS-3,y+TS,fm,i*17+j*41,1);
-    // espuma donde el agua toca tierra
+    const fn=(zone!=="village"&&n==="grass")?"floor":n;
+    if(di){fringe(c,bx,y+2,bx,y+TS-2,fm,seed+31,1.7);
+     fringe(c,bx,y+2,bx,y+TS-2,fn,seed+57,1.4);}
+    else{fringe(c,x+2,by,x+TS-2,by,fm,seed+31,1.7);
+     fringe(c,x+2,by,x+TS-2,by,fn,seed+57,1.4);}
+    // Sombra de contacto fina en el lado bajo de la costura.
+    c.fillStyle="rgba(8,14,10,.18)";
+    for(let s2=0;s2<6;s2++){const hh=hash(seed,s2,73);
+     if(hh<.3)continue;
+     if(di)c.fillRect(bx+1,y+s2*8+2,3,5);
+     else c.fillRect(x+s2*8+2,by+1,5,3);}
+    // Espuma donde el agua toca tierra, siguiendo los dientes.
     if(n==="water"||m==="water"){
      c.fillStyle="rgba(230,248,255,.85)";
-     for(let s=0;s<7;s++){const h=hash(i*13+s,j*7,5);
-      if(di)c.fillRect(x+TS-3+(h*6|0),y+4+s*6+(h*3|0),4,2);
-      else c.fillRect(x+4+s*6+(h*3|0),y+TS-3+(h*6|0),4,2);}}}}
+     for(let s2=0;s2<7;s2++){const hh=hash(i*13+s2,j*7,5);
+      if(di)c.fillRect(bx-3+(hh*6|0),y+4+s2*6+(hh*3|0),4,2);
+      else c.fillRect(x+4+s2*6+(hh*3|0),by-3+(hh*6|0),4,2);}}}}
   // 2) Variación de suelo: briznas, flores, piedras, grietas
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
    const n=nameAt(i,j),x=i*TS,y=j*TS,h=hash(i,j,9);
@@ -2182,7 +2216,7 @@
     for(let s=0;s<4;s++)px(c,x+4+hash(i,j,40+s)*40,y+4+hash(j,i,40+s)*40,3,"rgba(220,248,255,.5)");}
    else if(n==="cobble"||n==="stone"){
     for(let s=0;s<4;s++)px(c,x+6+hash(i,j,s)*36,y+6+hash(j,i,s)*36,2,"#0000002b");
-    if(zone==="village"){ // v122: manchas y grietas que cruzan el tile
+    { // v122/v123: manchas y grietas que cruzan el tile (ambas zonas)
      for(let s=0;s<2;s++){c.fillStyle=s?"rgba(30,40,60,.13)":"rgba(210,225,245,.10)";
       c.beginPath();c.ellipse(x+hash(i,j,70+s)*TS,y+hash(j,i,70+s)*TS,
        16+hash(i,j,s)*18,9+hash(j,i,s)*10,hash(i,j,s+3),0,7);c.fill();}
@@ -2190,30 +2224,39 @@
      let cx2=x+hash(i,j,75)*TS,cy2=y+hash(j,i,75)*TS;c.moveTo(cx2,cy2);
      for(let s=0;s<3;s++){cx2+=(hash(i,j,76+s)-.5)*30;cy2+=(hash(j,i,76+s)-.5)*22;c.lineTo(cx2,cy2);}
      c.stroke();}}
-   if(zone==="village"&&n==="water"){ // v122: olas por posición, no por tile
+   if(n==="water"){ // v122/v123: olas por posición, no por tile
     for(let s=0;s<5;s++){const wx=x-8+hash(i,j,80+s)*56,wy=y+4+hash(j,i,80+s)*42;
      c.fillStyle=s%2?"rgba(190,235,255,.38)":"rgba(8,36,84,.30)";
      c.fillRect(wx,wy,10+hash(i,j,s)*18,3);c.fillRect(wx+4,wy+3,7+hash(j,i,s)*10,2);}}
-   if(zone==="village"&&(n==="grass"||n==="floor")){ // manchas que cruzan tiles
+   if(n==="grass"||n==="floor"){ // manchas que cruzan tiles
     for(let s=0;s<2;s++){c.fillStyle=s?"rgba(18,64,28,.16)":"rgba(150,220,120,.12)";
      c.beginPath();c.ellipse(x+hash(i,j,85+s)*TS,y+hash(j,i,85+s)*TS,
       18+hash(i,j,s)*20,10+hash(j,i,s)*11,hash(i,j,s+5),0,7);c.fill();}}
-   if(zone==="village"&&n==="bridge"){ // tablones del muelle/puente + sombra al agua
-    c.fillStyle="rgba(40,22,10,.45)";
-    for(let s=0;s<4;s++)c.fillRect(x,y+6+s*12+(hash(i,j,s)*4|0),TS,2);
-    c.fillStyle="rgba(255,220,170,.18)";c.fillRect(x,y+2,TS,3);
-    if(nameAt(i,j+1)==="water"){c.fillStyle="rgba(6,24,52,.35)";c.fillRect(x,y+TS,TS,7);}
-    if(nameAt(i+1,j)==="water"){c.fillStyle="rgba(6,24,52,.28)";c.fillRect(x+TS,y,6,TS);}}}
+   if(n==="bridge"){ // v123: tablón entero donde se pisa (muelle y
+    // puentes, ambas zonas) + sombra y postes sobre el agua vecina.
+    c.fillStyle="rgba(122,82,44,.28)";c.fillRect(x,y,TS,TS);
+    c.fillStyle="rgba(40,22,10,.5)";
+    for(let s=0;s<4;s++)c.fillRect(x,y+5+s*12+(hash(i,j,s)*4|0),TS,2);
+    for(let s=0;s<3;s++)c.fillRect(x+8+s*16+(hash(j,i,s)*4|0),y,2,TS);
+    c.fillStyle="rgba(255,220,170,.20)";c.fillRect(x,y+2,TS,3);
+    c.fillStyle="rgba(70,44,20,.8)";
+    if(nameAt(i,j+1)==="water"){c.fillStyle="rgba(6,24,52,.35)";c.fillRect(x,y+TS,TS,7);
+     c.fillStyle="rgba(70,44,20,.9)";c.fillRect(x+3,y+TS-4,5,7);c.fillRect(x+TS-8,y+TS-4,5,7);}
+    if(nameAt(i,j-1)==="water"){c.fillStyle="rgba(6,24,52,.30)";c.fillRect(x,y-6,TS,6);}
+    if(nameAt(i+1,j)==="water"){c.fillStyle="rgba(6,24,52,.28)";c.fillRect(x+TS,y,6,TS);}
+    if(nameAt(i-1,j)==="water"){c.fillStyle="rgba(6,24,52,.28)";c.fillRect(x-6,y,6,TS);}}}
   // 3) Sombras de contacto y bases integradas
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
    const ch=grid[j][i],x=i*TS,y=j*TS;
    if("TNoBucW#".includes(ch)){
     c.fillStyle="rgba(6,18,10,.34)";c.beginPath();
-    c.ellipse(x+24,y+TS-5,17+hash(i,j,4)*7,6,0,0,7);c.fill();
+    c.ellipse(x+27,y+TS-3,19+hash(i,j,4)*7,7,0,0,7);c.fill();
+    c.fillStyle="rgba(6,18,10,.20)";c.fillRect(x+TS-4,y+10,5,TS-12);
     // hierba/roca al pie: la base deja de parecer pegatina
     fringe(c,x+6,y+TS-4,x+TS-6,y+TS-4,zone==="village"?"grass":"floor",i*23+j*11);}
    if("RHCD".includes(ch)){
     c.fillStyle="rgba(10,14,24,.30)";c.fillRect(x,y+TS-7,TS,7);
+    c.fillStyle="rgba(10,14,24,.20)";c.fillRect(x+TS-4,y+8,5,TS-10);
     if(ch==="H"&&hash(i,j,6)>.4){ // jardinera bajo ventana
      px(c,x+8,y+TS-13,5,"#c94f6d");px(c,x+16,y+TS-12,4,"#57a64b");
      px(c,x+30,y+TS-13,5,"#ffe27a");px(c,x+37,y+TS-12,4,"#57a64b");}}}
@@ -2365,7 +2408,9 @@
   const c=cv.getContext("2d"),k=cv.width/vw;
   const ox=Math.max(0,Math.min(1344-vw,w.x-vw/2));
   const oy=Math.max(0,Math.min(756-vh,w.y-vh/2));
-  const actors=[w];if(typeof trail!=="undefined"&&trail[0])actors.push(trail[0]);
+  const actors=[w];
+  if(typeof azurePos!=="undefined"&&azurePos)actors.push(azurePos);
+  else if(typeof trail!=="undefined"&&trail[0])actors.push(trail[0]);
   c.imageSmoothingEnabled=false;
   for(const p of actors){
    c.save();c.beginPath(); // v121: la copa/tejado tapa piernas, nunca la cabeza

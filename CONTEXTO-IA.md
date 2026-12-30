@@ -933,3 +933,27 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   tejado. Bosque sin cambios de rejilla. Pendiente: playtest del
   agente principal y veredicto de Nero en móvil; no extender a otras
   zonas hasta comprobar el piloto.
+- v123 (LOCAL, pendiente subida y playtest): etiquetas pegadas a la
+  cabeza visible. Causa: las celdas de NPC/jefe traen transparente
+  arriba (NPC hasta 98/220px) y el nombre se anclaba a la celda, ~1
+  casilla al norte del sprite. Ahora NPC usa la caja alfa medida de
+  `npcs.webp` y los jefes la caja alfa de su sprite ya limpio; radio
+  vecinos 150 y jefes 220, máximo 4 nombres a la vez (3 vecinos) y el
+  más cercano manda; si no cabe o pisa otra etiqueta se omite, sin
+  desplazar a tejados. Carteles duplicados («Bosque de Ceniza Sur»):
+  un destino un cartel (registro en ui.js, indicador de borde de
+  zodiaco.js con el mismo criterio en coordenadas del mundo).
+  Agua=colisión: muelle del Puerto unido por tablón (fila 12 col. 11
+  era agua pisada sin tablón) y puente sur del Bosque en un solo
+  tablón ancho (fila 12 cols. 15-16); tablón dibujado entero con
+  postes/sombra donde se pisa, el agua vecina bloquea. Damero: los
+  bordes entre suelos se cosen con dientes irregulares de la textura
+  real del atlas del otro terreno (espejada, hasta ~21px por lado,
+  arena+espuma en orillas) en Bosque y Puerto, variación y sombras de
+  contacto en ambas zonas; solo dibujo salvo los dos tablones.
+  Azure: ya no se dibuja fijo 30px al oeste de la estela; elige hueco
+  transitable lejos de salidas/puertas y de Nero (no sobre tejado,
+  pozo, agua ni copas, no tapa la puerta de la Posada), y el primer
+  plano de tiles.js usa esa misma posición. Sin extender a otras
+  zonas. Pendiente: subir (1 tarjeta), playtest del agente principal
+  y veredicto de Nero en móvil.

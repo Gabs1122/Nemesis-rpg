@@ -13,6 +13,7 @@ const cv=$("map");let vw=440,vh=525;
 function size(){const a=(window.innerWidth||400)/(window.innerHeight||800);vh=a<1?600:440;vw=vh*a;cv.width=Math.min(1200,Math.round(vw*2.6));cv.height=Math.round(cv.width/a);}
 size();cv.style.touchAction="none";
 let face=1,dir=null,target=null,walked=0,trail=[],last=0,saved=0;
+let azurePos=null; // v123: dónde se dibuja Azure este frame (tiles.js lo usa para el primer plano)
 function draw(){
  if(state.pos===null){state.w={...HOME};delete state.pos;trail=[];}
  const w=state.w,m=MAPS[w.map],c=cv.getContext("2d"),k=cv.width/vw;
@@ -21,7 +22,22 @@ function draw(){
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";
  c.drawImage(m.image,ox,oy,vw,vh,0,0,cv.width,cv.height);
  if(w.map==="forest")for(const[t,x,y]of SPOTS){if(state.found[x]&&t!=="altar")continue;c.fillStyle=t==="chest"?"#ffd45a":t==="altar"?"#fff":"#d060ff";c.shadowColor=c.fillStyle;c.shadowBlur=12;c.beginPath();c.arc((x-ox)*k,(y-oy-8)*k,12,0,7);c.fill();c.shadowBlur=0;}
- const az=trail[0]||{x:w.x-30,y:w.y+8};
+ // v123: Azure se dibujaba siempre 30px al oeste de la estela, sin mirar
+ // el suelo: caía sobre tejados, el pozo, agua y copas, y tapaba la
+ // puerta de la Posada al salir. Ahora se elige el hueco transitable
+ // más parecido al de siempre, lejos de salidas/puertas y de Nero; si
+ // ninguno vale, se queda en la estela (suelo que Nero ya pisó).
+ const azBase=trail[0]||w;
+ let az=azBase,bestScore=-1e9;
+ for(const[dx,dy]of[[-30,6],[30,6],[0,20],[-34,-12],[34,-12],[0,-22],[-18,16],[18,16],[0,0]]){
+  const px=azBase.x+dx,py=azBase.y+dy;
+  if(!walkable(m,px,py))continue;
+  let score=-Math.hypot(dx+30,dy-6);
+  for(const e of m.exits||[])score-=Math.max(0,44-Math.hypot(px-e.x,py-e.y))*2;
+  score-=Math.max(0,30-Math.hypot(px-w.x,py-w.y))*2;
+  if(score>bestScore){bestScore=score;az={x:px,y:py};}
+ }
+ azurePos=az;
  [[az,1],[w,0]].sort((a,b)=>a[0].y-b[0].y).forEach(([p,ally])=>{
   // cuanto más al fondo, más pequeño; coordenadas a píxel entero para que
   // el sprite no tiemble ni se parta al moverse
