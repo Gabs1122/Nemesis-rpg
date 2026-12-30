@@ -2269,4 +2269,45 @@
    EXITS.forest.push([466,168,"▲ Santuario"]);
  const w=state.w;
  if(TILE_ZONES.includes(w.map))[w.x,w.y]=snap(w.map,w.x,w.y);
+ // --- v118: capa de primer plano (profundidad FF) ---
+ // Nero/Azure se dibujan sobre el mapa entero, así que al pasar por
+ // detrás (norte) de un árbol o una casa se veían ENCIMA de la copa o
+ // el tejado. Aquí se redibuja, tras todo, solo el recorte del propio
+ // mapa de los tiles altos que quedan al sur de los pies y solapan el
+ // sprite: la copa/tejado tapa la parte baja y la cabeza asoma, como
+ // en los FF clásicos. Solo dibujo; colisión y rejillas intactas.
+ const TALL=new Set("TNRCH".split(""));
+ const prevDraw118=draw;
+ draw=function(){
+  prevDraw118();
+  const w=state.w,m=MAPS[w.map];
+  if(!m||!m.tileGrid||!m.image||!m.image.complete)return;
+  const c=cv.getContext("2d"),k=cv.width/vw;
+  const ox=Math.max(0,Math.min(1344-vw,w.x-vw/2));
+  const oy=Math.max(0,Math.min(756-vh,w.y-vh/2));
+  const actors=[w];if(typeof trail!=="undefined"&&trail[0])actors.push(trail[0]);
+  c.imageSmoothingEnabled=false;
+  for(const p of actors){
+   const i0=Math.floor((p.x-30)/TS),i1=Math.floor((p.x+30)/TS);
+   const j0=Math.floor((p.y-64)/TS),j1=Math.floor(p.y/TS);
+   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+    if(i<0||j<0||i>=GW||j>=GH)continue;
+    if(!TALL.has(m.tileGrid[j][i]))continue;
+    if((j+1)*TS<=p.y+2)continue; // tile entero al norte: no tapa
+    c.drawImage(m.image,i*TS,j*TS,TS,TS,(i*TS-ox)*k,(j*TS-oy)*k,TS*k,TS*k);
+   }
+  }
+  c.imageSmoothingEnabled=true;
+ };
+ drawMap=draw;
+ // Jefes del piloto en suelo firme y visible (v118): la Araña caía
+ // sobre el puente del río y el Tanuki sobre una roca (snap lo movía
+ // a un rincón); el Kappa estaba en la puerta de la Posada, no en su
+ // puente. Boitatá y Ouroboros ya estaban en suelo visible.
+ if(typeof BOSSES!=="undefined"){
+  const spots={"arana-monstruosa":[888,264],"mini-tanuki":[1104,456],"oculto-ouroboros":[408,504],
+   "mini-kappa":[888,600]};
+  for(const b of BOSSES)if(spots[b.id])[b.x,b.y]=spots[b.id];
+ }
+
 })();

@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=117">
+  <link rel="stylesheet" href="styles.css?v=118">
   <title>NÉMESIS</title>
 </head>
 <body>
@@ -95,8 +95,8 @@
   }catch(e){}
   // Actualización forzada una vez por versión: fuera caché antigua.
   try{
-    if(localStorage.getItem("nemesis-build")!=="117"){
-      localStorage.setItem("nemesis-build","117");
+    if(localStorage.getItem("nemesis-build")!=="118"){
+      localStorage.setItem("nemesis-build","118");
       const jobs=[];
       if("caches" in window)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))));
       if("serviceWorker" in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))));
@@ -104,41 +104,41 @@
     }
   }catch(e){}
   </script>
-  <script src="app.js?v=117"></script>
-  <script src="bestiary.js?v=117"></script>
-  <script src="hero.js?v=117"></script>
-  <script src="world.js?v=117"></script>
-  <script src="ui.js?v=117"></script>
-  <script src="maps.js?v=117"></script>
-  <script src="npcs.js?v=117"></script>
-  <script src="cronicas.js?v=117"></script>
-  <script src="controles.js?v=117"></script>
-  <script src="sprites-nuevos.js?v=117"></script>
-  <script src="sprites-jefes.js?v=117"></script>
-  <script src="expansion.js?v=117"></script>
-  <script src="historia.js?v=117"></script>
-  <script src="sprites-zodiaco.js?v=117"></script>
-  <script src="zodiaco.js?v=117"></script>
-  <script src="movimiento.js?v=117"></script>
-  <script src="fondos.js?v=117"></script>
-  <script src="musica.js?v=117"></script>
-  <script src="objetos.js?v=117"></script>
-  <script src="equipo.js?v=117"></script>
-  <script src="secundarias.js?v=117"></script>
-  <script src="actividades.js?v=117"></script>
-  <script src="inicio.js?v=117"></script>
-  <script src="incognita.js?v=117"></script>
-  <script src="vinculo.js?v=117"></script>
-  <script src="mundo.js?v=117"></script>
-  <script src="evento-nochebuena.js?v=117"></script>
-  <script src="atributos.js?v=117"></script>
-  <script src="arana.js?v=117"></script>
-  <script src="capas-bosque.js?v=117"></script>
-  <script src="fluidez.js?v=117"></script>
-  <script src="caminos.js?v=117"></script>
-  <script src="ritmo.js?v=117"></script>
-  <script src="cine.js?v=117"></script>
-  <script src="mapas-grandes.js?v=117"></script>
-  <script src="tiles.js?v=117"></script>
+  <script src="app.js?v=118"></script>
+  <script src="bestiary.js?v=118"></script>
+  <script src="hero.js?v=118"></script>
+  <script src="world.js?v=118"></script>
+  <script src="ui.js?v=118"></script>
+  <script src="maps.js?v=118"></script>
+  <script src="npcs.js?v=118"></script>
+  <script src="cronicas.js?v=118"></script>
+  <script src="controles.js?v=118"></script>
+  <script src="sprites-nuevos.js?v=118"></script>
+  <script src="sprites-jefes.js?v=118"></script>
+  <script src="expansion.js?v=118"></script>
+  <script src="historia.js?v=118"></script>
+  <script src="sprites-zodiaco.js?v=118"></script>
+  <script src="zodiaco.js?v=118"></script>
+  <script src="movimiento.js?v=118"></script>
+  <script src="fondos.js?v=118"></script>
+  <script src="musica.js?v=118"></script>
+  <script src="objetos.js?v=118"></script>
+  <script src="equipo.js?v=118"></script>
+  <script src="secundarias.js?v=118"></script>
+  <script src="actividades.js?v=118"></script>
+  <script src="inicio.js?v=118"></script>
+  <script src="incognita.js?v=118"></script>
+  <script src="vinculo.js?v=118"></script>
+  <script src="mundo.js?v=118"></script>
+  <script src="evento-nochebuena.js?v=118"></script>
+  <script src="atributos.js?v=118"></script>
+  <script src="arana.js?v=118"></script>
+  <script src="capas-bosque.js?v=118"></script>
+  <script src="fluidez.js?v=118"></script>
+  <script src="caminos.js?v=118"></script>
+  <script src="ritmo.js?v=118"></script>
+  <script src="cine.js?v=118"></script>
+  <script src="mapas-grandes.js?v=118"></script>
+  <script src="tiles.js?v=118"></script>
 </body>
 </html>

@@ -67,7 +67,7 @@ function placeLabel(cx,cy,halfW,halfH,k,top,bottom){
  const clampY=y=>Math.max(top,Math.min(bottom,y));
  const free=(x,y)=>!labelBoxes.some(p=>Math.abs(p[0]-x)<p[2]+halfW+2*k&&Math.abs(p[1]-y)<p[3]+halfH+2*k);
  const step=halfH*2+6*k;let best=null;
- for(const dy of[0,step,-step,2*step,-2*step,3*step,-3*step,4*step,-4*step]){
+ for(const dy of[0,step,-step,2*step,-2*step,3*step,-3*step,4*step,-4*step,5*step,-5*step,6*step,-6*step]){
   const y=clampY(cy+dy);if(free(cx,y)){best=[cx,y];break;}
  }
  if(!best)for(const dx of[halfW+24*k,-halfW-24*k,2*halfW+48*k,-2*halfW-48*k]){
