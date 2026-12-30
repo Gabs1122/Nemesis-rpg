@@ -21,14 +21,20 @@ const NPCS=[
 [3,"Vendedor de mapas","village",960,370,"Mapas de todo Aethelia. Algunos hasta son verdad."],
 [11,"Lavandera","village",230,235,"El agua del puerto guarda los secretos de todos."]];
 const npcArt=new Image();npcArt.src="npcs.webp";
-// v123: caja visible (alfa) de cada celda 160x220 de npcs.webp, medida
-// fuera del juego. Las celdas traen mucho transparente arriba (hasta
-// 98px) y el personaje descentrado: la etiqueta centrada sobre la celda
-// quedaba ~1 casilla al norte de la cabeza visible. La etiqueta se
-// ancla ahora a la cabeza visible, no a la celda.
-const NPC_BBOX=[[16,19,126,219],[0,98,160,220],[19,25,158,220],[0,67,118,218],
-[4,13,125,218],[0,13,160,220],[0,50,160,220],[0,47,87,220],[1,48,132,216],
-[1,95,129,220],[4,95,160,220],[0,57,159,220]];
+// v124: centro X de la CABEZA visible y su borde superior en cada celda
+// 160x220 de npcs.webp, medidos fuera del juego (alfa>64, franja superior
+// del 20% del sprite, centroide del grupo denso de columnas). La caja
+// completa del cuerpo (v123) incluía mochila, bastón, yunque o cesta y
+// desplazaba el nombre de la cabeza; además las celdas traen mucho
+// transparente arriba (hasta 114px). El nombre se centra sobre la cabeza.
+const NPC_HEAD=[[64.5,19],[75,98],[72.7,26],[57.7,67],[79.3,13],[63.3,13],
+[96,50],[48.9,48],[54.4,48],[78.5,114],[77,100],[55.7,57]];
+// Ancla de la etiqueta: (a,b) = pies del sprite en pantalla, h = alto,
+// W = ancho. Devuelve [centroX, baseY] con centroX = centro de la cabeza.
+function npcLabelAnchor(a,b,h,W,i){
+ const hd=NPC_HEAD[i]||[80,0];
+ return [a+(hd[0]/160-.5)*W,(b-h+3)+(hd[1]/220)*h];
+}
 PEOPLE.length=0;
 let talking=null;
 function npcFace(i){const c=document.createElement("canvas");c.width=160;c.height=220;c.getContext("2d").drawImage(npcArt,i*160,0,160,220,0,0,160,220);return c.toDataURL();}
@@ -61,7 +67,7 @@ const npcDraw=draw;draw=function(){
  // pantalla las etiquetas se desplazaban y quedaban a los pies o
  // lejos del sprite. Cerca, quedan centradas sobre la cabeza.
  // v123: nombre solo cerca de Nero (<150 del mundo, máx. 3 vecinos),
- // anclado a la cabeza visible (NPC_BBOX). v122: centrado de verdad
+ // anclado a la cabeza visible (NPC_HEAD, v124). v122: centrado de verdad
  // sobre el sprite y sin desplazarlo buscando hueco: si pisaría otra
  // etiqueta, si no cabe entero en pantalla o si caería bajo el HUD, se
  // omite. El más cercano manda. Se pinta tras el primer plano (cola).
@@ -70,9 +76,8 @@ const npcDraw=draw;draw=function(){
  for(const n of near){
   labelFont(c,n.name,10,k);
   const nw=c.measureText(n.name).width/2+6*k;
-  const bb=NPC_BBOX[n.i]||[0,0,160,220];
-  const tx=n.a+(((bb[0]+bb[2])/2-80)/160)*n.W;
-  const ty=(n.b-n.h+3)+(bb[1]/220)*n.h-6*k; // pegada a la cabeza visible
+  const[hx,hy]=npcLabelAnchor(n.a,n.b,n.h,n.W,n.i);
+  const tx=hx,ty=hy-6*k; // centrada sobre la cabeza, pegada a ella
   if(tx-nw<2*k||tx+nw>cv.width-2*k||ty<84*k||ty>cv.height-70*k)continue;
   if(!labelFree(tx,ty,nw,7*k,k))continue;
   if(!claimLabel("npc"))continue;

@@ -957,3 +957,29 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   plano de tiles.js usa esa misma posición. Sin extender a otras
   zonas. Pendiente: subir (1 tarjeta), playtest del agente principal
   y veredicto de Nero en móvil.
+- v124 (LOCAL, pendiente subida y playtest): etiquetas centradas sobre
+  la cabeza, no sobre la caja del cuerpo. NPC: `NPC_HEAD` en `npcs.js`
+  (centro X de la cabeza y su borde superior por celda, medidos con
+  alfa>64 en la franja superior); jefes: `headBox()` en `fluidez.js`
+  mide lo mismo sobre el sprite ya limpio (cola/alas/arma ya no
+  desplazan el nombre). Agua=colisión en Bosque/Puerto: el agua ya no
+  invade suelo transitable con dientes/fleco/olas (antes metía textura
+  de agua ~11px y olas hasta 28px sobre la casilla que se pisa junto a
+  los puentes y parecía que se andaba sobre el agua); en orilla entra
+  arena firme a ambos lados, espuma y profundidad solo dentro del agua,
+  y los puentes llevan barandilla/viga en el lado de agua. Azure:
+  `azureSpot()` en `world.js` con veto duro a <42px de salidas/puertas
+  (no tapa la puerta de la Posada al salir) y sin el desplazamiento
+  extra de -30px al pintar que la dejaba en agua/tejados y hacía que el
+  primer plano de `tiles.js` la recortara donde no estaba; la posición
+  elegida es la dibujada y la del primer plano (detrás de copa/tejado
+  cintura arriba, delante entera, como Nero). Damero: dientes de
+  transición finos (4px) y profundos (~30px, ruido en dos octavas,
+  dos capas) con la textura real del otro terreno, esquinas orgánicas
+  entre 4 casillas, base integrada al pie de árboles/fachadas, giro
+  recto determinista del suelo, losas irregulares en el adoquín, camino
+  de tierra desgastado y matas que cruzan juntas; solo dibujo salvo lo
+  del agua, rejilla/colisión/movimiento 4 direcciones intactos, solo
+  Bosque+Puerto (y espejos del Bosque). Pendiente: subir (1 tarjeta),
+  playtest del agente principal y veredicto de Nero en móvil; no
+  extender a otras zonas hasta comprobar el piloto.

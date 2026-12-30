@@ -14,6 +14,33 @@ function size(){const a=(window.innerWidth||400)/(window.innerHeight||800);vh=a<
 size();cv.style.touchAction="none";
 let face=1,dir=null,target=null,walked=0,trail=[],last=0,saved=0;
 let azurePos=null; // v123: dónde se dibuja Azure este frame (tiles.js lo usa para el primer plano)
+// v124: hueco donde se dibuja Azure. Candidatos transitables alrededor de
+// la estela; veto duro a menos de 42px de una salida/puerta (al salir de
+// la Posada tapaba la puerta) y lejos de Nero. Si ninguno vale, la estela
+// (suelo que Nero ya pisó). La posición devuelta es la que se dibuja, sin
+// desplazamiento extra: v123 elegía hueco seguro pero al pintar restaba
+// otros 30px al oeste sin comprobar, y Azure caía en agua/tejados/puerta
+// y el primer plano la recortaba donde no estaba.
+function azureSpot(m,w,azBase){
+ let az=null,bestScore=-1e9;
+ for(const[dx,dy]of[[-30,6],[30,6],[0,22],[-36,-14],[36,-14],[0,-24],[-20,18],[20,18],[-48,10],[48,10],[0,36],[-48,-20],[48,-20]]){
+  const px=azBase.x+dx,py=azBase.y+dy;
+  if(!walkable(m,px,py))continue;
+  if((m.exits||[]).some(e=>Math.hypot(px-e.x,py-e.y)<42))continue;
+  let score=-Math.hypot(dx+30,dy-6);
+  score-=Math.max(0,34-Math.hypot(px-w.x,py-w.y))*2;
+  if(score>bestScore){bestScore=score;az={x:px,y:py};}
+ }
+ if(az)return az;
+ // Sin hueco cerca (p. ej. estela pegada a una puerta): anillo más ancho
+ // alrededor de Nero antes de quedarse en la estela tapando la salida.
+ for(let r=40;r<=104;r+=16)for(let q=0;q<16;q++){
+  const px=w.x+Math.cos(q/16*6.283)*r,py=w.y+Math.sin(q/16*6.283)*r;
+  if(!walkable(m,px,py))continue;
+  if((m.exits||[]).some(e=>Math.hypot(px-e.x,py-e.y)<42))continue;
+  return{x:Math.round(px),y:Math.round(py)};}
+ return azBase;
+}
 function draw(){
  if(state.pos===null){state.w={...HOME};delete state.pos;trail=[];}
  const w=state.w,m=MAPS[w.map],c=cv.getContext("2d"),k=cv.width/vw;
@@ -27,21 +54,12 @@ function draw(){
  // puerta de la Posada al salir. Ahora se elige el hueco transitable
  // más parecido al de siempre, lejos de salidas/puertas y de Nero; si
  // ninguno vale, se queda en la estela (suelo que Nero ya pisó).
- const azBase=trail[0]||w;
- let az=azBase,bestScore=-1e9;
- for(const[dx,dy]of[[-30,6],[30,6],[0,20],[-34,-12],[34,-12],[0,-22],[-18,16],[18,16],[0,0]]){
-  const px=azBase.x+dx,py=azBase.y+dy;
-  if(!walkable(m,px,py))continue;
-  let score=-Math.hypot(dx+30,dy-6);
-  for(const e of m.exits||[])score-=Math.max(0,44-Math.hypot(px-e.x,py-e.y))*2;
-  score-=Math.max(0,30-Math.hypot(px-w.x,py-w.y))*2;
-  if(score>bestScore){bestScore=score;az={x:px,y:py};}
- }
+ const az=azureSpot(m,w,trail[0]||w);
  azurePos=az;
  [[az,1],[w,0]].sort((a,b)=>a[0].y-b[0].y).forEach(([p,ally])=>{
   // cuanto más al fondo, más pequeño; coordenadas a píxel entero para que
   // el sprite no tiemble ni se parta al moverse
-  const lift=Math.max(0,1-Math.hypot(p.x-760,p.y-528)/110)*18, h=Math.round((34+p.y*.032)*k),x=Math.round((p.x-ox)*k)+(ally?Math.round(-30*k):0),y=Math.round((p.y-oy-lift)*k)+(ally?Math.round(6*k):0); // Azure camina al lado, sin fusionarse con Nero
+  const lift=Math.max(0,1-Math.hypot(p.x-760,p.y-528)/110)*18, h=Math.round((34+p.y*.032)*k),x=Math.round((p.x-ox)*k),y=Math.round((p.y-oy-lift)*k); // v124: sin offset extra; azureSpot ya da el sitio exacto de Azure
   c.fillStyle="#0008";c.beginPath();c.ellipse(x,y,Math.round(h*.28),Math.round(h*.09),0,0,7);c.fill();
   if(typeof art!=="undefined"&&art.naturalWidth){
    // Sprite entero, nunca troceado: la hoja no tiene frames de caminar.

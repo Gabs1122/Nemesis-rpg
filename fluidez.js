@@ -181,6 +181,42 @@ depth2.textContent = `
 `;
 document.head.append(depth2);
 
+// v124: centro X de la cabeza visible de un sprite ya limpio. La caja
+// completa del cuerpo incluye cola, alas o arma y desplazaba el nombre
+// de la cabeza (v123). Se mide la franja superior (20% del alto visible,
+// alfa>16): centroide del grupo denso de columnas. Devuelve fracciones
+// [centroCabezaX, arriba, centroCabezaX, abajo] para anclar el nombre.
+function headBox(px, W, H){
+  let x0=W, y0=H, x1=0, y1=0;
+  for(let yy=0; yy<H; yy+=2) for(let xx=0; xx<W; xx+=2)
+    if(px[(yy*W+xx)*4+3] > 16){
+      if(xx<x0)x0=xx; if(xx>x1)x1=xx;
+      if(yy<y0)y0=yy; if(yy>y1)y1=yy;
+    }
+  if(x1<=x0) return null;
+  const bandTop = y0, bandBot = y0 + (y1-y0)*.2, cols = new Float64Array(W);
+  // Columnas enteras: muestrear x de 2 en 2 dejaba las impares a cero,
+  // el grupo denso se rompía en columnas sueltas y el centro caía en el
+  // borde oeste de la cabeza (etiqueta desplazada al noroeste).
+  for(let yy=bandTop; yy<=bandBot; yy+=2)
+    for(let xx=x0; xx<=x1; xx++)
+      if(px[(yy*W+xx)*4+3] > 16) cols[xx] += 2;
+  const rows = Math.max(1, (bandBot-bandTop)/2), need = rows*.25;
+  let best=null, s=null;
+  for(let xx=0; xx<=W; xx++){
+    const on = xx<W && cols[xx] > need;
+    if(on && s===null) s=xx;
+    if(!on && s!==null){
+      let mass=0, mom=0;
+      for(let q=s; q<xx; q++){ mass+=cols[q]; mom+=q*cols[q]; }
+      if(!best || mass>best[2]) best=[s, xx-1, mass, mom];
+      s=null;
+    }
+  }
+  const hx = best && best[2] ? best[3]/best[2] : (x0+x1)/2;
+  return [hx/W, y0/H, hx/W, y1/H];
+}
+
 // Jefes con su sprite en el mapa, sin fondo negro y nombre encima.
 // Solo se dibuja el jefe que está en pantalla: antes la etiqueta de un jefe
 // lejano se pegaba al borde superior, bajo el HUD, y se veían nombres de
@@ -284,15 +320,12 @@ document.head.append(depth2);
               }
               g.putImageData(d, 0, 0);
             }
-            // v123: caja visible del sprite ya limpio, para anclar el
-            // nombre a la cabeza real y no al borde de la celda (las
-            // hojas traen transparente arriba y el nombre flotaba).
-            let x0=W,y0=H,x1=0,y1=0;
-            for(let yy=0;yy<H;yy+=2)for(let xx=0;xx<W;xx+=2)
-              if(px[(yy*W+xx)*4+3]>16){
-                if(xx<x0)x0=xx;if(xx>x1)x1=xx;
-                if(yy<y0)y0=yy;if(yy>y1)y1=yy;}
-            if(x1>x0)cc._bbox=[x0/W,y0/H,x1/W,y1/H];
+            // v124: centro de la cabeza visible del sprite ya limpio
+            // (headBox), no la caja del cuerpo entero: cola/alas/arma
+            // desplazaban el nombre. Las hojas traen transparente
+            // arriba y el nombre flotaba lejos de la cabeza.
+            const hb = headBox(px, W, H);
+            if(hb) cc._bbox = hb;
           }catch(e){}
           cache[b.id] = cc;
         };
