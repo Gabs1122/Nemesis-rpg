@@ -54,7 +54,17 @@ document.body.append(win);
 // Cada etiqueta se apunta aquí y la siguiente busca hueco sin solapar,
 // entera en pantalla y fuera del HUD superior y de los botones A/B.
 let labelBoxes=[];
-function labelReset(){labelBoxes=[];}
+let labelQueue=[];
+function labelReset(){labelBoxes=[];labelQueue=[];}
+// v122: las etiquetas se encolan y se pintan al final del frame (tras el
+// primer plano de copas/tejados de tiles.js), para que ninguna copa ni
+// tejado tape un nombre. El hueco se reserva al encolar, en orden.
+function queueLabel(fn){labelQueue.push(fn);}
+function flushLabels(){const q=labelQueue;labelQueue=[];for(const fn of q)fn();}
+// ¿Cabe esta caja sin pisar otra etiqueta ya reservada? Si no cabe, la
+// etiqueta se omite en vez de desplazarse lejos de su sprite (v122).
+function labelFree(cx,cy,halfW,halfH,k){
+ return !labelBoxes.some(p=>Math.abs(p[0]-cx)<p[2]+halfW+2*k&&Math.abs(p[1]-cy)<p[3]+halfH+2*k);}
 function labelFont(c,text,base,k){
  let px=base*k;c.font=`bold ${px}px serif`;
  const max=cv.width*.94;
@@ -67,10 +77,10 @@ function placeLabel(cx,cy,halfW,halfH,k,top,bottom){
  const clampY=y=>Math.max(top,Math.min(bottom,y));
  const free=(x,y)=>!labelBoxes.some(p=>Math.abs(p[0]-x)<p[2]+halfW+2*k&&Math.abs(p[1]-y)<p[3]+halfH+2*k);
  const step=halfH*2+6*k;let best=null;
- for(const dy of[0,step,-step,2*step,-2*step,3*step,-3*step,4*step,-4*step,5*step,-5*step,6*step,-6*step]){
+ for(const dy of[0,step,-step,2*step,-2*step]){ // v122: nunca lejos de su sitio
   const y=clampY(cy+dy);if(free(cx,y)){best=[cx,y];break;}
  }
- if(!best)for(const dx of[halfW+24*k,-halfW-24*k,2*halfW+48*k,-2*halfW-48*k]){
+ if(!best)for(const dx of[halfW+24*k,-halfW-24*k]){
   for(const dy of[0,step,-step,2*step,-2*step]){
    const x=Math.max(minX,Math.min(maxX,cx+dx)),y=clampY(cy+dy);
    if(free(x,y)){best=[x,y];break;}
@@ -94,8 +104,9 @@ const uiDraw=draw;draw=function(){
   const wide=c.measureText(label).width+14*k;
   // Cartel entero en pantalla, fuera del HUD y sin pisar otra etiqueta.
   const[px,py]=placeLabel((x-ox)*k,(y-oy-34)*k,wide/2,12*k,k,78*k,cv.height-78*k);
-  c.fillStyle="#101a60ee";c.fillRect(px-wide/2,py-12*k,wide,24*k);c.strokeStyle="#fff";c.lineWidth=2*k;c.strokeRect(px-wide/2,py-12*k,wide,24*k);
-  c.fillStyle="#ffe08a";c.fillText(label,px,py);
+  queueLabel(()=>{labelFont(c,label,15,k);c.textAlign="center";c.textBaseline="middle";
+   c.fillStyle="#101a60ee";c.fillRect(px-wide/2,py-12*k,wide,24*k);c.strokeStyle="#fff";c.lineWidth=2*k;c.strokeRect(px-wide/2,py-12*k,wide,24*k);
+   c.fillStyle="#ffe08a";c.fillText(label,px,py);});
  }
 };
 drawMap=draw;

@@ -914,3 +914,22 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   terrenos (adoquín/hierba/agua menos rectos) y manchas en el agua
   que rompen la repetición del tile. Solo dibujo; colisión,
   rejillas, NPC, cofres y misiones intactos.
+- v122: etiquetas de una sola vez y en su sitio. Causa de las
+  desplazadas: placeLabel buscaba hueco hasta 6 escalones y los jefes
+  no tenían límite de cercanía; además tiles.js pintaba el primer
+  plano DESPUÉS de los nombres y tapaba algunos. Ahora: vecinos solo
+  a <200 y jefes solo a <280 de Nero, nombre centrado sobre el sprite
+  sin desplazar (si pisa otra etiqueta, no cabe entero o cae bajo el
+  HUD, se omite; el más cercano manda), cola de etiquetas pintada tras
+  el primer plano, placeLabel con desplazamiento máximo de 2
+  escalones (carteles de salida), jefe vencido con alfa .82 (la Araña
+  quedaba solo-etiqueta con .4). Puerto Lunaria: costuras con dientes
+  pixelados de ambos terrenos + fleco doble, volteo determinista del
+  suelo, manchas/olas/grietas que cruzan tiles (agua/adoquín/hierba
+  sin damero), tablones y sombra del muelle; rejilla: muelle unido a
+  la orilla oeste (fila 12, cols 13-19 de tablones) y tejado de la
+  Posada entero (roca de la rejilla -> tejado); Lavandera a la orilla
+  oeste (168,312), ya no pegada a la casa con la etiqueta en el
+  tejado. Bosque sin cambios de rejilla. Pendiente: playtest del
+  agente principal y veredicto de Nero en móvil; no extender a otras
+  zonas hasta comprobar el piloto.

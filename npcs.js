@@ -52,15 +52,22 @@ const npcDraw=draw;draw=function(){
  // v119: el nombre solo cerca de Nero; con todos los vecinos en
  // pantalla las etiquetas se desplazaban y quedaban a los pies o
  // lejos del sprite. Cerca, quedan centradas sobre la cabeza.
- for(const n of vis){
-  if(Math.hypot(n.a-(w.x-ox)*k,n.b-(w.y-oy)*k)>200*k)continue;
+ // v122: nombre solo cerca de Nero (<200 del mundo), centrado de verdad
+ // sobre el sprite y sin desplazarlo buscando hueco: si pisaría otra
+ // etiqueta, si no cabe entero en pantalla o si caería bajo el HUD, se
+ // omite. El más cercano manda. Se pinta tras el primer plano (cola).
+ const near=vis.filter(n=>Math.hypot(n.a-(w.x-ox)*k,n.b-(w.y-oy)*k)<=200*k)
+  .sort((p,q)=>Math.hypot(p.a-(w.x-ox)*k,p.b-(w.y-oy)*k)-Math.hypot(q.a-(w.x-ox)*k,q.b-(w.y-oy)*k));
+ for(const n of near){
   labelFont(c,n.name,10,k);
   const nw=c.measureText(n.name).width/2+6*k;
-  let want=n.b-n.h-6*k;
-  if(want<78*k)want=n.b+16*k; // arriba viven objetivo y Menú: bajo los pies
-  const[tx,ty]=placeLabel(n.a,want,nw,7*k,k,78*k,cv.height-78*k);
-  c.fillStyle="#0009";c.fillRect(tx-nw,ty-10*k,nw*2,14*k);
-  c.fillStyle="#fff";c.fillText(n.name,tx,ty);
+  const tx=n.a,ty=n.b-n.h-6*k;
+  if(tx-nw<2*k||tx+nw>cv.width-2*k||ty<84*k||ty>cv.height-70*k)continue;
+  if(!labelFree(tx,ty,nw,7*k,k))continue;
+  labelBoxes.push([tx,ty,nw,7*k]);
+  queueLabel(()=>{labelFont(c,n.name,10,k);c.textAlign="center";c.textBaseline="alphabetic";
+   c.fillStyle="#0009";c.fillRect(tx-nw,ty-10*k,nw*2,14*k);
+   c.fillStyle="#fff";c.fillText(n.name,tx,ty);});
  }
 };
 drawMap=draw;npcArt.onload=draw;

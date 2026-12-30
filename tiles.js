@@ -17,6 +17,7 @@
  "T.ppppppppppppp==ppppppppp.T",
  "T..A...A.......~~.TTTT.....T",
  "TTTTpTTTTTTTTTTTTTpTTTTTpTTT"];
+ // v122: tejado de la Posada entero y muelle unido a la orilla oeste.
  const VILLAGE=[
  "TTpTTTTTTTTTTTTTTTTTTpTTTTTT",
  "T.....T........T.....p.....T",
@@ -28,9 +29,9 @@
  "T.p...fPPlpPPPPPPb...p.....T",
  "T.p.RRRPPPpPPWPPPP..RRRR...T",
  "T.p.HDHPPPpPPPPPPP..HHDH...T",
- "T.pT...RbRRPPPPPlP...pb...TT",
+ "T.pT...RRRRPPPPPlP...pb...TT",
  "T.p....HHHDPPPPPPP==.p..pppp",
- "T.p###......~==~~~==.......T",
+ "T.p###......~=======.......T",
  "~~~~~~~~~~~~~~~~~~==~~~~~~~~",
  "~~~~~~~~~~~~~~~~~~==~~~~~~~~",
  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~"];
@@ -2095,7 +2096,13 @@
   const ground=["grass","dirt","cobble","water","forestfloor","stone","ash","floor","sand"].includes(name);
   let ox=0,oy=0,sw=128;
   if(ground){sw=96;ox=(i*37+j*17+(name==="water"?frame*16:0))%32;oy=(i*19+j*29)%32;}
-  c.drawImage(img,sx+ox,sy+oy,sw,sw,x,y,TS,TS);
+  // v122: volteo determinista por posición del suelo (adoquín/hierba/agua
+  // dejaban de leerse en damero repetido); edificios/árboles sin voltear.
+  if(ground&&(hash(i,j,51)>.5||hash(i,j,52)>.5)){
+   c.save();c.translate(x+TS/2,y+TS/2);
+   c.scale(hash(i,j,51)>.5?-1:1,hash(i,j,52)>.5?-1:1);
+   c.drawImage(img,sx+ox,sy+oy,sw,sw,-TS/2,-TS/2,TS,TS);c.restore();
+  }else c.drawImage(img,sx+ox,sy+oy,sw,sw,x,y,TS,TS);
   
   if(ch==="W"){c.drawImage(img,sx+18,sy+18,92,92,x-7,y-9,TS+14,TS+14);}
   if(ch==="a"){c.fillStyle="rgba(150,220,255,.9)";c.beginPath();c.moveTo(x+24,y+4);c.lineTo(x+32,y+18);c.lineTo(x+24,y+30);c.lineTo(x+16,y+18);c.closePath();c.fill();}
@@ -2128,11 +2135,30 @@
    for(const[di,dj]of[[1,0],[0,1]]){
     const m=nameAt(i+di,j+dj);if(!m||m===n||!GROUND.has(m))continue;
     const fm=(zone!=="village"&&m==="grass")?"floor":m;
-    const wide=zone==="village"?1.7:1; // v121: Puerto, bordes menos rectos
-    if(di){fringe(c,x+TS,y+3,x+TS,y+TS-3,fm,i*31+j*7,wide);
-     if(wide>1)fringe(c,x+TS,y+3,x+TS,y+TS-3,n,i*13+j*29,1.25);}
-    else{fringe(c,x+3,y+TS,x+TS-3,y+TS,fm,i*17+j*41,wide);
-     if(wide>1)fringe(c,x+3,y+TS,x+TS-3,y+TS,n,i*19+j*23,1.25);}
+    if(zone==="village"&&n!=="bridge"&&m!=="bridge"){
+     // v122 Puerto: franja ancha de ambos terrenos con dientes pixelados
+     // irregulares (hasta ~22px a cada lado) + fleco de los dos terrenos.
+     // La costura deja de ser la recta del tile; solo dibujo.
+     const shore=(n==="water"||m==="water");
+     const TEETH={grass:["#37913c","#2c7a34","#4da653"],cobble:["#6d7b96","#5d6b86","#8292ad"],
+      water:["#1d5fa8","#18548f","#2a72b8"],dirt:["#9a6a3b","#86603a","#b07c46"]};
+     for(let s=0;s<12;s++){
+      const hA=hash(i*7+s,j*13,61),hB=hash(i*11+s,j*17,62);
+      const dA=hA<.25?0:3+hA*13,dB=hB<.25?0:3+hB*13;
+      const cA=shore&&n!=="water"?"#cbb27f":(TEETH[n]||PAL[n]||PAL.grass)[s%3];
+      const cB=shore&&m!=="water"?"#cbb27f":(TEETH[m]||PAL[m]||PAL.grass)[(s+1)%3];
+      c.globalAlpha=.62;
+      if(di){c.fillStyle=cA;c.fillRect(x+TS,y+s*4,dA,4);
+       c.fillStyle=cB;c.fillRect(x+TS-dB,y+s*4,dB,4);}
+      else{c.fillStyle=cA;c.fillRect(x+s*4,y+TS,4,dA);
+       c.fillStyle=cB;c.fillRect(x+s*4,y+TS-dB,4,dB);}
+      c.globalAlpha=1;}
+     if(di){fringe(c,x+TS,y+2,x+TS,y+TS-2,fm,i*31+j*7,2.3);
+      fringe(c,x+TS,y+2,x+TS,y+TS-2,n,i*13+j*29,1.9);}
+     else{fringe(c,x+2,y+TS,x+TS-2,y+TS,fm,i*17+j*41,2.3);
+      fringe(c,x+2,y+TS,x+TS-2,y+TS,n,i*19+j*23,1.9);}
+    }else if(di)fringe(c,x+TS,y+3,x+TS,y+TS-3,fm,i*31+j*7,1);
+    else fringe(c,x+3,y+TS,x+TS-3,y+TS,fm,i*17+j*41,1);
     // espuma donde el agua toca tierra
     if(n==="water"||m==="water"){
      c.fillStyle="rgba(230,248,255,.85)";
@@ -2155,7 +2181,29 @@
      c.beginPath();c.ellipse(wx,wy,9+hash(i,j,s)*8,4+hash(j,i,s)*3,0,0,7);c.fill();}
     for(let s=0;s<4;s++)px(c,x+4+hash(i,j,40+s)*40,y+4+hash(j,i,40+s)*40,3,"rgba(220,248,255,.5)");}
    else if(n==="cobble"||n==="stone"){
-    for(let s=0;s<4;s++)px(c,x+6+hash(i,j,s)*36,y+6+hash(j,i,s)*36,2,"#0000002b");}}
+    for(let s=0;s<4;s++)px(c,x+6+hash(i,j,s)*36,y+6+hash(j,i,s)*36,2,"#0000002b");
+    if(zone==="village"){ // v122: manchas y grietas que cruzan el tile
+     for(let s=0;s<2;s++){c.fillStyle=s?"rgba(30,40,60,.13)":"rgba(210,225,245,.10)";
+      c.beginPath();c.ellipse(x+hash(i,j,70+s)*TS,y+hash(j,i,70+s)*TS,
+       16+hash(i,j,s)*18,9+hash(j,i,s)*10,hash(i,j,s+3),0,7);c.fill();}
+     c.strokeStyle="rgba(20,28,44,.35)";c.lineWidth=2;c.beginPath();
+     let cx2=x+hash(i,j,75)*TS,cy2=y+hash(j,i,75)*TS;c.moveTo(cx2,cy2);
+     for(let s=0;s<3;s++){cx2+=(hash(i,j,76+s)-.5)*30;cy2+=(hash(j,i,76+s)-.5)*22;c.lineTo(cx2,cy2);}
+     c.stroke();}}
+   if(zone==="village"&&n==="water"){ // v122: olas por posición, no por tile
+    for(let s=0;s<5;s++){const wx=x-8+hash(i,j,80+s)*56,wy=y+4+hash(j,i,80+s)*42;
+     c.fillStyle=s%2?"rgba(190,235,255,.38)":"rgba(8,36,84,.30)";
+     c.fillRect(wx,wy,10+hash(i,j,s)*18,3);c.fillRect(wx+4,wy+3,7+hash(j,i,s)*10,2);}}
+   if(zone==="village"&&(n==="grass"||n==="floor")){ // manchas que cruzan tiles
+    for(let s=0;s<2;s++){c.fillStyle=s?"rgba(18,64,28,.16)":"rgba(150,220,120,.12)";
+     c.beginPath();c.ellipse(x+hash(i,j,85+s)*TS,y+hash(j,i,85+s)*TS,
+      18+hash(i,j,s)*20,10+hash(j,i,s)*11,hash(i,j,s+5),0,7);c.fill();}}
+   if(zone==="village"&&n==="bridge"){ // tablones del muelle/puente + sombra al agua
+    c.fillStyle="rgba(40,22,10,.45)";
+    for(let s=0;s<4;s++)c.fillRect(x,y+6+s*12+(hash(i,j,s)*4|0),TS,2);
+    c.fillStyle="rgba(255,220,170,.18)";c.fillRect(x,y+2,TS,3);
+    if(nameAt(i,j+1)==="water"){c.fillStyle="rgba(6,24,52,.35)";c.fillRect(x,y+TS,TS,7);}
+    if(nameAt(i+1,j)==="water"){c.fillStyle="rgba(6,24,52,.28)";c.fillRect(x+TS,y,6,TS);}}}
   // 3) Sombras de contacto y bases integradas
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
    const ch=grid[j][i],x=i*TS,y=j*TS;
@@ -2292,8 +2340,11 @@
    if(s[0]==="altar"){s[1]=456;s[2]=84;}
    else[s[1],s[2]]=snap("forest",s[1],s[2]);}
  // Recolectora vivía donde ahora está el tejado de la Posada.
- if(typeof NPCS!=="undefined")for(const n of NPCS)
+ if(typeof NPCS!=="undefined")for(const n of NPCS){
    if(n[2]==="village"&&n[1]==="Recolectora de moras"){n[3]=320;n[4]=500;}
+   // v122: la Lavandera caía en la fachada y el snap la dejaba pegada a
+   // la casa, con la etiqueta sobre el tejado; va a la orilla oeste.
+   if(n[2]==="village"&&n[1]==="Lavandera"){n[3]=168;n[4]=312;}}
  if(typeof EXITS!=="undefined"&&EXITS.forest)
    EXITS.forest.push([466,168,"▲ Santuario"]);
  const w=state.w;
@@ -2310,7 +2361,7 @@
  draw=function(){
   prevDraw118();
   const w=state.w,m=MAPS[w.map];
-  if(!m||!m.tileGrid||!m.tileFg)return;
+  if(!m||!m.tileGrid||!m.tileFg){flushLabels();return;}
   const c=cv.getContext("2d"),k=cv.width/vw;
   const ox=Math.max(0,Math.min(1344-vw,w.x-vw/2));
   const oy=Math.max(0,Math.min(756-vh,w.y-vh/2));
@@ -2332,6 +2383,7 @@
    c.restore();
   }
   c.imageSmoothingEnabled=true;
+  flushLabels(); // v122: nombres encima de copas/tejados, nunca tapados
  };
  drawMap=draw;
  // Jefes del piloto en suelo firme y visible (v118): la Araña caía

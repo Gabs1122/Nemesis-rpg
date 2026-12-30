@@ -289,25 +289,30 @@ document.head.append(depth2);
       }
       if(!im.width) continue;
       c.save();
-      if(defeated) c.globalAlpha = .4; // ya vencido: discreto, sin reclamar pelea
+      if(defeated) c.globalAlpha = .82; // v122: vencido pero visible (la Araña quedaba solo-etiqueta con .4)
       c.fillStyle = "#0007";
       c.beginPath(); c.ellipse(a, bb, h*.3, h*.09, 0, 0, 7); c.fill();
       c.drawImage(im, a - h/2, bb - h, h, h);
       c.restore();
+      // v122: como los vecinos, el nombre solo cerca de Nero y centrado
+      // sobre el sprite, sin desplazarlo buscando hueco (Kappa quedaba
+      // desplazado en su puente); si no cabe entero o pisa otra etiqueta,
+      // se omite. El sprite se ve de lejos; el nombre, al acercarse.
+      if(Math.hypot(b.x - w.x, b.y - w.y) > 280) continue;
       const locked = !defeated && typeof bossUnlocked === "function" && !bossUnlocked(b);
       const label = (defeated ? "✓ " : locked ? "🔒 " : "⚔ ") + b.name;
       c.textAlign = "center"; c.textBaseline = "alphabetic";
       labelFont(c, label, 11, k);
       const nw = c.measureText(label).width/2 + 10*k; // margen: el glifo ⚔ mide más al pintar
-      // Nombre encima del sprite, entero, fuera del HUD y sin pisar
-      // carteles ni nombres de NPC (registro compartido de ui.js, v95).
-      // Si arriba no cabe, va bajo los pies del jefe.
-      let want = bb - h - 8*k;
-      if(want < 78*k) want = bb + 18*k;
-      const [tx, ty] = placeLabel(a, want, nw, 8*k, k, 78*k, cv.height - 78*k);
-      c.fillStyle = "#000a"; c.fillRect(tx - nw, ty - 11*k, nw*2, 15*k);
-      c.fillStyle = defeated ? "#b9d9a8" : "#ffe9a8";
-      c.fillText(label, tx, ty);
+      const tx = a, ty = bb - h - 8*k;
+      if(tx - nw < 2*k || tx + nw > cv.width - 2*k || ty < 84*k || ty > cv.height - 70*k) continue;
+      if(!labelFree(tx, ty, nw, 8*k, k)) continue;
+      labelBoxes.push([tx, ty, nw, 8*k]);
+      queueLabel(() => { labelFont(c, label, 11, k);
+        c.textAlign = "center"; c.textBaseline = "alphabetic";
+        c.fillStyle = "#000a"; c.fillRect(tx - nw, ty - 11*k, nw*2, 15*k);
+        c.fillStyle = defeated ? "#b9d9a8" : "#ffe9a8";
+        c.fillText(label, tx, ty); });
     }
   };
   drawMap = draw;
