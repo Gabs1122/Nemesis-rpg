@@ -2293,12 +2293,25 @@
   // mucho más barata que ruido por píxel en el móvil).
   const BW=Math.ceil(W/4),BH=Math.ceil(H/4);
   const warpX=new Float32Array(BW*BH),warpY=new Float32Array(BW*BH);
+  // v132: en el Bosque las formas seguían rectangulares/damero
+  // (playtest v131: estanques y parches). Solo dibujo, solo Bosque:
+  // deformación mayor, transición más redonda, borde entre terrenos
+  // moteado (dither de píxel, nítido) en vez de corte recto, moteado
+  // amplio de luz sobre los parches y orilla de arena de ancho
+  // irregular. La guarda visual=colisión de v127 sigue mandando: el
+  // agua nunca se dibuja sobre casilla transitable. Puerto intacto.
+  const forest=zone!=="village";
+  const warpA=forest?20:14,warpB=forest?11:8;
+  const mottle=new Float32Array(BW*BH),shoreN=new Float32Array(BW*BH);
   const w90x=noiseGrid(11,90),w30x=noiseGrid(12,30);
   const w90y=noiseGrid(21,90),w30y=noiseGrid(22,30);
+  const motG=noiseGrid(31,150),shoreG=noiseGrid(41,36);
   for(let by=0;by<BH;by++)for(let bx=0;bx<BW;bx++){
    const x=bx*4+2,y=by*4+2;
-   warpX[by*BW+bx]=(noiseAt(w90x,x,y)-.5)*14+(noiseAt(w30x,x,y)-.5)*8;
-   warpY[by*BW+bx]=(noiseAt(w90y,x,y)-.5)*14+(noiseAt(w30y,x,y)-.5)*8;}
+   warpX[by*BW+bx]=(noiseAt(w90x,x,y)-.5)*warpA+(noiseAt(w30x,x,y)-.5)*warpB;
+   warpY[by*BW+bx]=(noiseAt(w90y,x,y)-.5)*warpA+(noiseAt(w30y,x,y)-.5)*warpB;
+   mottle[by*BW+bx]=noiseAt(motG,x,y);
+   shoreN[by*BW+bx]=noiseAt(shoreG,x,y);}
   const img=c.createImageData(W,H),data=img.data;
   // Lista de píxeles de agua para el fotograma 1 sin recalcular el campo.
   const waterList=frame===0?{idx:new Int32Array(W*H),tx:new Float32Array(W*H),
@@ -2311,8 +2324,11 @@
     const i0=Math.floor(u),j0=Math.floor(v);
     // Transición afilada: esquinas redondeadas ~8px, caminos de una
     // casilla sin estrangular y rectas largas onduladas por el ruido.
-    let fx=(u-i0-.5)*2.15+.5;fx=fx<0?0:fx>1?1:fx;
-    let fy=(v-j0-.5)*2.15+.5;fy=fy<0?0:fy>1?1:fy;
+    // v132: en el Bosque algo más suave (1.95) para esquinas de
+    // estanque/parche más redondas; el moteado de borde hace el resto.
+    const sharp=forest?1.95:2.15;
+    let fx=(u-i0-.5)*sharp+.5;fx=fx<0?0:fx>1?1:fx;
+    let fy=(v-j0-.5)*sharp+.5;fy=fy<0?0:fy>1?1:fy;
     const ia=i0<0?0:i0>GW-1?GW-1:i0,ib=i0+1<0?0:i0+1>GW-1?GW-1:i0+1;
     const ja=j0<0?0:j0>GH-1?GH-1:j0,jb=j0+1<0?0:j0+1>GH-1?GH-1:j0+1;
     // Pesos de las 4 esquinas (centros vecinos), desenrollados.
@@ -2333,20 +2349,42 @@
      // agua nunca invade la casilla transitable (v124) y la playa se
      // lee continua a lo largo de río/muelle, sin dientes cuadrados.
      sandW=Math.pow(Math.max(0,1-Math.abs(wWater-.48)/.38),1.3)*1.25;
+     // v132: ancho de orilla irregular en el Bosque (la banda uniforme
+     // dibujaba el rectángulo del estanque); ruido continuo de 36px.
+     if(forest)sandW*=.45+shoreN[warpRow+Math.floor(x/4)]*1.25;
      if(wWater<.55){ // empuja el agua dentro de su casilla
       if(t0===waterIdx)w0*=.55;else if(t1===waterIdx)w1*=.55;
       else if(t2===waterIdx)w2*=.55;else if(t3===waterIdx)w3*=.55;}}
-    let top=t0,topW=w0+pBias[t0],secondW=-1e9;
+    let top=t0,topW=w0+pBias[t0],secondW=-1e9,second=-1;
     if(t1>=0){const w=w1+pBias[t1];
-     if(w>topW){secondW=topW;topW=w;top=t1;}else if(w>secondW)secondW=w;}
+     if(w>topW){secondW=topW;second=top;topW=w;top=t1;}
+     else if(w>secondW){secondW=w;second=t1;}}
     if(t2>=0){const w=w2+pBias[t2];
-     if(w>topW){secondW=topW;topW=w;top=t2;}else if(w>secondW)secondW=w;}
+     if(w>topW){secondW=topW;second=top;topW=w;top=t2;}
+     else if(w>secondW){secondW=w;second=t2;}}
     if(t3>=0){const w=w3+pBias[t3];
-     if(w>topW){secondW=topW;topW=w;top=t3;}else if(w>secondW)secondW=w;}
+     if(w>topW){secondW=topW;second=top;topW=w;top=t3;}
+     else if(w>secondW){secondW=w;second=t3;}}
     if(sandW>0){
      if(top===sandIdx)topW+=sandW;
-     else if(sandW>topW){secondW=topW;topW=sandW;top=sandIdx;}
-     else if(sandW>secondW)secondW=sandW;}
+     else if(sandW>topW){secondW=topW;second=top;topW=sandW;top=sandIdx;}
+     else if(sandW>secondW){secondW=sandW;second=sandIdx;}}
+    // v132: borde moteado en el Bosque. Donde dos terrenos casi
+    // empatan, parte de los píxeles (bloques de 2px, hash 0..0.5)
+    // toman el segundo terreno: la frontera deja de ser una recta de
+    // casilla y se lee como orilla/mata orgánica, sin suavizar.
+    // Nunca con agua ni puente: la guarda de abajo sigue intacta.
+    if(forest&&second>=0&&top!==waterIdx&&second!==waterIdx
+       &&top!==bridgeIdx&&second!==bridgeIdx){
+     const diff0=topW-secondW;
+     if(diff0<.17&&hash(Math.floor(x/2),Math.floor(y/2),77)*2
+        <(.17-diff0)*3.2)top=second;}
+    // v132: borde del agua erosionado a motas de arena dentro de la
+    // propia casilla de agua (la guarda de abajo lo permite: arena
+    // sobre agua sí, tierra no). El estanque pierde el marco recto.
+    if(forest&&top===waterIdx&&sandIdx>=0&&wWater<.82
+       &&hash(Math.floor(x/2),Math.floor(y/2),78)*2<(.82-wWater)*1.15)
+     top=sandIdx;
     const isBridge=bridgeIdx>=0&&bridgeMask[cellRow+Math.floor(x/TS)];
     if(isBridge)top=bridgeIdx; // tablón recto continuo sobre el agua
      // v127: guarda visual=colisión con la deformación mayor: el
@@ -2376,6 +2414,11 @@
     const diff=isBridge?1:topW-secondW;
     const edge=diff>=.16?0:1-diff/.16;
     let factor=1-edge*.22;
+    // v132: moteado amplio en el Bosque (claros y sombra de copa de
+    // ~150px cruzando casillas): los parches dejan de ser planos
+    // uniformes con borde rectangular.
+    if(forest&&!isBridge)
+     factor*=.88+mottle[warpRow+Math.floor(x/4)]*.26;
     if(edge>.55&&hash(Math.floor(x/3),Math.floor(y/3),41)>.72)factor*=.78;
     r*=factor;g*=factor;b*=factor;
     let foam=0;
@@ -2539,7 +2582,19 @@
      for(let s=0;s<3;s++){const t=.25+s*.25;
       const bx=di?x+(di>0?TS-3:3):x+TS*t,by=dj?y+(dj>0?TS-3:3):y+TS*t;
       c.beginPath();c.moveTo(bx,by);
-      c.lineTo(bx+(hash(i+s,j,234)-.5)*6,by-9-hash(j,i+s,234)*5);c.stroke();}}}
+      c.lineTo(bx+(hash(i+s,j,234)-.5)*6,by-9-hash(j,i+s,234)*5);c.stroke();}
+     // v132: piedras de orilla desfasadas en el Bosque, cruzando el
+     // borde agua/arena: el estanque deja de leerse como rectángulo
+     // con marco uniforme. Solo dibujo.
+     if(zone!=="village"&&hash(i*5+di,j*5+dj,251)>.27){
+      for(let s=0;s<3;s++){const t=.14+s*.32+hash(i+s,j,252)*.3;
+       const bx=(di?x+(di>0?TS-2:2):x+TS*t)+(hash(i,j+s,255)-.25)*7,
+        by=(dj?y+(dj>0?TS-2:2):y+TS*t)+(hash(j,i+s,255)-.25)*7;
+       const r=2.5+hash(j,i+s,253)*5;
+       c.fillStyle="rgba(82,88,84,.95)";c.beginPath();
+       c.ellipse(bx,by,r,r*.62,hash(i,j+s,254)*.8,0,7);c.fill();
+       c.fillStyle="rgba(150,158,150,.75)";c.beginPath();
+       c.ellipse(bx-r*.25,by-r*.2,r*.45,r*.26,0,0,7);c.fill();}}}}
    if(n==="dirt"||n==="cobble"){ // matas que cruzan el borde del camino
     for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){
      const nn=nameAt(i+di,j+dj);
@@ -2765,6 +2820,17 @@
       [x-16,y],[x+16,y],[x-16,y+16],[x+16,y+16]]){
      const i=Math.floor(px/TS),j=Math.floor(py/TS);
      if(i>=0&&j>=0&&i<GW&&j<GH&&"TN".includes(g[j][i]))return false;}
+   // v132: borde este/oeste de tejado (playtest v131: Nero entero
+   // sobre el borde este de la Posada subiendo desde el sur). El
+   // margen lateral de 16px dejaba los pies a 4px del tejado y el
+   // sprite (~38px de ancho) se dibujaba sobre las tejas, sin primer
+   // plano que lo tapara porque el tejado quedaba al norte/oeste.
+   // Junto a tejado (R/C, no fachada: la puerta sigue accesible) se
+   // guardan 28px laterales, también en diagonal sur. La calle
+   // trasera (detrás Posada y=452) y la puerta (504,600) no cambian.
+   for(const[px,py]of[[x-28,y],[x+28,y],[x-28,y+16],[x+28,y+16]]){
+     const i=Math.floor(px/TS),j=Math.floor(py/TS);
+     if(i>=0&&j>=0&&i<GW&&j<GH&&"RC".includes(g[j][i]))return false;}
    return true;};
  const prevWalkable=walkable;
  walkable=function(m,x,y){
@@ -2817,7 +2883,12 @@
    if(n[2]==="village"&&n[1]==="Lavandera"){n[3]=168;n[4]=312;}
    // v130: el ala este de su casa le dejaba dentro del margen norte
    // del tejado nuevo; el Vendedor sube a la calle de su puerta.
-   if(n[2]==="village"&&n[1]==="Vendedor de mapas"){n[3]=940;n[4]=356;}}
+   // v132: en (940,356) seguía entero sobre el borde norte del
+   // tejado SE (playtest v131): los pies quedaban dentro del alero
+   // dibujado (desde y=338) y a los NPC no les tapa el primer plano.
+   // Va a la calle norte de la casa (940,318), suelo firme, lejos de
+   // puertas y de otros vecinos; diálogo intacto.
+   if(n[2]==="village"&&n[1]==="Vendedor de mapas"){n[3]=940;n[4]=318;}}
  if(typeof EXITS!=="undefined"&&EXITS.forest)
    EXITS.forest.push([466,168,"▲ Santuario"]);
  // v125: llegadas a Puerto en suelo firme y legible, nunca sobre tejado.

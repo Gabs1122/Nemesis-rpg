@@ -714,6 +714,56 @@ loop = function(now){
   requestAnimationFrame(loop);
 };
 // Indicadores de salida/objetivo fuera de vista y marcas zodiacales ordenadas.
+// v132: hueco para el indicador de borde. Prueba candidatos cerca del
+// borde (subir/bajar y apartarse hacia el centro) y exige: entero en
+// pantalla, fuera del HUD, sin pisar etiqueta ni sprite, sin caer
+// sobre tejado/copa (incluido el alero al norte del tejado) y fuera
+// de la zona de los botones A/B (abajo a la derecha, en píxeles CSS
+// reales). Si ninguno vale devuelve null y el indicador se omite ese
+// frame en vez de pintarse sobre un tejado o junto al botón A
+// («Bosque de Jade» sobre la casa sureste, playtest v131).
+function edgeLabelSpot(m, ox, oy, sx, sy, half, k){
+  const wantY = Math.max(98 * k, Math.min(cv.height - 78 * k, sy + 20 * k));
+  const rect = cv.getBoundingClientRect ? cv.getBoundingClientRect() : null;
+  const abX = rect && rect.width ? cv.width - 176 * cv.width / rect.width
+    : cv.width - 150 * k;
+  const abY = rect && rect.height ? cv.height - 142 * cv.height / rect.height
+    : cv.height - 112 * k;
+  const overTall = (cx2, cy2) => {
+    if (!m.tileGrid) return false;
+    for (let a = -1; a <= 1; a += .5) for (let b = -1; b <= 1; b++) {
+      const wx = ox + (cx2 + a * half) / k, wy = oy + (cy2 + b * 21 * k) / k;
+      for (const dy of [0, 42]) {
+        const i = Math.floor(wx / 48), j = Math.floor((wy + dy) / 48);
+        if (i < 0 || j < 0 || i >= 28 || j >= 16) continue;
+        const ch = m.tileGrid[j][i];
+        if ("RCHTN".includes(ch)) return true; // dy=42: alero/copa al sur
+      }
+    }
+    return false;
+  };
+  const baseX = Math.max(half + 3 * k, Math.min(cv.width - half - 3 * k, sx));
+  const baseY = Math.max(85 * k, Math.min(cv.height - 112 * k, wantY - 13 * k));
+  const toward = sx > cv.width / 2 ? -1 : 1;
+  const cands = [];
+  for (let up = 0; up <= 9; up++) for (let side = 0; side <= 5; side++)
+    cands.push([side * 44 * k, -up * 26 * k, up * 26 + side * 52]);
+  for (let down = 1; down <= 5; down++) for (let side = 0; side <= 5; side++)
+    cands.push([side * 44 * k, down * 26 * k, down * 26 + side * 52 + 8]);
+  cands.sort((a, b) => a[2] - b[2]);
+  for (const [dxc, dyc] of cands) {
+    const cx2 = baseX + toward * dxc, cy2 = baseY + dyc;
+    if (cx2 - half < 2 * k || cx2 + half > cv.width - 2 * k) continue;
+    if (cy2 < 85 * k || cy2 > cv.height - 112 * k) continue;
+    if (cx2 + half > abX && cy2 + 21 * k > abY) continue; // botones A/B
+    if (!labelFree(cx2, cy2, half, 21 * k, k)) continue;
+    if (labelHitsSprite(cx2, cy2, half, 21 * k, k)) continue;
+    if (overTall(cx2, cy2)) continue;
+    labelBoxes.push([cx2, cy2, half, 21 * k]);
+    return [cx2, cy2];
+  }
+  return null;
+}
 const zodPrevDraw = draw;
 draw = function(){
   const hidden = [];
@@ -756,9 +806,9 @@ draw = function(){
     // nombre de vecinos como Guardia del clan o Mendiga sabia.
     labelFont(c, p.label, 13, k);
     const half = Math.max(c.measureText(p.label).width / 2 + 6 * k, 16 * k);
-    const wantY = Math.max(98 * k, Math.min(cv.height - 78 * k, sy + 20 * k));
-    const [cx, mid] = placeLabel(sx, wantY - 13 * k, half, 21 * k, k,
-      85 * k, cv.height - 112 * k); // v131: lejos del boton A
+    const placedEdge = edgeLabelSpot(m, ox, oy, sx, sy, half, k);
+    if (!placedEdge) continue; // sin hueco fuera de tejados/A: se omite
+    const [cx, mid] = placedEdge;
     const ly = mid + 13 * k;
     const cy = ly - 20 * k;
     const angle = Math.atan2(sy - cy, sx - cx);

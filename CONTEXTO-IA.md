@@ -1194,3 +1194,29 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   puerta/estela lejos en suelo firme a 31px. Honesto: tejados aún
   rectangulares y repetidos, plaza rectángulo mordido; no FF
   cerrado. No extender zonas aún; pendiente veredicto Nero móvil.
+- v132 (LOCAL, sin subir): indicador de borde (zodiaco.js
+  edgeLabelSpot) prueba candidatos y exige fuera de tejado/copa/
+  alero, sprites, HUD y zona A/B; si no cabe se omite («Bosque de
+  Jade» ya no cae sobre la casa sureste junto al botón A; barrido
+  vertical Jade 162 colocados/0 sucios). Vendedor de mapas a la
+  calle norte de su casa (940,318), suelo firme sin alero (antes
+  entero sobre el borde del tejado SE). Margen lateral de tejado
+  28px en tileWalk (tiles.js, solo R/C: puerta y calle trasera
+  intactas): borde este Posada (580/596,500) no pisables, subida
+  x=612 libre, detrás y=452 y puerta (504,600) caminables. Azure
+  (world.js azureFollow): camina hacia su hueco con paso por tiempo
+  y colisión por ejes, sin saltos salvo zona/cinemática/>150px;
+  hueco nunca delante (veto 240), penaliza quedar tras alero/copa y
+  alejarse >64px. Formas Bosque solo dibujo (groundField/polish):
+  deformación 20/11, transición 1.95, borde entre terrenos moteado,
+  agua erosionada a arena en su casilla, orilla irregular, moteado
+  amplio y piedras de orilla; rejilla/colisión intactas, agua sobre
+  transitable 0 en preview. Auditoría v132: sintaxis 38 JS OK,
+  carga 0 fallos, BFS 295/253, rutas píxel 19/19 y 20/20, 0
+  entidades mal, barrido 4px 0 pies tejado/copa, pressA
+  Bosque<->Puerto/Sol/Posada/moras OK, viaje rápido Puerto
+  (180,120). Honesto: preview v132 el Bosque mejora en bordes/
+  orillas pero estanques y caminos siguen en parte rectangulares y
+  las filas de árboles rectas; no FF cerrado. Pendiente: subir (1
+  tarjeta), playtest exacto del padre y veredicto Nero móvil. No
+  extender zonas aún.

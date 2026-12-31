@@ -14,6 +14,7 @@ function size(){const a=(window.innerWidth||400)/(window.innerHeight||800);vh=a<
 size();cv.style.touchAction="none";
 let face=1,dir=null,target=null,walked=0,trail=[],last=0,saved=0;
 let azurePos=null; // v123: dónde se dibuja Azure este frame (tiles.js lo usa para el primer plano)
+let azureMap=null,azureT=0; // v132: seguimiento suavizado (zona y reloj)
 // v124: hueco donde se dibuja Azure. Candidatos transitables alrededor de
 // la estela; veto duro a menos de 42px de una salida/puerta (al salir de
 // la Posada tapaba la puerta) y lejos de Nero. Si ninguno vale, la estela
@@ -30,19 +31,33 @@ function azureSpot(m,w,azBase){
  // v131: si la estela quedo lejos (atasco en paso estrecho/arboles),
  // Azure alcanza a Nero en vez de quedarse rezagada o aparecer lejos.
  if(Math.hypot(azBase.x-w.x,azBase.y-w.y)>150||!walkable(m,azBase.x,azBase.y))azBase=w;
+ // v132: tras un alero/poste Azure se leía recortada/mancha
+ // (playtest v131). Si el hueco queda justo al norte de tejado/copa,
+ // el primer plano le tapará las piernas: se penaliza para preferir
+ // un hueco lateral legible cuando lo hay (detrás de la Posada todos
+ // quedan tras el alero y sigue valiendo el de siempre).
+ const occluded=(px,py)=>{
+  if(!m.tileGrid)return false;
+  const i=Math.floor(px/48),j=Math.floor((py+40)/48);
+  return i>=0&&j>=0&&i<28&&j<16&&"RCHTN".includes(m.tileGrid[j][i]);};
  let az=null,bestScore=-1e9;
- for(const[dx,dy]of[[-30,6],[30,6],[0,22],[-36,-14],[36,-14],[0,-24],[-20,18],[20,18],[-48,10],[48,10],[0,36],[-48,-20],[48,-20]]){
+ for(const[dx,dy]of[[-30,6],[30,6],[0,22],[-36,-14],[36,-14],[0,-24],[-20,18],[20,18],[-48,10],[48,10],[0,36],[-48,-20],[48,-20],[-24,4],[24,4],[0,16],[-18,-12],[18,-12],[-40,22],[40,22]]){
   const px=azBase.x+dx,py=azBase.y+dy;
   if(!walkable(m,px,py))continue;
   if(blocked(px,py))continue;
-  let score=-Math.hypot(dx+30,dy-6);
+  let score=-Math.hypot(dx+30,dy-6)*.6;
   if(dy>8&&Math.abs(dx)<28)score-=30; // no justo debajo de Nero en una salida
-  score-=Math.max(0,34-Math.hypot(px-w.x,py-w.y))*2;
-  // v131: nunca justo delante en la direccion de marcha (bloqueaba
-  // pasos estrechos); detras o al lado si.
+  const distW=Math.hypot(px-w.x,py-w.y);
+  score-=Math.max(0,34-distW)*2;
+  // v131/v132: nunca justo delante en la direccion de marcha
+  // (bloqueaba el avance oeste tras la Posada); detras o al lado si.
+  // Veto casi duro: solo gana un hueco delante si no hay otro.
   if(dir){const fx=px-w.x,fy=py-w.y,along=fx*dir[0]+fy*dir[1],side=Math.abs(fx*dir[1]-fy*dir[0]);
-   if(along>16&&side<32)score-=90;}
-  score-=Math.max(0,Math.hypot(px-w.x,py-w.y)-90);
+   if(along>12&&side<34)score-=240;}
+  // v132: menos rezago en pasos estrechos: penaliza alejarse de Nero
+  // desde 64px (antes 90) y prefiere huecos legibles sin alero encima.
+  score-=Math.max(0,distW-64)*1.3;
+  if(occluded(px,py))score-=26;
   if(score>bestScore){bestScore=score;az={x:px,y:py};}
  }
  if(az)return az;
@@ -53,10 +68,35 @@ function azureSpot(m,w,azBase){
   const px=w.x+Math.cos(q/16*6.283)*r,py=w.y+Math.sin(q/16*6.283)*r;
   if(!walkable(m,px,py)||blocked(px,py))continue;
   let score=-r;
-  if(dir&&(px-w.x)*dir[0]+(py-w.y)*dir[1]>16)score-=90; // v131: no delante
+  if(dir&&(px-w.x)*dir[0]+(py-w.y)*dir[1]>12)score-=240; // v132: no delante
+  if(occluded(px,py))score-=26;
   if(score>ringScore){ringScore=score;ring={x:Math.round(px),y:Math.round(py)};}}
  if(ring)return ring;
  return azBase;
+}
+// v132: Azure camina hacia su hueco en vez de saltar a él cada frame
+// (se rezagaba en pasos estrechos y aparecía recortada tras el alero
+// o un poste). Paso limitado por tiempo, algo más rápido que Nero y
+// más rápido cuanto más lejos queda, con colisión por ejes: nunca
+// pisa suelo no caminable ni bloquea al jugador (no hay colisión con
+// ella y el hueco elegido nunca va delante). Solo alcanza de golpe
+// en los casos ya existentes: cambio de zona, cinemática o hueco a
+// más de 150px (estela perdida). Devuelve la posición a dibujar.
+function azureFollow(m,w,desired,dtMs){
+ const cine=typeof cineActive!=="undefined"&&cineActive;
+ if(!azurePos||azureMap!==w.map||cine
+    ||Math.hypot(desired.x-azurePos.x,desired.y-azurePos.y)>150){
+  azurePos={x:desired.x,y:desired.y};azureMap=w.map;return azurePos;}
+ const dx=desired.x-azurePos.x,dy=desired.y-azurePos.y;
+ const dist=Math.hypot(dx,dy);
+ if(dist<1)return azurePos;
+ const dt=Math.max(0,Math.min(50,dtMs||16));
+ const step=Math.min(dist,dt*(.21+dist*.0016));
+ const mx=dx/dist*step,my=dy/dist*step;
+ // Ejes por separado: desliza junto a muros/copas sin atravesarlos.
+ if(walkable(m,azurePos.x+mx,azurePos.y))azurePos.x+=mx;
+ if(walkable(m,azurePos.x,azurePos.y+my))azurePos.y+=my;
+ return azurePos;
 }
 function draw(){
  if(state.pos===null){state.w={...HOME};delete state.pos;trail=[];}
@@ -71,8 +111,10 @@ function draw(){
  // puerta de la Posada al salir. Ahora se elige el hueco transitable
  // más parecido al de siempre, lejos de salidas/puertas y de Nero; si
  // ninguno vale, se queda en la estela (suelo que Nero ya pisó).
- const az=azureSpot(m,w,trail[0]||w);
- azurePos=az;
+ const azDesired=azureSpot(m,w,trail[0]||w);
+ const nowMs=typeof performance!=="undefined"?performance.now():0;
+ const az=azureFollow(m,w,azDesired,azureT?nowMs-azureT:16);
+ azureT=nowMs;
  [[az,1],[w,0]].sort((a,b)=>a[0].y-b[0].y).forEach(([p,ally])=>{
   // cuanto más al fondo, más pequeño; coordenadas a píxel entero para que
   // el sprite no tiemble ni se parta al moverse
