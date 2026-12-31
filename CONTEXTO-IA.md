@@ -1174,3 +1174,23 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   etiquetas sobre sprites, borde norte casa NO, detrás/delante
   Posada y copas, formas) y veredicto de Nero en móvil; no
   extender zonas aún.
+- v131: alero de tejado 34->46px en base y primer plano (tiles.js,
+  recorte fg 54px, cumbrera/chimenea desplazadas): detrás de la
+  Posada los pies (máx. y=452) quedan 18px tras el alero (desde 434)
+  y las piernas se tapan; delante de la puerta entero. Tinte de
+  tejado por edificio y espuma curva/postes en la orilla del puerto
+  (solo dibujo). Etiquetas destino ancladas a su poste/puerta
+  (ui.js placeLabel anchored: solo pasos verticales junto al poste,
+  si no cabe se omite ese frame en vez de caer sobre tejados lejos;
+  reserva inferior 108px lejos del botón A; indicador de borde
+  zodiaco.js reserva 112px). Azure (world.js azureSpot): si la
+  estela queda lejos (>150px) o no caminable, alcanza a Nero; nunca
+  justo delante en la dirección de marcha (bloqueaba pasos
+  estrechos); anillo de reserva puntuado, no el primero. Auditoría
+  v131: sintaxis OK, BFS Bosque 295/Puerto 253, rutas píxel 19/19 y
+  20/20, 0 entidades mal, 0 pies sobre tejado/copa, pressA
+  Bosque<->Puerto/Sol/Posada/moras OK, carteles anclados sin pisar
+  sprite (omitidos si Nero está pegado a la salida norte), Azure
+  puerta/estela lejos en suelo firme a 31px. Honesto: tejados aún
+  rectangulares y repetidos, plaza rectángulo mordido; no FF
+  cerrado. No extender zonas aún; pendiente veredicto Nero móvil.

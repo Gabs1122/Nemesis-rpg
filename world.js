@@ -27,6 +27,9 @@ function azureSpot(m,w,azBase){
  const blocked=(px,py)=>(m.exits||[]).some(e=>
   Math.hypot(px-e.x,py-e.y)<54 ||
   (e.to==="inn"&&Math.abs(px-e.x)<36&&py>e.y-12&&py<e.y+76));
+ // v131: si la estela quedo lejos (atasco en paso estrecho/arboles),
+ // Azure alcanza a Nero en vez de quedarse rezagada o aparecer lejos.
+ if(Math.hypot(azBase.x-w.x,azBase.y-w.y)>150||!walkable(m,azBase.x,azBase.y))azBase=w;
  let az=null,bestScore=-1e9;
  for(const[dx,dy]of[[-30,6],[30,6],[0,22],[-36,-14],[36,-14],[0,-24],[-20,18],[20,18],[-48,10],[48,10],[0,36],[-48,-20],[48,-20]]){
   const px=azBase.x+dx,py=azBase.y+dy;
@@ -35,16 +38,24 @@ function azureSpot(m,w,azBase){
   let score=-Math.hypot(dx+30,dy-6);
   if(dy>8&&Math.abs(dx)<28)score-=30; // no justo debajo de Nero en una salida
   score-=Math.max(0,34-Math.hypot(px-w.x,py-w.y))*2;
+  // v131: nunca justo delante en la direccion de marcha (bloqueaba
+  // pasos estrechos); detras o al lado si.
+  if(dir){const fx=px-w.x,fy=py-w.y,along=fx*dir[0]+fy*dir[1],side=Math.abs(fx*dir[1]-fy*dir[0]);
+   if(along>16&&side<32)score-=90;}
+  score-=Math.max(0,Math.hypot(px-w.x,py-w.y)-90);
   if(score>bestScore){bestScore=score;az={x:px,y:py};}
  }
  if(az)return az;
  // Sin hueco cerca (p. ej. estela pegada a una puerta): anillo más ancho
  // alrededor de Nero antes de quedarse en la estela tapando la salida.
+ let ring=null,ringScore=-1e9;
  for(let r=40;r<=104;r+=16)for(let q=0;q<16;q++){
   const px=w.x+Math.cos(q/16*6.283)*r,py=w.y+Math.sin(q/16*6.283)*r;
-  if(!walkable(m,px,py))continue;
-  if(blocked(px,py))continue;
-  return{x:Math.round(px),y:Math.round(py)};}
+  if(!walkable(m,px,py)||blocked(px,py))continue;
+  let score=-r;
+  if(dir&&(px-w.x)*dir[0]+(py-w.y)*dir[1]>16)score-=90; // v131: no delante
+  if(score>ringScore){ringScore=score;ring={x:Math.round(px),y:Math.round(py)};}}
+ if(ring)return ring;
  return azBase;
 }
 function draw(){

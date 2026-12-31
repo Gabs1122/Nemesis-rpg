@@ -758,7 +758,7 @@ draw = function(){
     const half = Math.max(c.measureText(p.label).width / 2 + 6 * k, 16 * k);
     const wantY = Math.max(98 * k, Math.min(cv.height - 78 * k, sy + 20 * k));
     const [cx, mid] = placeLabel(sx, wantY - 13 * k, half, 21 * k, k,
-      85 * k, cv.height - 91 * k);
+      85 * k, cv.height - 112 * k); // v131: lejos del boton A
     const ly = mid + 13 * k;
     const cy = ly - 20 * k;
     const angle = Math.atan2(sy - cy, sx - cx);

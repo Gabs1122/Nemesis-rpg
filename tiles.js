@@ -2149,7 +2149,9 @@
    // tejas. Con 34px el alero empieza en y=110 y tapa las piernas
    // (sprite ~38px de alto: se ve cintura arriba) en base y en primer
    // plano; por delante (fachada) se ve entero. Colisión intacta.
-   c.drawImage(img,sx,sy,128,128,x-2,y-34,TS+4,TS+34);
+   c.drawImage(img,sx,sy,128,128,x-2,y-46,TS+4,TS+46); // v131: alero 46px, tapa piernas detras de la Posada
+   c.fillStyle=hash(Math.floor(i/3),j,301)>.25?"rgba(120,40,30,.10)":"rgba(40,60,140,.10)";
+   c.fillRect(x-2,y-46,TS+4,TS+46); // v131: tinte por edificio, tejados menos repetidos
   }else if("TNW#obuBc".includes(ch)){
    // v125/v126: objetos con fondo opaco cuadrado en el atlas (árbol,
    // pozo, valla, roca, ruina y ahora también baya B y cristal c, que
@@ -2440,14 +2442,14 @@
   const x=i*TS,y=j*TS;
   const north=j>0?grid[j-1][i]:"T";
   if(!"RC".includes(north)){ // cumbrera en el borde norte del tejado
-   c.fillStyle="rgba(38,14,14,.55)";c.fillRect(x-2,y-33,TS+4,4);
-   c.fillStyle="rgba(255,190,130,.28)";c.fillRect(x-2,y-29,TS+4,2);}
+   c.fillStyle="rgba(38,14,14,.55)";c.fillRect(x-2,y-45,TS+4,4);
+   c.fillStyle="rgba(255,190,130,.28)";c.fillRect(x-2,y-41,TS+4,2);}
   if(hash(i,j,201)>.40&&!"RC".includes(north)){ // chimenea de ladrillo
    const cx=x+24+hash(i,j,202)*20;
-   c.fillStyle="#6e3527";c.fillRect(cx,y-30,11,20);
-   c.fillStyle="#8a4a38";c.fillRect(cx,y-30,4,20);
-   c.fillStyle="#3c241e";c.fillRect(cx-2,y-34,15,5);
-   c.fillStyle="#1c1210";c.fillRect(cx+2,y-33,7,3);}}
+   c.fillStyle="#6e3527";c.fillRect(cx,y-42,11,20);
+   c.fillStyle="#8a4a38";c.fillRect(cx,y-42,4,20);
+   c.fillStyle="#3c241e";c.fillRect(cx-2,y-46,15,5);
+   c.fillStyle="#1c1210";c.fillRect(cx+2,y-45,7,3);}}
  function polish(c,grid,zone,frame){
   const nameAt=(i,j)=>(i<0||j<0||i>=GW||j>=GH)?null:tileName(grid[j][i],zone);
   // v126: las transiciones entre suelos ya no se cosen aquí con
@@ -2597,6 +2599,14 @@
    c.moveTo(98,96);c.lineTo(136,96);c.lineTo(136,108);c.lineTo(98,108);
    c.lineTo(88,102);c.closePath();c.fill();
    c.fillStyle="#ffe9a8";c.fillRect(104,100,24,3);
+   // v131: espuma curva y postes en la orilla del puerto (la costa
+   // recta leia como regla): arcos desfasados sobre el agua somera.
+   c.strokeStyle="rgba(220,248,255,.55)";c.lineWidth=2;
+   for(let s2=0;s2<26;s2++){const px2=24+s2*52+hash(s2,7,311)*22,py2=612+Math.sin(s2*1.35)*9+hash(7,s2,312)*10;
+    if(px2>760&&px2<920)continue; // muelle central libre
+    c.beginPath();c.arc(px2,py2,13+hash(s2,9,313)*10,.15,2.9);c.stroke();}
+   c.fillStyle="#4a2f1c";
+   for(const px2 of[96,288,480,1056,1224]){c.fillRect(px2,596,6,26);c.fillStyle="#6e4a2a";c.fillRect(px2,596,6,5);c.fillStyle="#4a2f1c";}
    // v128: poste de la salida norte a Puerto del Sol (228,84), a su
    // este sobre la hierba, con flecha al norte y piedras del sendero
    // que sube desde la calle: la salida se lee sin pisarla.
@@ -2667,7 +2677,9 @@
      c.drawImage(img,sx,sy,128,128,cx-w/2,cy-w/2-6,w,w);
      c.fillStyle=canopyTint(i,j);c.fillRect(cx-w/2,cy-w/2-6,w,w);c.restore();
    }else if(ch==="R"||ch==="C"){
-    c.drawImage(img,sx,sy,128,128,x-2,y-34,TS+4,TS+34); // alero v126: tapa piernas
+    c.drawImage(img,sx,sy,128,128,x-2,y-46,TS+4,TS+46); // alero v131: tapa piernas
+    c.fillStyle=hash(Math.floor(i/3),j,301)>.25?"rgba(120,40,30,.10)":"rgba(40,60,140,.10)";
+    c.fillRect(x-2,y-46,TS+4,TS+46);
     roofExtras(c,grid,i,j,ch); // v130: cumbrera/chimenea también delante
    }else c.drawImage(img,sx,sy,128,128,x,y,TS,TS);
   }
@@ -2884,8 +2896,8 @@
     // Recorte con voladizo al norte: la copa/tejado tapa las piernas.
     // v126: recorte 40px al norte; el de 22px de v125 cortaba el alero
     // y las piernas detrás de la casa quedaban fuera del primer plano.
-    c.drawImage(m.tileFg,i*TS-8,j*TS-40,TS+16,TS+40,
-     (i*TS-8-ox)*k,(j*TS-40-oy)*k,(TS+16)*k,(TS+40)*k);
+    c.drawImage(m.tileFg,i*TS-8,j*TS-54,TS+16,TS+54,
+     (i*TS-8-ox)*k,(j*TS-54-oy)*k,(TS+16)*k,(TS+54)*k); // v131: recorte con alero 46
    }
    c.restore();
   }

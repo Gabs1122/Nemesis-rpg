@@ -102,7 +102,7 @@ function labelFont(c,text,base,k){
  while(px>7*k&&c.measureText(text).width>max){px*=.92;c.font=`bold ${px}px serif`;}
  return px;
 }
-function placeLabel(cx,cy,halfW,halfH,k,top,bottom){
+function placeLabel(cx,cy,halfW,halfH,k,top,bottom,anchored){
  const minX=Math.min(halfW+3*k,cv.width/2),maxX=Math.max(cv.width-halfW-3*k,cv.width/2);
  cx=Math.max(minX,Math.min(maxX,cx));
  const clampY=y=>Math.max(top,Math.min(bottom,y));
@@ -112,9 +112,14 @@ function placeLabel(cx,cy,halfW,halfH,k,top,bottom){
  const free=(x,y)=>labelFree(x,y,halfW,halfH,k)
   &&!labelHitsSprite(x,y,halfW,halfH,k);
  const step=halfH*2+6*k;let best=null;
- for(const dy of[0,-step,step,-2*step,2*step,-3*step,3*step]){
+ // v131: cartel anclado a su poste/puerta: solo un paso arriba/abajo,
+ // nunca desplazado sobre tejados lejos del destino; si no cabe, se
+ // omite este frame en vez de alejarse (playtest v130).
+ const dys=anchored?[0,-step,-2*step,step]:[0,-step,step,-2*step,2*step,-3*step,3*step];
+ for(const dy of dys){
   const y=clampY(cy+dy);if(free(cx,y)){best=[cx,y];break;}
  }
+ if(!best&&anchored)return null;
  if(!best)for(const dx of[halfW+24*k,-halfW-24*k]){
   for(const dy of[0,-step,step,-2*step,2*step,-3*step,3*step]){
    const x=Math.max(minX,Math.min(maxX,cx+dx)),y=clampY(cy+dy);
@@ -143,7 +148,8 @@ const uiDraw=draw;draw=function(){
   // contorno, como el nombre de jefe de v128. Cartel entero en
   // pantalla, fuera del HUD/botones, sin pisar otra etiqueta ni
   // ningún sprite (placeLabel con obstáculos).
-  const[px,py]=placeLabel((x-ox)*k,(y-oy-34)*k,wide/2,9*k,k,84*k,cv.height-84*k);
+  const placed=placeLabel((x-ox)*k,(y-oy-34)*k,wide/2,9*k,k,84*k,cv.height-108*k,true);
+  if(!placed)continue;const[px,py]=placed;
   queueLabel(()=>{labelFont(c,label,13,k);c.textAlign="center";c.textBaseline="middle";
    c.lineWidth=3*k;c.strokeStyle="#000c";c.lineJoin="round";
    c.strokeText(label,px,py);
