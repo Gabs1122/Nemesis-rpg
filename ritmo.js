@@ -140,7 +140,7 @@ function ritmoShowScene(id){
   log(`Capítulo ${n} · ${ch.title}. ${ch.goal}.`, "HISTORIA");
   panel(`<div class="box"><h2>Capítulo ${n} · ${escapeHtml(ch.title)}</h2>`
     + lines.map(([who, text]) => `<p><b>${escapeHtml(who)}:</b> ${escapeHtml(text)}</p>`).join("")
-    + `<p><small>☞ Objetivo: ${escapeHtml(ch.goal)} · Fragmentos de Chronos: `
+    + `<p><small>▶ Objetivo: ${escapeHtml(ch.goal)} · Fragmentos de Chronos: `
     + `${state.quest.fragments.length}/7</small></p></div>`
     + btn("seguir", "▶ Seguir"),
     {seguir:() => { sheet.close(); updateObjective(); }});
@@ -174,8 +174,8 @@ checkQuest = function(){ ritmoCheckQuest(); updateObjective(); setTimeout(ritmoC
 objectiveText = function(){
   const ch = ritmoChapter(), q = currentQuest();
   const frag = `Fragmentos ${state.quest.fragments.length}/7`;
-  if(!ch || !q) return `☽ Historia completada · ${frag} · Aethelia libre`;
-  return `☽ Cap. ${state.quest.step + 1} · ${ch.title} — ${ch.goal}`
+  if(!ch || !q) return `★ Historia completada · ${frag} · Aethelia libre`;
+  return `★ Cap. ${state.quest.step + 1} · ${ch.title} — ${ch.goal}`
     + (q.progress ? ` (${q.progress()})` : "") + ` · ${frag}`
     + ` · Nv. rec. ${QUEST_REC[state.quest.step] || q.rec || "—"}`;
 };
@@ -190,7 +190,7 @@ openJournal = function(view){
   const head = document.createElement("div");
   head.innerHTML = ch
     ? `<p><b>Capítulo ${state.quest.step + 1} de 18 · ${escapeHtml(ch.title)}</b>`
-      + `<br><small>☞ ${escapeHtml(ch.goal)} · Fragmentos de Chronos: `
+      + `<br><small>▶ ${escapeHtml(ch.goal)} · Fragmentos de Chronos: `
       + `${state.quest.fragments.length}/7 · Las secundarias y encargos son libres, `
       + `nunca obligatorios.</small></p>`
     : `<p><b>Historia completada</b><br><small>Fragmentos de Chronos: `
@@ -200,9 +200,9 @@ openJournal = function(view){
 // Puertas suaves: sello con diálogo, sin cerrar zonas visitadas ni crear
 // callejones (siempre se puede volver y explorar lo ya abierto).
 function ritmoSeal(title, lines){
-  panel(`<div class="box"><h2>☽ ${escapeHtml(title)}</h2>`
+  panel(`<div class="box"><h2>★ ${escapeHtml(title)}</h2>`
     + lines.map(([who, text]) => `<p><b>${escapeHtml(who)}:</b> ${escapeHtml(text)}</p>`).join("")
-    + `<p><small>☞ Objetivo actual: ${escapeHtml(ritmoChapter() ? ritmoChapter().goal : "—")}</small></p></div>`
+    + `<p><small>▶ Objetivo actual: ${escapeHtml(ritmoChapter() ? ritmoChapter().goal : "—")}</small></p></div>`
     + btn("volver", "◀ Volver"),
     {volver:() => sheet.close()});
   ritmoPanelKeys();

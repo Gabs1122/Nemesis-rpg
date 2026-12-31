@@ -85,10 +85,10 @@
   `;
   document.head.append(css2);
   const ring = document.createElement("button");
-  ring.id = "ringBtn"; ring.textContent = "◉"; ring.setAttribute("aria-label", "Menú rápido");
-  ring.onclick = () => panel(`<h2>◉ Menú rápido</h2>`
-    + btn("j","▤ Diario y misiones") + btn("i","🎒 Objetos") + btn("s","♙ Estado")
-    + btn("g","☽ Grupo") + btn("m","🗺 Mapa") + btn("a","⚙ Ajustes"),
+  ring.id = "ringBtn"; ring.textContent = "●"; ring.setAttribute("aria-label", "Menú rápido");
+  ring.onclick = () => panel(`<h2>● Menú rápido</h2>`
+    + btn("j","◆ Diario y misiones") + btn("i","● Objetos") + btn("s","▲ Estado")
+    + btn("g","★ Grupo") + btn("m","▶ Mapa") + btn("a","◆ Ajustes"),
     {j:openJournal, i:openItems, s:openStatus, g:openParty, m:openMap, a:openSettings});
   document.body.append(ring);
   setInterval(() => document.body.classList.toggle("in-battle", !!state.inBattle), 300);

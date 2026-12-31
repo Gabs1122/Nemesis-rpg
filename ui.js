@@ -39,7 +39,8 @@ const uiStatus=openStatus;openStatus=function(){
  sheet.append(div);
  div.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;state.st[k]++;state.st.spent++;if(k==="vit"){state.maxHp+=6;state.hp+=6;}render();saveQuiet();openStatus();});
 };
-const menu2=document.createElement("button");menu2.id="menuBtn";menu2.textContent="☰ Menú";document.body.append(menu2);
+const menu2=document.createElement("button");menu2.id="menuBtn";menu2.textContent="◆ Menú"; // v134: antes un glifo de menu que salia □ sin fuente de simbolos
+document.body.append(menu2);
 const row=(img,n,lv,hp,max,extra)=>`<div class="who"><img src="${img}" alt=""><div><b>${n}</b> <small>Nv ${lv}</small>${bar("HP",hp,max,"hp")}${extra}</div></div>`;
 menu2.onclick=()=>panel(`<div class="ff"><div>${row(pic(0,state.heroForm),HERO,state.level,state.hp,state.maxHp,bar("MP",state.essence,maxMp(),"mp")+bar("EXP",state.xp,state.xpNext,""))}${row(azPic(),"Azure",state.azureLevel,state.azureHp,state.azureMaxHp,"")}</div><nav>${btn("i","Objetos")}${btn("s","Estado")}${btn("b","Bestiario")}${btn("g","Guardar")}</nav></div><p class="foot">Oro ${state.gold} · Almas ${state.souls}</p>`,{s:openStatus,i:openItems,b:openBestiary,g:()=>{save();sheet.close();}});
 const win=document.createElement("style");win.textContent=`
@@ -83,12 +84,17 @@ function spriteRects(k){
  const w=state.w,rects=[];
  const ox=Math.max(0,Math.min(1344-vw,w.x-vw/2)),oy=Math.max(0,Math.min(756-vh,w.y-vh/2));
  const hero=(p,name)=>{if(!p)return;const h=(34+p.y*.032)*k;
-  rects.push([(p.x-ox)*k,(p.y-oy)*k-h/2,h*.28,h/2,name]);};
+  // v134: rectangulo algo mas ancho (el sprite visible es .75h): con
+  // .28h el rotulo rozaba el borde del sprite de Nero/Azure.
+  rects.push([(p.x-ox)*k,(p.y-oy)*k-h/2,h*.34,h/2,name]);};
  hero(w,"Nero");
  if(typeof azurePos!=="undefined"&&azurePos)hero(azurePos,"Azure");
  if(typeof NPCS!=="undefined")for(const n of NPCS){
   if(n[2]!==w.map)continue;const h=(42+n[4]*.045)*k,W=h*160/220;
-  rects.push([(n[3]-ox)*k,(n[4]-oy)*k-h/2,W*.32,h/2,n[1]]);}
+  // v134: W*.42 (antes .32): el nombre del Mercader caia sobre las
+  // piernas/yunque del Forjador porque el obstaculo era mas estrecho
+  // que el sprite visible.
+  rects.push([(n[3]-ox)*k,(n[4]-oy)*k-h/2,W*.42,h/2,n[1]]);}
  if(typeof BOSSES!=="undefined")for(const b of BOSSES){
   if(b.zone!==w.map)continue;const h=64*k;
   rects.push([(b.x-ox)*k,(b.y-oy)*k-h/2,h*.36,h/2,b.name]);}

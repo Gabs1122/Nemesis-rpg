@@ -522,7 +522,7 @@ openJournal = function(view){
     div.innerHTML = `<h3>Compañeros temporales</h3>`
       + TEMPORARIES.map(t => {
         const p = state.tempParty[t.id];
-        const st = activeTemporary() && activeTemporary().id === t.id ? "☞"
+        const st = activeTemporary() && activeTemporary().id === t.id ? "▶"
           : p.done ? "✓" : "·";
         return `<p>${st} <b>${escapeHtml(t.name)}</b> <small>${escapeHtml(t.role)} · ${ELEM[t.element].icon} ${ELEM[t.element].n}`
           + `${p.done ? " · ya te acompañó" : p.joined ? " · en el grupo ahora" : " · aparecerá en la historia"}</small></p>`;
@@ -538,7 +538,7 @@ openParty = function(){
   div.innerHTML = `<div class="box"><p><small>Jugables permanentes: Nero, Azure, Yuna, Rurik, Noa, Selene y Kael (7). `
     + `Grupo activo: Nero + Azure + 1 elegible`
     + `${t ? ` + ${escapeHtml(t.name)} (temporal en este tramo)` : ""}.</small></p>`
-    + (t ? `<p>☞ <b>${escapeHtml(t.name)}</b> — ${escapeHtml(t.role)} · ${ELEM[t.element].icon} ${ELEM[t.element].n}`
+    + (t ? `<p>▶ <b>${escapeHtml(t.name)}</b> — ${escapeHtml(t.role)} · ${ELEM[t.element].icon} ${ELEM[t.element].n}`
       + `<br><small>PV ${state.tempParty[t.id].hp}/${state.tempParty[t.id].maxHp} · se marchará al avanzar la historia.</small></p>` : "")
     + `</div>`;
   sheet.append(div);
@@ -555,7 +555,7 @@ openEquipment = function(){
     html += Object.entries(ULTIMATE_WEAPONS).map(([id, w]) =>
       `<p><b>${id === "nero" ? "Nero" : id === "azure" ? "Azure" : COMPANIONS[id].name}</b>: ${escapeHtml(w.name)}`
       + `<br><small>${ELEM[w.element].icon} ${ELEM[w.element].n} · ${escapeHtml(w.desc)}</small></p>`
-      + btn("uw:" + id, weaponEquipped(id) ? `☞ Equipada: ${w.name} (quitar)` : `Equipar: ${w.name}`)).join("");
+      + btn("uw:" + id, weaponEquipped(id) ? `▶ Equipada: ${w.name} (quitar)` : `Equipar: ${w.name}`)).join("");
   }
   div.innerHTML = html;
   sheet.append(div);
@@ -871,7 +871,7 @@ zodUiStyle.textContent = `
  background:#ffffff26!important;outline:2px solid #ffe08a;outline-offset:-2px}
 #sheet button:hover::before,#sheet button:focus::before,
 .battle .menu button:hover::before,.battle .menu button:focus::before{
- content:"☞";position:absolute;left:7px;color:#ffe08a;font-weight:900}
+ content:"▶";position:absolute;left:7px;color:#ffe08a;font-weight:900}
 .battle{display:flex;flex-direction:column;gap:8px}
 .battle .section-heading{order:1}.battle .stage{order:2}
 .battle #partyBox{order:3}.battle .menu{order:4}.battle .combat-log{order:5}
@@ -900,7 +900,7 @@ const zodPrevMenu = menu;
 menu = function(){
   zodPrevMenu();
   for(const b of $("menu").children){
-    if(b.textContent.startsWith("◉ Habilidad")) b.textContent = "◉ Habilidades · Gula";
+    if(b.textContent.startsWith("● Habilidad")) b.textContent = "● Habilidades · Gula";
     else if(b.textContent.startsWith("✚ Objeto")) b.textContent = "✚ Objetos";
     else if(b.textContent.startsWith("⚔ Atacar")) b.textContent = "⚔ Atacar";
     else if(b.textContent.startsWith("↩ Huir")) b.textContent = "↩ Huir";

@@ -128,7 +128,7 @@ document.body.append(objectiveHud);
 function updateObjective(){ objectiveHud.textContent = objectiveText(); }
 function openJournal(){
   const rows = QUESTS.map((q,i) => {
-    const st = state.quest.done[q.id] ? "✓" : i === state.quest.step ? "☞" : "·";
+    const st = state.quest.done[q.id] ? "✓" : i === state.quest.step ? "▶" : "·";
     const detail = i <= state.quest.step ? `<br><small>${escapeHtml(q.desc)}${q.progress && i === state.quest.step ? "<br>" + escapeHtml(q.progress()) : ""}</small>` : "";
     return `<p>${st} <b>${escapeHtml(q.title)}</b>${detail}</p>`;
   }).join("");
@@ -388,8 +388,8 @@ menu2.onclick = () => {
         bar("HP",state.hp,state.maxHp,"hp") + bar("MP",state.essence,maxMp(),"mp") + bar("EXP",state.xp,state.xpNext,""))
     + card(azPic(), "AZURE", "Lobo Espiritual · vínculo " + bondLevel(), state.azureLevel,
         bar("HP",state.azureHp,state.azureMaxHp,"hp"))
-    + `<div class="box"><p>☽ ${escapeHtml(objectiveText().replace(/^☽ /,""))}</p></div>`
-    + `<div class="box cmds">${btn("i","☞ Objetos")}${btn("h","Habilidades")}${btn("e","Equipo")}${btn("s","Estado")}${btn("q","Misiones")}${btn("a","Almas")}${btn("p","Mapa")}${btn("j","Ajustes")}${btn("g","Guardar")}</div>`
+    + `<div class="box"><p>★ ${escapeHtml(objectiveText().replace(/^[☽★] /,""))}</p></div>`
+    + `<div class="box cmds">${btn("i","▶ Objetos")}${btn("h","Habilidades")}${btn("e","Equipo")}${btn("s","Estado")}${btn("q","Misiones")}${btn("a","Almas")}${btn("p","Mapa")}${btn("j","Ajustes")}${btn("g","Guardar")}</div>`
     + `<div class="box foot2"><span>TIEMPO ${clock}</span><span>ORO ${state.gold} G</span></div>`,
     {i:openItems, s:openStatus, a:openBestiary, q:openJournal, j:openSettings,
      g:() => { save(); sheet.close(); },

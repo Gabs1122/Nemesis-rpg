@@ -1264,3 +1264,44 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   rectangular/damero (caminos ortogonales, bordes rectos); no FF
   cerrado. Pendiente: subir (1 tarjeta), playtest exacto del padre y
   veredicto Nero móvil. No extender zonas aún.
+- v134 (LOCAL, sin subir; playtest pendiente): tejados Puerto — la
+  causa raíz era la puerta (D) caminable: Nero se metía en el umbral
+  de las 7 casas con el cuerpo sobre el borde sur del tejado (barrido
+  2px con descuento de primer plano: solape descubierto >150px2 en
+  1154 puntos, máx. 1920). D sólida en tiles.js + diagonales norte
+  junto a tejado (esquinas SE oeste/sureste/Posada, 208-312px2):
+  barrido v134 >150 en 0 puntos, máx. 144 (franja de cabeza junto a
+  alero). Salida Posada restaurada en la puerta (500,540) tras el
+  snap; aviso delante (504,584), detrás (504,452) y llegada (504,600)
+  intactos. Azure (world.js): al girar 180 la estela quedaba delante
+  y venía de frente tapando a Nero; ahora se aparta a un lateral con
+  suelo firme, separación mínima 30px en marcha, empuje de vecinos a
+  40px y salidas a 44px, disco blando en azureFollow (no cruza vecino
+  ni a Nero; rodea si se atasca) y parado hueco legible a 40-58px,
+  no justo al sur tapando ni entre Nero y vecino/salida. Simulación:
+  solape <30px 0 en plaza/muelle/puerta salvo giro (8 frames, mín.
+  24px) y muelle (4, mín. 25); distMinNPC 27-36 salvo Mendiga en la
+  calle y312 (8px al rodearla, rezago máx. 125px); sin teletransporte
+  (salto máx. 13,6). Rótulos: Forjador a (712,500) (a 57px del
+  Mercader los rótulos se pisaban con el sprite del otro), más
+  candidatos junto a la cabeza y obstáculos sprite más anchos
+  (ui.js/npcs.js): Forjador 58/60, Mercader 45/45, Vendedor 38/38 en
+  apaisado y vertical, tejado/HUD/A-B/borde 0 (ausencias a 110px al
+  este del Forjador por tope de vecinos; 1 roce de sprite en vertical
+  en cada uno). Glifos □: barra de capítulo ★/▶ (ritmo.js), Menú ◆
+  (ui.js), menú rápido ●/◆/▲/★/▶ (movimiento.js), cursores de menú ▶
+  (historia/cronicas/maps/zodiaco/cine), sigil/nav ★/▲/●/◆
+  (index.html), ● Habilidad (app/zodiaco); toasts y batalla conservan
+  emoji. Bosque: rejilla redibujada desde formas (caminos en S de
+  ancho variable, estanque-mancha con orilla parcial, río
+  serpenteante con orillas alternas y puente sur en L, masas de
+  árboles con claros, manchas de suelo) + arte suelo con más
+  deformación/esquinas redondas/moteado (solo Bosque); BFS un solo
+  componente 284 (espejos 284), Puerto 246 (puertas sólidas), rutas
+  píxel 20/20 y 20/20, espejos 4/4, 0 entidades mal, pressA
+  Bosque<->Puerto (ambos puntos), Sol, Posada, moras OK, sintaxis 38
+  JS OK, carga 0 fallos. Preview antes/después mirada: formas reales
+  menos rectangulares, pero sigue sin ser FF cerrado (copas en bolas
+  en filas de borde/este, río en pozas con marco de arena, manchas
+  de tierra grandes, NE vacío). Pendiente: subir (1 tarjeta),
+  playtest exacto y veredicto Nero móvil. No extender zonas aún.

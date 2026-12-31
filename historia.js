@@ -249,7 +249,7 @@ ff6.textContent = `
 #sheet button{color:#fff;background:transparent;border:0;border-bottom:1px solid #ffffff2e;
  text-align:left;padding:10px 8px 10px 26px;position:relative;font-size:15px}
 #sheet button:hover,#sheet button:focus{background:#ffffff22;outline:none}
-#sheet button:hover::before,#sheet button:focus::before{content:"☞";position:absolute;left:4px;color:#ffe08a}
+#sheet button:hover::before,#sheet button:focus::before{content:"▶";position:absolute;left:4px;color:#ffe08a}
 #sheet button:disabled{opacity:.45}
 #sheet h2{letter-spacing:1px;color:#ffe9a8}
 #menuBtn,#objectiveHud,#interactHint{background:linear-gradient(180deg,#2b3fa8ee,#0b1448ee);
@@ -258,7 +258,7 @@ ff6.textContent = `
  padding:10px;color:#fff;text-shadow:1px 1px 0 #000}
 .battle .menu button{background:linear-gradient(180deg,#2b3fa8,#101c5c);color:#fff;
  border:2px solid #cfcfe8;border-radius:8px;padding-left:26px;position:relative;text-align:left}
-.battle .menu button:hover::before{content:"☞";position:absolute;left:6px;color:#ffe08a}
+.battle .menu button:hover::before{content:"▶";position:absolute;left:6px;color:#ffe08a}
 .combat-log{background:#0a1038;border:2px solid #cfcfe8;border-radius:8px;color:#fff}
 #partyBox{display:grid;gap:4px;margin:8px 0;padding:8px;background:linear-gradient(180deg,#24368f,#101c5c);
  border:2px solid #cfcfe8;border-radius:8px;font-size:13px}
@@ -276,7 +276,7 @@ document.body.append(ff6);
 // ---------- Diario: principales, secundarias, jefes, elementos ----------
 function journalNav(active){
   return `<div class="box cmds">${[["main","Principales"],["side","Secundarias"],["boss","Jefes"],["elem","Elementos"]]
-    .map(([k, n]) => btn("j:" + k, (k === active ? "☞ " : "") + n)).join("")}</div>`;
+    .map(([k, n]) => btn("j:" + k, (k === active ? "▶ " : "") + n)).join("")}</div>`;
 }
 function openJournal(view){
   view = view || "main";
@@ -285,7 +285,7 @@ function openJournal(view){
   for(const k of ["main","side","boss","elem"]) acts["j:" + k] = () => openJournal(k);
   if(view === "main"){
     const rows = QUESTS.map((q, i) => {
-      const st = state.quest.done[q.id] ? "✓" : i === state.quest.step ? "☞" : "·";
+      const st = state.quest.done[q.id] ? "✓" : i === state.quest.step ? "▶" : "·";
       const detail = i <= state.quest.step
         ? `<br><small>${escapeHtml(q.desc)}<br>Nivel recomendado: ${QUEST_REC[i] || q.rec || "—"}`
           + `${q.progress && i === state.quest.step ? "<br>" + escapeHtml(q.progress()) : ""}</small>` : "";
@@ -298,7 +298,7 @@ function openJournal(view){
   } else if(view === "side"){
     body = SIDE_QUESTS.map(q => {
       const s = state.side[q.id];
-      const st = s && s.done ? "✓" : s ? "☞" : "·";
+      const st = s && s.done ? "✓" : s ? "▶" : "·";
       const canAccept = !s && (state.visited[q.giver] || state.level >= q.rec);
       return `<p>${st} <b>${escapeHtml(q.title)}</b> <small>(${NAMES_M[q.giver]} · Nv. rec. ${q.rec})</small>`
         + `<br><small>${escapeHtml(q.desc)}${s && !s.done ? "<br>Progreso: " + escapeHtml(sideProgress(q)) : ""}</small></p>`
@@ -350,7 +350,7 @@ function openParty(){
         `${c.role} · ${ELEM[c.element].icon} ${ELEM[c.element].n} · vínculo ${p.bond}`,
         p.level, bar("HP", p.hp, p.maxHp, "hp")
         + `<small>EXP ${p.xp}/${xpForLevel(p.level)} · ${c.skill}${p.level >= 15 ? " · " + c.skill2 : ""}</small>`)
-        + btn("tog:" + id, p.active ? `☞ ${c.name} en el grupo activo (quitar)` : `Poner a ${c.name} en el grupo activo`);
+        + btn("tog:" + id, p.active ? `▶ ${c.name} en el grupo activo (quitar)` : `Poner a ${c.name} en el grupo activo`);
       acts["tog:" + id] = () => {
         if(p.active) p.active = false;
         else{
@@ -391,7 +391,7 @@ function openMap(){
   const cells = Object.keys(NAMES_M).map(k => {
     const here = state.w.map === k;
     const label = state.visited[k]
-      ? `${here ? "☞ " : ""}${NAMES_M[k]}<br><small>${zoneRec(k)}</small>`
+      ? `${here ? "▶ " : ""}${NAMES_M[k]}<br><small>${zoneRec(k)}</small>`
       : `???<br><small>sin visitar</small>`;
     if(state.visited[k] && !here) acts["go:" + k] = () => {
       sheet.close();
@@ -453,8 +453,8 @@ menu2.onclick = () => {
   }
   panel(`<div class="box head"><b>MENÚ PRINCIPAL</b><span>${NAMES_M[state.w.map]} · ${zoneRec(state.w.map)}</span></div>`
     + cards
-    + `<div class="box"><p>☽ ${escapeHtml(objectiveText().replace(/^☽ /, ""))}</p></div>`
-    + `<div class="box cmds">${btn("i","☞ Objetos")}${btn("h","Habilidades")}${btn("e","Equipo")}${btn("s","Estado")}`
+    + `<div class="box"><p>★ ${escapeHtml(objectiveText().replace(/^[☽★] /, ""))}</p></div>`
+    + `<div class="box cmds">${btn("i","▶ Objetos")}${btn("h","Habilidades")}${btn("e","Equipo")}${btn("s","Estado")}`
     + `${btn("q","Misiones")}${btn("party","Grupo")}${btn("boss","Jefes")}${btn("a","Almas")}`
     + `${btn("p","Mapa")}${btn("el","Elementos")}${btn("j","Ajustes")}${btn("g","Guardar")}</div>`
     + `<div class="box foot2"><span>TIEMPO ${clock}</span><span>ORO ${state.gold} G</span></div>`,

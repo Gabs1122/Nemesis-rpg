@@ -36,7 +36,7 @@ function menu(){
  else if(!state.enemy.hp)list=[["Volver al mapa",leave]];
  else if(view==="skill")list=[["Gula (15 MP)",gula,state.essence<15],...state.skills.map(s=>[`${s} (10)`,()=>act(()=>{state.essence-=10;hit(30+state.level*3,s);}),state.essence<10]),["Volver",()=>go("main")]];
  else if(view==="item")list=[[`Poción: +40 PV (${state.items.potion})`,()=>act(()=>{state.items.potion--;state.hp=Math.min(state.maxHp,state.hp+40);log("Usas una poción.","OBJETO");}),!state.items.potion],[`Éter: +25 MP (${state.items.ether})`,()=>act(()=>{state.items.ether--;state.essence+=25;log("Usas un éter.","OBJETO");}),!state.items.ether],["Volver",()=>go("main")]];
- else list=[["⚔ Atacar",()=>act(()=>{state.essence+=3;hit(14+state.level*2,"Tu guadaña corta");})],["◉ Habilidad",()=>go("skill")],["✚ Objeto",()=>go("item")],["↩ Huir",()=>{log("Huyes del combate.");leave();}]];
+ else list=[["⚔ Atacar",()=>act(()=>{state.essence+=3;hit(14+state.level*2,"Tu guadaña corta");})],["● Habilidad",()=>go("skill")],["✚ Objeto",()=>go("item")],["↩ Huir",()=>{log("Huyes del combate.");leave();}]];
  $("menu").replaceChildren(...list.map(([text,fn,off])=>{const b=document.createElement("button");b.className="action";b.textContent=text;b.disabled=busy||!!off;b.onclick=fn;return b;}));
 }
 function go(v){view=v;render();}

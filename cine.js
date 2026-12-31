@@ -144,7 +144,7 @@ async function playCine(n, ch, lines){
       if(step.say && !cineSkip) await cineSay(step.say[0], step.say[1]);
       if(step.wait && !cineSkip) await cineWait(step.wait);
     }
-    if(!cineSkip) await cineSay("☞ Objetivo", ch.goal
+    if(!cineSkip) await cineSay("▶ Objetivo", ch.goal
       + ` · Fragmentos de Chronos: ${state.quest.fragments.length}/7`);
   } finally {
     // Restaurar siempre: saltar o terminar nunca deja al jugador atrapado.

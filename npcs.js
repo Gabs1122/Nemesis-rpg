@@ -108,8 +108,13 @@ const npcDraw=draw;draw=function(){
       return true;}}
    return false;};
   let tx=null,ty=null,txRoof=null,tyRoof=null;
-  for(const[dx,dy]of[[0,-4],[0,-20],[-30,-8],[30,-8],[0,14],[-30,10],
-      [30,10],[0,28],[-48,0],[48,0]]){
+  // v134: mas candidatos (diagonales y algo mas lejos) antes de caer
+  // en el de tejado: Forjador/Mercader se tapaban en parte al acercarse
+  // desde el este/sureste porque los limpios chocaban con Nero/Azure/
+  // el otro vecino y solo quedaba el candidato sobre tejado (medido).
+  for(const[dx,dy]of[[0,-4],[0,-20],[-30,-8],[30,-8],[-44,-18],[44,-18],
+      [0,14],[-30,10],[30,10],[-48,0],[48,0],[0,-34],[-44,16],[44,16],
+      [0,28],[-62,-6],[62,-6],[0,-48],[-84,-20],[84,-20],[0,-64]]){
    const cx=hx+dx*k,cy=hy+(dy*k)+drop;
    if(cx-nw<2*k||cx+nw>cv.width-2*k||cy<84*k||cy>cv.height-70*k)continue;
    if(cx+nw>cv.width-150*k&&cy>cv.height-150*k)continue; // zona A/B

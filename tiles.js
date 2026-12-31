@@ -29,23 +29,31 @@
  // oeste con lóbulo al oeste y orilla de arena al este, río que se
  // mete al oeste en la fila 6, caminos con quiebro (norte, este y sur).
  // BFS/entidades/salidas auditados; espejos heredan la rejilla.
+ // v134: rejilla Bosque redibujada desde formas (preview antes/despues
+ // mirada): caminos en S de ancho variable en vez de barras ortogonales,
+ // estanque oeste en mancha con orilla parcial, rio serpenteante con
+ // orillas alternas y puente sur en L, masas de arboles con claros (sin
+ // filas sueltas) y manchas de suelo/ceniza/flores. BFS un solo
+ // componente; salidas/puentes/altar/cofres/jefes/moras en suelo firme
+ // (auditoria v134); espejos heredan la rejilla. Honesto: mejora de
+ // formas, aun no calidad FF cerrada (copas en bolas, rio en pozas).
  const FOREST=[
- "TTTTTNTTTsTTTNTTTTTTTNTTTTTT",
- "T..B....sas..T..N....T..c..T",
- "T.TTT.sssspsTT.T..T.TTTT...T",
- "N.TT.T..p.pp.f..B..T...TT..T",
- "T...p....p.pp~pd~...o...p..T",
- "p...pppfpppp...p==ppppppp..p",
- "T.TT.p.m.p.T..~~d.p...TTp..N",
- "T.N..ppm.pT....d~~u..TTpp..T",
- "TNTTpp~d.p..T..==.T.u..p...T",
- "N...p~dddp....~~dp.sopsp...T",
- "T...~~~ddppp.pppp.mppppppo.T",
- "T..TpT..ppTpfp====...pTpT..N",
- "T..TpTf.pp.TT..==..pf.pTpT.T",
- "T.pppp.ppp.pp.p==ppppppppp.T",
- "T..A.A.p.ppp.p~~d.TTTT.T...T",
- "TTTTpTTTNTTTTTTTTTpTNTT.pTTT"];
+ "TTNTTTTNTsTTNTTTTNTTTTNTTTTT",
+ "T..B....sas..T...T......c..N",
+ "TT..TT.s.s.T.N....TT.TTT...T",
+ "N...T.T..p..T...B.Ts.mT.TT.T",
+ "T.....f.p.....~~...o..mf...T",
+ "ppp.....p..pppp==ppp.....ppp",
+ "TTTppppppppmT..~~.T.ppppp..N",
+ "NN.Tp..~~.pmT..d~~T.Np...T.T",
+ "TT..p.~~~..pm..==u..TTp.TTTT",
+ "T...ps~~~dpm.~~..sm.o..p.TTT",
+ "T.TT.p.~d.pp.d~.Tmm.ffpTmToT",
+ "N..Tp.ff....ppp=~ppp..p.T..N",
+ "T...pppp.ppppp.==.pppp.pp.TT",
+ "Tpppp...p...TTp~~..TT.T..pTT",
+ "T..A.AA.......~~....TTTTT..T",
+ "NTTNpTTTTTNTTTTTTNpTTTTTNpTT"];
  // v122: tejado de la Posada entero y muelle unido a la orilla oeste.
  // v123: el muelle quedaba separado por una casilla de agua (col. 11,
  // fila 12) que se pisaba sin verse tablón: ahora es tablón. En el
@@ -79,7 +87,13 @@
 // Tileset pixel-art original generado para NÉMESIS (v114): atlas 4x4
 // recortado en tiles; sustituye el dibujo procedural plano de v111-v113.
 // Colisión y rejillas intactas: lo que se ve es lo que bloquea.
- const SOLID=new Set("T~HRCWob#NucB".split(""));
+ // v134: la puerta (D) es solida. Era caminable y Nero se metia en el
+// umbral de cada casa (pies dentro de la fila de fachada, cuerpo entero
+// sobre el borde sur del tejado sin primer plano que lo tapara:
+// barrido v134, solape descubierto 1216-1920px2 en las 7 puertas).
+// Delante de la fachada se sigue llegando a la puerta de la Posada
+// (pies y>=580, aviso a 40px de la salida 500,540).
+ const SOLID=new Set("T~HRCWob#NucBD".split(""));
  const ATLAS_SRC="data:image/webp;base64,"+
   "UklGRmBkAQBXRUJQVlA4IFRkAQBQNAOdASoAAgACPlEei0QjoaEaLC8YOAUEtBnO0m6LtMqrAM2+1v2w5Mvb3v/b/4r9svY75N7R"+
   "PiX3z/R/9f/F/M1/X6Ivf/+Z5SvtH9P/6vvN+cX/C/b33T/13/YewV/Uv8B+yXue/9H7y+8H/Bf+L1K/2j/k/uz7xP/i/dP3j/33"+
@@ -2315,7 +2329,7 @@
   // irregular. La guarda visual=colisión de v127 sigue mandando: el
   // agua nunca se dibuja sobre casilla transitable. Puerto intacto.
   const forest=zone!=="village";
-  const warpA=forest?20:14,warpB=forest?11:8;
+  const warpA=forest?26:14,warpB=forest?14:8; // v134: mas curva en el Bosque (preview mirada)
   const mottle=new Float32Array(BW*BH),shoreN=new Float32Array(BW*BH);
   const w90x=noiseGrid(11,90),w30x=noiseGrid(12,30);
   const w90y=noiseGrid(21,90),w30y=noiseGrid(22,30);
@@ -2340,7 +2354,7 @@
     // casilla sin estrangular y rectas largas onduladas por el ruido.
     // v132: en el Bosque algo más suave (1.95) para esquinas de
     // estanque/parche más redondas; el moteado de borde hace el resto.
-    const sharp=forest?1.95:2.15;
+    const sharp=forest?1.8:2.15; // v134: esquinas mas redondas en el Bosque
     let fx=(u-i0-.5)*sharp+.5;fx=fx<0?0:fx>1?1:fx;
     let fy=(v-j0-.5)*sharp+.5;fy=fy<0?0:fy>1?1:fy;
     const ia=i0<0?0:i0>GW-1?GW-1:i0,ib=i0+1<0?0:i0+1>GW-1?GW-1:i0+1;
@@ -2391,8 +2405,8 @@
     if(forest&&second>=0&&top!==waterIdx&&second!==waterIdx
        &&top!==bridgeIdx&&second!==bridgeIdx){
      const diff0=topW-secondW;
-     if(diff0<.17&&hash(Math.floor(x/2),Math.floor(y/2),77)*2
-        <(.17-diff0)*3.2)top=second;}
+     if(diff0<.22&&hash(Math.floor(x/2),Math.floor(y/2),77)*2
+        <(.22-diff0)*2.6)top=second;} // v134: banda moteada mas ancha
     // v132: borde del agua erosionado a motas de arena dentro de la
     // propia casilla de agua (la guarda de abajo lo permite: arena
     // sobre agua sí, tierra no). El estanque pierde el marco recto.
@@ -2432,7 +2446,7 @@
     // ~150px cruzando casillas): los parches dejan de ser planos
     // uniformes con borde rectangular.
     if(forest&&!isBridge)
-     factor*=.88+mottle[warpRow+Math.floor(x/4)]*.26;
+     factor*=.84+mottle[warpRow+Math.floor(x/4)]*.34; // v134: moteado amplio mas marcado
     if(edge>.55&&hash(Math.floor(x/3),Math.floor(y/3),41)>.72)factor*=.78;
     r*=factor;g*=factor;b*=factor;
     let foam=0;
@@ -2842,7 +2856,13 @@
    // Junto a tejado (R/C, no fachada: la puerta sigue accesible) se
    // guardan 28px laterales, también en diagonal sur. La calle
    // trasera (detrás Posada y=452) y la puerta (504,600) no cambian.
-   for(const[px,py]of[[x-28,y],[x+28,y],[x-28,y+16],[x+28,y+16]]){
+   // v134: tambien diagonal norte junto a tejado: en las esquinas SE
+   // de las casas del oeste/sureste y junto a la Posada los pies
+   // quedaban al este/oeste de la fachada con el borde del sprite
+   // sobre la esquina del tejado (solape descubierto 208-312px2).
+   // Solo R/C: la puerta de la Posada y la calle trasera no cambian.
+   for(const[px,py]of[[x-28,y],[x+28,y],[x-28,y+16],[x+28,y+16],
+      [x-28,y-16],[x+28,y-16],[x-28,y-28],[x+28,y-28]]){
      const i=Math.floor(px/TS),j=Math.floor(py/TS);
      if(i>=0&&j>=0&&i<GW&&j<GH&&"RC".includes(g[j][i]))return false;}
    return true;};
@@ -2903,7 +2923,11 @@
    // v133: la fachada este nueva de la Posada (col. 11) le dejaba
    // dentro del muro; va a la plaza al este (632,556), suelo firme.
    if(n[2]==="village"&&n[1]==="Mercader rebelde"){n[3]=632;n[4]=556;}
-   if(n[2]==="village"&&n[1]==="Forjador de almas"){n[3]=675;n[4]=518;}
+   // v134: Forjador algo mas al este/norte (712,500): a 57px del
+   // Mercader sus rotulos (~90px de ancho) se pisaban con el sprite
+   // del otro y el del Mercader caia sobre tejado al acercarse desde
+   // el este/sureste (medido v134). Suelo firme de plaza, dialogo igual.
+   if(n[2]==="village"&&n[1]==="Forjador de almas"){n[3]=712;n[4]=500;}
    // v122: la Lavandera caía en la fachada y el snap la dejaba pegada a
    // la casa, con la etiqueta sobre el tejado; va a la orilla oeste.
    if(n[2]==="village"&&n[1]==="Lavandera"){n[3]=168;n[4]=312;}
@@ -2955,7 +2979,11 @@
   ZONE_INFO.village.entry=[180,120];
  for(const e of MAPS.village.exits||[]){
   if(e.to==="forest"){e.x=60;e.y=120;}
-  if(e.to==="sol"){e.x=228;e.y=84;}}
+  if(e.to==="sol"){e.x=228;e.y=84;}
+  // v134: la salida de la Posada vive en la puerta (500,540), ya no
+  // caminable con D solida: el snap la movia a un lateral. Se restaura
+  // en la puerta; el aviso salta delante de la fachada (radio 46).
+  if(e.to==="inn"){e.x=500;e.y=540;}}
  if(typeof EXITS!=="undefined"&&typeof NAMES_M!=="undefined")
   EXITS.village=(MAPS.village.exits||[]).map(e=>[e.x,e.y,NAMES_M[e.to]||e.to]);
  const w=state.w;

@@ -62,6 +62,20 @@ function azureSpot(m,w,azBase){
   // estrechos) y no apelotonarse con un vecino (Mercader en el paso
   // este de la Posada, playtest v132).
   if(azurePos)score-=Math.hypot(px-azurePos.x,py-azurePos.y)*.22;
+  // v134: parado en paso estrecho Azure se apelotonaba y tapaba a Nero
+  // (plaza, farola del muelle, playtest v133). Hueco legible: a 40-58px,
+  // no justo al sur pegada (se dibuja despues y lo tapa) y nunca entre
+  // Nero y un vecino/salida cercano.
+  if(distW<40)score-=(40-distW)*1.6;
+  if(distW>58)score-=(distW-58)*.8;
+  if(py>w.y+12&&Math.abs(px-w.x)<32)score-=34;
+  const between=(tx,ty)=>{const vx=tx-w.x,vy=ty-w.y,d=Math.hypot(vx,vy);
+   if(d<24||d>110)return false;
+   const t=((px-w.x)*vx+(py-w.y)*vy)/(d*d);
+   return t>.25&&t<.9&&Math.abs((px-w.x)*vy-(py-w.y)*vx)/d<26;};
+  if(typeof NPCS!=="undefined")for(const n of NPCS)
+   if(n[2]===w.map&&between(n[3],n[4]))score-=46;
+  for(const e of m.exits||[])if(between(e.x,e.y))score-=46;
   if(typeof NPCS!=="undefined")for(const n of NPCS)
    if(n[2]===w.map)score-=Math.max(0,34-Math.hypot(px-n[3],py-n[4]))*1.4;
   if(score>bestScore){bestScore=score;az={x:px,y:py};}
@@ -102,10 +116,37 @@ function azureFollow(m,w,desired,dtMs){
  const step=Math.min(dist,dt*Math.min(.85,.34+dist*.005));
  const n=Math.max(1,Math.ceil(step/4));
  const mx=dx/dist*step/n,my=dy/dist*step/n;
+ // v134: no cruzar por encima de un vecino ni de Nero al alcanzar el
+ // objetivo (pasaba a 2-3px de la Lavandera/Nino y se apelotonaba con
+ // Nero al girar). Disco blando: bloquea el eje que acerca mas, pero
+ // deja salir si ya esta dentro; desliza por el otro eje.
+ const disc=(px,py)=>{
+  if(dist>90)return false; // lejos del objetivo: pasar, no quedarse perdida
+  if(Math.hypot(px-w.x,py-w.y)<24
+     &&Math.hypot(px-w.x,py-w.y)<Math.hypot(azurePos.x-w.x,azurePos.y-w.y))
+   return true;
+  if(typeof NPCS!=="undefined")for(const nn of NPCS){
+   if(nn[2]!==w.map)continue;
+   const d=Math.hypot(px-nn[3],py-nn[4]);
+   if(d<26&&d<Math.hypot(azurePos.x-nn[3],azurePos.y-nn[4]))return true;}
+  return false;};
+ const startX=azurePos.x,startY=azurePos.y;
  for(let i=0;i<n;i++){
   // Ejes por separado: desliza junto a muros/copas sin atravesarlos.
-  if(walkable(m,azurePos.x+mx,azurePos.y))azurePos.x+=mx;
-  if(walkable(m,azurePos.x,azurePos.y+my))azurePos.y+=my;
+  if(walkable(m,azurePos.x+mx,azurePos.y)&&!disc(azurePos.x+mx,azurePos.y))azurePos.x+=mx;
+  if(walkable(m,azurePos.x,azurePos.y+my)&&!disc(azurePos.x,azurePos.y+my))azurePos.y+=my;
+ }
+ // v134: si el disco/muro la deja clavada con el objetivo al otro lado
+ // (vecino en mitad de la calle), rodea por el lateral libre en vez de
+ // quedarse atras y luego cruzar por encima del vecino.
+ if(dist>12&&Math.hypot(azurePos.x-startX,azurePos.y-startY)<.1){
+  let best=null,bestD=1e9;
+  for(const[ux,uy]of[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[.7,-.7],[-.7,.7],[-.7,-.7]]){
+   const cx=azurePos.x+ux*5,cy=azurePos.y+uy*5;
+   if(!walkable(m,cx,cy)||disc(cx,cy))continue;
+   const d=Math.hypot(desired.x-cx,desired.y-cy);
+   if(d<bestD){bestD=d;best=[cx,cy];}}
+  if(best){azurePos.x=best[0];azurePos.y=best[1];}
  }
  return azurePos;
 }
@@ -144,12 +185,43 @@ function azureDesired(m,w){
  const cine=typeof cineActive!=="undefined"&&cineActive;
  if(cine||(!dir&&!target))return azureSpot(m,w,{x:px,y:py});
  let desired={x:px,y:py};
- if(typeof NPCS!=="undefined")for(const n of NPCS){
-  if(n[2]!==w.map)continue;
-  const dx=desired.x-n[3],dy=desired.y-n[4],d=Math.hypot(dx,dy);
-  if(d<32&&d>0){
-   const nx=n[3]+dx/d*32,ny=n[4]+dy/d*32;
-   if(walkable(m,nx,ny))desired={x:nx,y:ny};}}
+ // v134: al girar 180 la estela queda DELANTE de Nero y Azure venia de
+ // frente tapandolo/bloqueando el paso estrecho (simulacion v134:
+ // solape <30px en 14-28 frames por giro). Si el objetivo cae delante,
+ // se aparta a un lateral con suelo firme (el lado con mas sitio, con
+ // histeresis hacia donde ya esta) y deja pasar a Nero; sin teletransporte.
+ if(dir){
+  const along=(desired.x-w.x)*dir[0]+(desired.y-w.y)*dir[1];
+  if(along>6){
+   let best=null,bestScore=-1e9;
+   for(const side of[1,-1])for(const off of[36,48,60]){
+    const cx=w.x-dir[1]*side*off-dir[0]*8,cy=w.y+dir[0]*side*off-dir[1]*8;
+    if(!walkable(m,cx,cy))continue;
+    let score=-off;
+    if(azurePos)score-=Math.hypot(cx-azurePos.x,cy-azurePos.y)*.5;
+    if(score>bestScore){bestScore=score;best={x:cx,y:cy};}}
+   if(best)desired=best;
+  }
+  // Separacion minima legible en marcha (arranque/giro: la estela nace
+  // sobre Nero y se apelotonaban).
+  const dx0=desired.x-w.x,dy0=desired.y-w.y,d0=Math.hypot(dx0,dy0);
+  if(d0<30){
+   const bx=d0>4?dx0/d0:-dir[0],by=d0>4?dy0/d0:-dir[1];
+   for(const[ux,uy]of[[bx,by],[-dir[1],dir[0]],[dir[1],-dir[0]],[-dir[0],-dir[1]]]){
+    const cx=w.x+ux*34,cy=w.y+uy*34;
+    if(walkable(m,cx,cy)){desired={x:cx,y:cy};break;}}
+  }
+ }
+ // v134: empuje de vecinos a 40px (antes 32: pasaba a 3-7px de la
+ // Lavandera/Nino en la simulacion) y tambien de salidas/puertas.
+ const push=(tx,ty,r)=>{
+  const dx=desired.x-tx,dy=desired.y-ty,d=Math.hypot(dx,dy);
+  if(d<r&&d>0){
+   const nx=tx+dx/d*r,ny=ty+dy/d*r;
+   if(walkable(m,nx,ny))desired={x:nx,y:ny};}};
+ if(typeof NPCS!=="undefined")for(const n of NPCS)
+  if(n[2]===w.map)push(n[3],n[4],40);
+ for(const e of m.exits||[])push(e.x,e.y,44);
  return desired;
 }
 function draw(){

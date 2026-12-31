@@ -53,7 +53,7 @@ menu2.onclick=()=>{
  panel(`<div class="box head"><b>MENÚ PRINCIPAL</b><span>${NAMES_M[state.w.map]}</span></div>`
  +card(pic(0,state.heroForm),HERO,"Guerrero Sombrío",state.level,bar("HP",state.hp,state.maxHp,"hp")+bar("MP",state.essence,maxMp(),"mp")+bar("EXP",state.xp,state.xpNext,""))
  +card(azPic(),"AZURE","Lobo Espiritual",state.azureLevel,bar("HP",state.azureHp,state.azureMaxHp,"hp"))
- +`<div class="box cmds">${btn("i","☞ Objetos")}${btn("h","Habilidades")}${btn("e","Equipo")}${btn("s","Estado")}${btn("a","Almas")}${btn("p","Mapa")}${btn("g","Guardar")}</div><div class="box foot2"><span>TIEMPO ${clock}</span><span>ORO ${state.gold} G</span></div>`,
+ +`<div class="box cmds">${btn("i","▶ Objetos")}${btn("h","Habilidades")}${btn("e","Equipo")}${btn("s","Estado")}${btn("a","Almas")}${btn("p","Mapa")}${btn("g","Guardar")}</div><div class="box foot2"><span>TIEMPO ${clock}</span><span>ORO ${state.gold} G</span></div>`,
  {i:openItems,s:openStatus,a:openBestiary,g:()=>{save();sheet.close();},
   h:()=>back("Habilidades",["Gula",...state.skills].map(escapeHtml).join("<br>")),
   e:()=>back("Equipo",`Arma: Katana espiritual +${state.weapon}`),
