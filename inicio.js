@@ -50,11 +50,11 @@
   function startMenu(){
     const el = document.createElement("div"); el.id = "inicio";
     const hasSave = !!localStorage.getItem("nemesis-save");
-    el.innerHTML = `<div class="moon">☽</div><h1>NÉMESIS</h1>`
+    el.innerHTML = `<div class="moon">★</div><h1>NÉMESIS</h1>`
       + `<div class="sub">SEGADOR DE ALMAS</div>`
       + (hasSave ? `<button data-a="cont">▶ Continuar</button>` : "")
-      + `<button data-a="new">✦ Nueva partida</button>`
-      + `<button data-a="cine">🎬 Ver cinemática</button>`
+      + `<button data-a="new">★ Nueva partida</button>`
+      + `<button data-a="cine">▶ Ver cinemática</button>`
       + `<small>Un RPG de fantasía oscura hecho con cariño</small>`;
     document.body.append(el);
     el.querySelectorAll("button").forEach(b => b.onclick = () => {
@@ -88,9 +88,9 @@
       const raw = localStorage.getItem(KEY(n));
       let info = "Vacía";
       if(raw){ try{ const s = JSON.parse(raw); info = `Nivel ${s.level||1} · ${s.kills||0} victorias · ${s.souls||0} almas`; }catch(e){} }
-      rows += `<button data-slot="${n}">💾 Ranura ${n} — ${info}</button>`;
+      rows += `<button data-slot="${n}">◆ Ranura ${n} — ${info}</button>`;
     }
-    el.innerHTML = `<div class="moon">☽</div><h1 style="font-size:40px">Partidas</h1>${rows}`
+    el.innerHTML = `<div class="moon">★</div><h1 style="font-size:40px">Partidas</h1>${rows}`
       + `<small>Toca una ranura para jugar en ella</small>`;
     document.body.append(el);
     el.querySelectorAll("button").forEach(b => b.onclick = () => {
@@ -107,7 +107,7 @@
     const menu = document.getElementById("inicio");
     if(menu && !menu.querySelector("[data-slots]")){
       const b = document.createElement("button");
-      b.dataset.slots = "1"; b.textContent = "💾 Ranuras de guardado";
+      b.dataset.slots = "1"; b.textContent = "◆ Ranuras de guardado";
       b.onclick = () => { menu.remove(); openSlots(); };
       menu.append(b);
     }

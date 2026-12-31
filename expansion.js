@@ -22,14 +22,14 @@ if(state.quest && state.quest.fragments && state.quest.fragments.includes(2)) st
 
 // ---------- Elementos y afinidades (8) ----------
 const ELEM = {
-  fuego:{n:"Fuego", icon:"🔥", hue:-35, strong:["hielo","tierra"], skill:"Llama"},
-  hielo:{n:"Hielo", icon:"❄", hue:95, strong:["viento","agua"], skill:"Escarcha"},
-  rayo:{n:"Rayo", icon:"⚡", hue:45, strong:["agua","viento"], skill:"Centella"},
-  tierra:{n:"Tierra", icon:"🪨", hue:25, strong:["rayo","fuego"], skill:"Terremoto"},
-  agua:{n:"Agua", icon:"🌊", hue:150, strong:["fuego","tierra"], skill:"Marea"},
-  viento:{n:"Viento", icon:"🍃", hue:70, strong:["tierra","hielo"], skill:"Vendaval"},
-  luz:{n:"Luz/Luna", icon:"☽", hue:55, strong:["sombra"], skill:"Resplandor lunar"},
-  sombra:{n:"Sombra/Vacío", icon:"🌑", hue:190, strong:["luz"], skill:"Devorar sombras"},
+  fuego:{n:"Fuego", icon:"▲", hue:-35, strong:["hielo","tierra"], skill:"Llama"},
+  hielo:{n:"Hielo", icon:"◆", hue:95, strong:["viento","agua"], skill:"Escarcha"},
+  rayo:{n:"Rayo", icon:"▶", hue:45, strong:["agua","viento"], skill:"Centella"},
+  tierra:{n:"Tierra", icon:"●", hue:25, strong:["rayo","fuego"], skill:"Terremoto"},
+  agua:{n:"Agua", icon:"▼", hue:150, strong:["fuego","tierra"], skill:"Marea"},
+  viento:{n:"Viento", icon:"◀", hue:70, strong:["tierra","hielo"], skill:"Vendaval"},
+  luz:{n:"Luz/Luna", icon:"★", hue:55, strong:["sombra"], skill:"Resplandor lunar"},
+  sombra:{n:"Sombra/Vacío", icon:"✓", hue:190, strong:["luz"], skill:"Devorar sombras"},
 };
 const ELEM_KEYS = Object.keys(ELEM);
 function elemMult(atkEl, defEl){

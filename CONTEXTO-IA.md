@@ -1305,3 +1305,50 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   en filas de borde/este, río en pozas con marco de arena, manchas
   de tierra grandes, NE vacío). Pendiente: subir (1 tarjeta),
   playtest exacto y veredicto Nero móvil. No extender zonas aún.
+- v135 (LOCAL, sin subir; playtest pendiente): tofu restante fuera
+  de la UI principal: ★ Nueva partida/▶ cinemática/◆ ranuras/luna ★
+  (inicio.js), ● Sombra y ★ Luna en Menú/Estado/Habilidades
+  (historia.js), iconos elementales geométricos ▲◆▶●▼◀★✓
+  (expansion.js, se ven en Elementos/Bestiario/Habilidades/Grupo),
+  ★ Cámara del Zodiaco en la barra de objetivo (zodiaco.js), ★ en
+  la intro (movimiento.js) e inventario (index.html). Toasts,
+  batalla, cinemática y objetos/equipo conservan emoji a propósito.
+  Azure (world.js): causa raíz del rezago en Puerto reproducida en
+  simulación (dist 467-589px sin recuperarse): perseguía el objetivo
+  en línea recta con colisión por ejes y si nacía/quedaba al otro
+  lado de una casa se quedaba oscilando contra el muro. Ahora, lejos
+  (>56px) o atascada, sigue ruta BFS por rejilla fina de 24px
+  (centros de 48px quedaban desconectados por los márgenes),
+  evitando vecinos; disco de vecinos siempre activo (antes se
+  apagaba a >90px y cruzaba a 8px); empuje de vecinos con giro si
+  el punto recto cae sobre otro (pasaba a 3px del Huérfano);
+  candidatos de hueco en anillo completo (nace a 44-52px, antes
+  hasta 73 en la plaza). Simulación: plaza E-O máx. 124->80px y
+  distMinNPC 8->26, calle tras Posada se recupera (final 51px) en
+  vez de quedarse a 466, Bosque min 31/máx. 51-55 sin empeorar, sin
+  teletransporte (salto máx. 14,2 en alcance). Acceso norte al
+  Santuario: el paso ya era ancho (x352-640 en y168, aviso desde
+  y220, ruta píxel desde llegada/centro/oeste OK) pero la tierra se
+  acababa en la fila 3 y seguía hierba/piedra entre copas: camino
+  de tierra clara de 3 casillas filas 1-4 cols.8-10 + fila 0 col.9,
+  poste con flecha norte y piedras del sendero (tiles.js, solo
+  transitable->transitable). Bosque arte: copas satélite y masa de
+  sombra de arboleda, troncos al sur, orilla de arena sin marco
+  uniforme y más erosionada, tierra menos invasiva (bias -.03),
+  manchas/sendero de piedra en el NE con piedras erguidas y
+  resplandor en el cristal, bandas de tierra estrechadas. Preview
+  antes/después mirada (v135-preview.png): camino norte claro y
+  masas menos en bolas, pero sigue sin ser FF cerrado (paleta
+  verdosa, bandas de tierra, estanque en parte rectangular, filas
+  en los bordes). Mercader/Mira: el aviso decía Mercader rebelde y
+  el diálogo «Mira» (talk[0] de ui.js); ahora Mercader rebelde, y
+  el Forjador ya no se presenta como Borin. Auditoría v135:
+  sintaxis 38 JS OK, carga 0 fallos apaisado/vertical, BFS Bosque/
+  espejos 284 y Puerto 246 un componente, rutas píxel 20/20 y
+  20/20, espejos 4/4, 0 entidades mal, barrido tejado Puerto >150
+  en 0 (máx. 144), pressA Bosque<->Puerto ambos puntos oeste, Sol
+  ida/vuelta, Posada entra/sale, moras, Santuario (466,168) y
+  desde llegada (466,215), viaje rápido Puerto (180,120), rótulos
+  Forjador 58/60, Mercader 45/45, Vendedor 38/38. Pendiente: subir
+  (1 tarjeta), playtest exacto y veredicto Nero móvil. No extender
+  zonas aún.

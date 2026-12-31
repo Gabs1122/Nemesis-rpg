@@ -569,9 +569,9 @@ const zodPrevObjectiveText = objectiveText;
 objectiveText = function(){
   if(state.w.map === "zodiaco"){
     const next = zodiacBosses().find(b => !state.bossesDone[b.id]);
-    return next ? `☽ Cámara del Zodiaco · Sala ${next.order + 1}/12: ${next.name} · Nv. rec. ${next.level}`
-      : state.zodiac.weapons ? "☽ Cámara del Zodiaco completada"
-      : "☽ Abre la Cámara de armas al fondo (A)";
+    return next ? `★ Cámara del Zodiaco · Sala ${next.order + 1}/12: ${next.name} · Nv. rec. ${next.level}`
+      : state.zodiac.weapons ? "★ Cámara del Zodiaco completada"
+      : "★ Abre la Cámara de armas al fondo (A)";
   }
   return zodPrevObjectiveText();
 };

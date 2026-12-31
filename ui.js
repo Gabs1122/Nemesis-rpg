@@ -183,8 +183,8 @@ for(const[n,x,y,c]of PEOPLE){O(x,y+2,14,"#0006");R(x-10,y-28,20,30,c);O(x,y-36,1
 MAPS.village={img:town.toDataURL(),image:town,r:38,paths:["160,430 1330,430","670,230 670,620"]};
 MAPS.village.seg=MAPS.village.paths.flatMap(p=>{const q=p.split(" ").map(a=>a.split(",").map(Number));return [[q[0],q[1]]];});
 const talk={
- 0:()=>shop("Mira: «¡Pociones frescas!»",[["potion","Poción",30],["ether","Éter",45],["elixir","Elixir",150]]),
- 1:()=>panel(`<h2>Borin, herrero</h2><p>«Puedo templar tu katana.» Oro: ${state.gold}</p>`+btn("u",`Mejorar (+3 fuerza): ${80*(state.weapon+1)} oro`,state.gold<80*(state.weapon+1)),{u:()=>{state.gold-=80*++state.weapon;saveQuiet();talk[1]();}}),
+ 0:()=>shop("Mercader rebelde: «¡Pociones frescas!»",[["potion","Poción",30],["ether","Éter",45],["elixir","Elixir",150]]),
+ 1:()=>panel(`<h2>Forjador de almas</h2><p>«Puedo templar tu katana.» Oro: ${state.gold}</p>`+btn("u",`Mejorar (+3 fuerza): ${80*(state.weapon+1)} oro`,state.gold<80*(state.weapon+1)),{u:()=>{state.gold-=80*++state.weapon;saveQuiet();talk[1]();}}),
  2:()=>panel(`<h2>Posadera Nela</h2><p>«Una cama caliente son 20 de oro.»</p>`+btn("r","Descansar",state.gold<20),{r:()=>{state.gold-=20;state.hp=state.maxHp;state.azureHp=state.azureMaxHp;state.essence=maxMp();render();saveQuiet();sheet.close();toast("Has descansado.");}}),
  3:()=>panel("<h2>Anciano Oren</h2><p>«El lobo dorado despierta en el santuario del norte. Sus cadenas ya no aguantan.»</p>"),
  4:()=>panel("<h2>Niña Sol</h2><p>«¿Esa loba es tuya? ¿Puedo acariciarla?»</p>"),

@@ -430,7 +430,7 @@ const histOpenStatus = openStatus;
 openStatus = function(){
   histOpenStatus();
   const div = document.createElement("div");
-  div.innerHTML = `<h3>Afinidades</h3><p>Nero: 🌑 Sombra/Vacío (débil a Luz) · Azure: ☽ Luz/Luna (débil a Sombra)`
+  div.innerHTML = `<h3>Afinidades</h3><p>Nero: ● Sombra/Vacío (débil a Luz) · Azure: ★ Luz/Luna (débil a Sombra)`
     + activeCompanions().map(id => `<br>${COMPANIONS[id].name}: ${ELEM[COMPANIONS[id].element].icon} ${ELEM[COMPANIONS[id].element].n}`).join("")
     + `</p><p>EXP para el nivel ${Math.min(99, state.level + 1)}: ${Math.max(0, state.xpNext - state.xp)}`
     + ` · Zona actual: ${NAMES_M[state.w.map]} (${zoneRec(state.w.map)})</p>`;
@@ -441,10 +441,10 @@ openStatus = function(){
 menu2.onclick = () => {
   const t = state.time, clock = [t/3600, t/60%60, t%60]
     .map(n => String(Math.floor(n)).padStart(2, "0")).join(":");
-  let cards = card(pic(0, state.heroForm), "NERO", "Guerrero Sombrío · 🌑 Sombra", state.level,
+  let cards = card(pic(0, state.heroForm), "NERO", "Guerrero Sombrío · ● Sombra", state.level,
       bar("HP", state.hp, state.maxHp, "hp") + bar("MP", state.essence, maxMp(), "mp")
       + bar("EXP", state.xp, state.xpNext, ""))
-    + card(azPic(), "AZURE", "Lobo Espiritual · ☽ Luna · vínculo " + bondLevel(), state.azureLevel,
+    + card(azPic(), "AZURE", "Lobo Espiritual · ★ Luna · vínculo " + bondLevel(), state.azureLevel,
       bar("HP", state.azureHp, state.azureMaxHp, "hp"));
   for(const id of activeCompanions()){
     const c = COMPANIONS[id], p = state.party[id];
@@ -462,7 +462,7 @@ menu2.onclick = () => {
      party:openParty, boss:() => openJournal("boss"), el:() => openJournal("elem"),
      e:openEquipment, p:openMap, j:openSettings,
      g:() => { save(); sheet.close(); },
-     h:() => back("Habilidades", ["Gula · devora y aprende (🌑 Sombra)"
+     h:() => back("Habilidades", ["Gula · devora y aprende (● Sombra)"
        + (hasFragment(1) ? " · +25% por el fragmento Luna" : "")]
        .concat(state.skills.map(s => `${escapeHtml(s)} · ${ELEM[elementForSkill(s)].icon} ${ELEM[elementForSkill(s)].n}`))
        .join("<br>"))});

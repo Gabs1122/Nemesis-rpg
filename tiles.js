@@ -37,22 +37,29 @@
  // componente; salidas/puentes/altar/cofres/jefes/moras en suelo firme
  // (auditoria v134); espejos heredan la rejilla. Honesto: mejora de
  // formas, aun no calidad FF cerrada (copas en bolas, rio en pozas).
+ // v135: camino norte al Santuario en tierra clara de 3 casillas
+ // (filas 1-4 cols.8-10 + fila 0 col.9; el playtest v134 no lo
+ // encontraba: la tierra se acababa en la fila 3 y seguia hierba/
+ // piedra entre copas, aunque el paso era ancho y el aviso saltaba
+ // desde y=220). NE con manchas/sendero de piedra al cristal y
+ // cofre, manchas de suelo/flores y bandas de tierra estrechadas.
+ // Solo transitable->transitable: colision y BFS intactos.
  const FOREST=[
- "TTNTTTTNTsTTNTTTTNTTTTNTTTTT",
- "T..B....sas..T...T......c..N",
- "TT..TT.s.s.T.N....TT.TTT...T",
- "N...T.T..p..T...B.Ts.mT.TT.T",
- "T.....f.p.....~~...o..mf...T",
- "ppp.....p..pppp==ppp.....ppp",
- "TTTppppppppmT..~~.T.ppppp..N",
+ "TTNTTTTNTpTTNTTTTNTTTTNTTTTT",
+ "T.fB....pap..T...Tfmf.m.cf.N",
+ "TT..TT.spppT.N....TT.TTTs.mT",
+ "Nm..T.T.ppp.T...BfTssmTfTT.T",
+ "T..f.mfpppp...~~...o.mmf.fmT",
+ "ppp.....p..pmpp==ppp.....pmp",
+ "TTTmfppppppmT..~~.T.pmppp..N",
  "NN.Tp..~~.pmT..d~~T.Np...T.T",
  "TT..p.~~~..pm..==u..TTp.TTTT",
- "T...ps~~~dpm.~~..sm.o..p.TTT",
- "T.TT.p.~d.pp.d~.Tmm.ffpTmToT",
- "N..Tp.ff....ppp=~ppp..p.T..N",
+ "T.f.ps~~~dpm.~~..sm.o..pfTTT",
+ "T.TTmp.~d.pp.d~.Tmm.ffpTmToT",
+ "N..Tp.ff....ppp=~ppp..p.Tf.N",
  "T...pppp.ppppp.==.pppp.pp.TT",
- "Tpppp...p...TTp~~..TT.T..pTT",
- "T..A.AA.......~~....TTTTT..T",
+ "Tmppp...p...TTp~~..TT.T..pTT",
+ "T..A.AA...f...~~....TTTTT..T",
  "NTTNpTTTTTNTTTTTTNpTTTTTNpTT"];
  // v122: tejado de la Posada entero y muelle unido a la orilla oeste.
  // v123: el muelle quedaba separado por una casilla de agua (col. 11,
@@ -2309,6 +2316,9 @@
    pSw[n]=sub[2];pSh[n]=sub[3];
    pScale[n]=sub[2]/(TERRAIN_PERIOD[name]||240);
    pBias[n]=TERRAIN_BIAS[name]||0;pFlat[n]=TERRAIN_FLAT[name]||0;
+   // v135: en el Bosque la tierra no se come la hierba (bias -.03):
+   // los caminos se leen como senderos, no como bandas marrones.
+   if(zone!=="village"&&name==="dirt")pBias[n]=-.03;
    let ar=0,ag=0,ab=0,an=0;
    for(let yy=0;yy<sub[3];yy+=6)for(let xx=0;xx<sub[2];xx+=6){
     const o=((pSy[n]+yy)*512+pSx[n]+xx)*4;ar+=px[o];ag+=px[o+1];ab+=px[o+2];an++;}
@@ -2379,7 +2389,7 @@
      sandW=Math.pow(Math.max(0,1-Math.abs(wWater-.48)/.38),1.3)*1.25;
      // v132: ancho de orilla irregular en el Bosque (la banda uniforme
      // dibujaba el rectángulo del estanque); ruido continuo de 36px.
-     if(forest)sandW*=.45+shoreN[warpRow+Math.floor(x/4)]*1.25;
+     if(forest)sandW*=.15+shoreN[warpRow+Math.floor(x/4)]*.8; // v135: sin marco de arena uniforme
      if(wWater<.55){ // empuja el agua dentro de su casilla
       if(t0===waterIdx)w0*=.55;else if(t1===waterIdx)w1*=.55;
       else if(t2===waterIdx)w2*=.55;else if(t3===waterIdx)w3*=.55;}}
@@ -2410,8 +2420,8 @@
     // v132: borde del agua erosionado a motas de arena dentro de la
     // propia casilla de agua (la guarda de abajo lo permite: arena
     // sobre agua sí, tierra no). El estanque pierde el marco recto.
-    if(forest&&top===waterIdx&&sandIdx>=0&&wWater<.82
-       &&hash(Math.floor(x/2),Math.floor(y/2),78)*2<(.82-wWater)*1.15)
+    if(forest&&top===waterIdx&&sandIdx>=0&&wWater<.88
+       &&hash(Math.floor(x/2),Math.floor(y/2),78)*2<(.88-wWater)*1.5) // v135: orilla mas erosionada
      top=sandIdx;
     const isBridge=bridgeIdx>=0&&bridgeMask[cellRow+Math.floor(x/TS)];
     if(isBridge)top=bridgeIdx; // tablón recto continuo sobre el agua
@@ -2635,6 +2645,16 @@
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
    const ch=grid[j][i],x=i*TS,y=j*TS;
    if("TNoBucW#".includes(ch)){
+    // v135: masa de sombra de arboleda en el Bosque: mancha oscura
+    // irregular mayor que la casilla que funde los arboles vecinos
+    // en una masa continua (antes bolas sueltas sobre hierba plana).
+    if(zone!=="village"&&(ch==="T"||ch==="N")){
+     c.fillStyle="rgba(7,24,13,.55)";c.beginPath();
+     for(let q=0;q<=10;q++){const ang=q/10*6.283;
+      const rr=.82+hash(i*3+q,j*5,401)*.36;
+      const vx=x+24+Math.cos(ang)*38*rr,vy=y+30+Math.sin(ang)*30*rr;
+      if(q===0)c.moveTo(vx,vy);else c.lineTo(vx,vy);}
+     c.closePath();c.fill();}
     c.fillStyle="rgba(6,18,10,.34)";c.beginPath();
     c.ellipse(x+27,y+TS-3,19+hash(i,j,4)*7,7,0,0,7);c.fill();
     c.fillStyle="rgba(6,18,10,.20)";c.fillRect(x+TS-4,y+10,5,TS-12);
@@ -2653,6 +2673,30 @@
    const ch=grid[j][i];if(ch!=="T"&&ch!=="N")continue;
    const idx=order.indexOf(tileName(ch,zone));if(idx<0)continue;
    const{w,cx,cy}=canopyGeom(i,j);
+   // v135: copas satelite en el Bosque (2 puffs menores desfasados
+   // por arbol, mismo atlas): la silueta deja de ser una bola en
+   // fila y las masas se solapan como en los FF. Solo dibujo; la
+   // copa principal y el primer plano no cambian de geometria.
+   if(zone!=="village"){
+    for(let s2=0;s2<2;s2++){
+     const a2=hash(i,j,410+s2)*6.283,d2=w*(.36+hash(j,i,412+s2)*.16);
+     const px2=cx+Math.cos(a2)*d2,py2=cy+Math.sin(a2)*d2*.72,w2=w*.72;
+     c.save();c.beginPath();
+     for(let q=0;q<=10;q++){const ang=q/10*6.283;
+      const rr=.84+hash(i*3+q,j*5,420+s2)*.24;
+      const vx=px2+Math.cos(ang)*w2*.52*rr;
+      const vy=py2-Math.abs(Math.sin(ang))*w2*.1+Math.sin(ang)*w2*.5*rr;
+      if(q===0)c.moveTo(vx,vy);else c.lineTo(vx,vy);}
+     c.closePath();c.clip();
+     c.drawImage(img,(idx%4)*128,Math.floor(idx/4)*128,128,128,
+       px2-w2/2,py2-w2/2,w2,w2);
+     c.fillStyle=canopyTint(i+s2+1,j);c.fillRect(px2-w2/2,py2-w2/2,w2,w2);
+     c.restore();}
+    // tronco visible al sur cuando hay suelo libre: el arbol se
+    // apoya en el suelo, no flota como bola.
+    if(j+1<GH&&!"TN".includes(grid[j+1][i])){
+     c.fillStyle="#4a2f1c";c.fillRect(cx-3,cy+w*.30,6,13);
+     c.fillStyle="#6e4a2a";c.fillRect(cx-3,cy+w*.30,2,13);}}
    c.save();c.beginPath(); // v125/v126: copa redonda irregular, no bloque
    for(let q=0;q<=10;q++){const ang=q/10*6.283;
     const rr=.84+hash(i*3+q,j*5,131)*.24;
@@ -2704,6 +2748,30 @@
    c.beginPath();c.moveTo(254,42);c.lineTo(262,34);c.lineTo(270,42);
    c.closePath();c.fill();
   }else{
+   // v135: poste del camino norte al Santuario (466,168) al oeste
+   // del sendero de tierra, con flecha al norte: la salida se lee
+   // sin pisarla (playtest v134 no encontraba el acceso).
+   c.fillStyle="#5f3d20";c.fillRect(368,196,5,34);
+   c.fillStyle="#8a5a33";c.beginPath();
+   c.moveTo(352,182);c.lineTo(370,168);c.lineTo(388,182);
+   c.lineTo(388,196);c.lineTo(352,196);c.closePath();c.fill();
+   c.fillStyle="#ffe9a8";c.fillRect(367,178,6,13);
+   c.beginPath();c.moveTo(362,180);c.lineTo(370,172);c.lineTo(378,180);
+   c.closePath();c.fill();
+   for(let s2=0;s2<6;s2++){const px2=452+Math.sin(s2*1.7)*8,py2=206-s2*13;
+    c.fillStyle=s2%2?"rgba(240,230,200,.8)":"rgba(200,190,160,.8)";
+    c.beginPath();c.ellipse(px2,py2,7,4,0,0,7);c.fill();}
+   // v135: piedras erguidas y resplandor alrededor del cristal NE
+   // (1176,72): punto de interes visual en el claro vacio.
+   const cg=c.createRadialGradient(1176,72,4,1176,72,86);
+   cg.addColorStop(0,"rgba(120,190,255,.20)");cg.addColorStop(1,"rgba(120,190,255,0)");
+   c.fillStyle=cg;c.fillRect(1090,-14,172,172);
+   for(let s2=0;s2<5;s2++){const a2=.6+s2*1.15;
+    const px2=1176+Math.cos(a2)*40,py2=78+Math.sin(a2)*30;
+    c.fillStyle="rgba(70,78,88,.95)";
+    c.beginPath();c.ellipse(px2,py2,7,13,Math.cos(a2)*.3,0,7);c.fill();
+    c.fillStyle="rgba(150,162,170,.8)";
+    c.beginPath();c.ellipse(px2-2,py2-4,3,7,Math.cos(a2)*.3,0,7);c.fill();}
    const g2=c.createRadialGradient(170,690,10,170,690,150);
    g2.addColorStop(0,"rgba(255,240,190,.16)");g2.addColorStop(1,"rgba(255,240,190,0)");
    c.fillStyle=g2;c.fillRect(20,540,300,216);

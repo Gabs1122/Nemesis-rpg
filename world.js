@@ -41,7 +41,15 @@ function azureSpot(m,w,azBase){
   const i=Math.floor(px/48),j=Math.floor((py+40)/48);
   return i>=0&&j>=0&&i<28&&j<16&&"RCHTN".includes(m.tileGrid[j][i]);};
  let az=null,bestScore=-1e9;
- for(const[dx,dy]of[[-30,6],[30,6],[0,22],[-36,-14],[36,-14],[0,-24],[-20,18],[20,18],[-48,10],[48,10],[0,36],[-48,-20],[48,-20],[-24,4],[24,4],[0,16],[-18,-12],[18,-12],[-40,22],[40,22]]){
+ // v135: anillo completo de candidatos (16 direcciones x 3 radios)
+ // ademas de los offsets de siempre. Con solo 20 offsets, en la plaza
+ // de Puerto todos caian en salidas/tejados y Azure nacia en el
+ // anillo ancho de rescate a 73px (apelotonada/rezagada al inicio,
+ // playtest v134); con el anillo casi siempre hay hueco a 36-52px.
+ const cands=[[-30,6],[30,6],[0,22],[-36,-14],[36,-14],[0,-24],[-20,18],[20,18],[-48,10],[48,10],[0,36],[-48,-20],[48,-20],[-24,4],[24,4],[0,16],[-18,-12],[18,-12],[-40,22],[40,22]];
+ for(const r of[36,44,52])for(let q=0;q<16;q++)
+  cands.push([Math.round(Math.cos(q/16*6.283)*r),Math.round(Math.sin(q/16*6.283)*r)]);
+ for(const[dx,dy]of cands){
   const px=azBase.x+dx,py=azBase.y+dy;
   if(!walkable(m,px,py))continue;
   if(blocked(px,py))continue;
@@ -105,15 +113,75 @@ function azureSpot(m,w,azBase){
 // el paso es .34+dist*.005 (tope .85), siempre por encima de Nero
 // corriendo, con subpasos de <=4px y colisión por ejes: alcanza sin
 // teletransporte. Solo salta al cambiar de zona o en cinemática.
+// v135: ruta por casillas para Azure. Causa raiz del rezago en
+// Puerto (playtest v134, simulacion v135: dist 467-589px sin
+// recuperarse): Azure perseguia el objetivo en linea recta con
+// colision por ejes; si el hueco/objetivo quedaba al otro lado de
+// una casa (nacia al sur de una fachada y Nero subia al norte), se
+// quedaba oscilando contra el muro para siempre, sin teletransporte
+// que la rescatara. En el Bosque casi nunca pasaba (sin casas).
+// Ahora, si esta lejos (>56px) o atascada, busca ruta BFS por la
+// rejilla de tiles (centros caminables, evitando vecinos) hasta el
+// objetivo y la sigue casilla a casilla con el mismo paso y disco;
+// cerca, sigue en linea recta como siempre. Sin saltos.
+let azurePath=[],azurePathGoal=null;
+function azureBfs(m,w,from,to){
+ if(!m.tileGrid)return null;
+ // Rejilla fina de 24px: los centros de casilla de 48px quedan
+ // desconectados por los margenes de tejado/copa (medido v135:
+ // BFS por centros devolvia null en Puerto) y la ruta no existia.
+ const CS=24,GW2=56,GH2=32;
+ const cell=(x,y)=>[Math.max(0,Math.min(GW2-1,Math.floor(x/CS))),
+  Math.max(0,Math.min(GH2-1,Math.floor(y/CS)))];
+ const S=cell(from.x,from.y),T=cell(to.x,to.y);
+ const ok=(i,j)=>{
+  if((i===S[0]&&j===S[1])||(i===T[0]&&j===T[1]))return true;
+  const cx=i*CS+CS/2,cy=j*CS+CS/2;
+  if(!walkable(m,cx,cy))return false;
+  if(typeof NPCS!=="undefined")for(const n of NPCS)
+   if(n[2]===w.map&&Math.hypot(cx-n[3],cy-n[4])<28)return false;
+  return true;};
+ const prev=new Map(),q=[S],key=(i,j)=>j*GW2+i;
+ prev.set(key(S[0],S[1]),null);
+ while(q.length){
+  const[i,j]=q.shift();
+  if(i===T[0]&&j===T[1])break;
+  for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){
+   const ni=i+di,nj=j+dj;
+   if(ni<0||nj<0||ni>=GW2||nj>=GH2||prev.has(key(ni,nj))||!ok(ni,nj))continue;
+   prev.set(key(ni,nj),[i,j]);q.push([ni,nj]);}}
+ if(!prev.has(key(T[0],T[1])))return null;
+ const pts=[];let cur=T;
+ while(cur&&!(cur[0]===S[0]&&cur[1]===S[1])){
+  pts.push({x:cur[0]*CS+CS/2,y:cur[1]*CS+CS/2});cur=prev.get(key(cur[0],cur[1]));}
+ pts.reverse();
+ if(pts.length)pts[pts.length-1]={x:to.x,y:to.y};
+ return pts.length?pts:null;
+}
 function azureFollow(m,w,desired,dtMs){
  const cine=typeof cineActive!=="undefined"&&cineActive;
  if(!azurePos||azureMap!==w.map||cine){
-  azurePos={x:desired.x,y:desired.y};azureMap=w.map;return azurePos;}
- const dx=desired.x-azurePos.x,dy=desired.y-azurePos.y;
+  azurePos={x:desired.x,y:desired.y};azureMap=w.map;azurePath=[];return azurePos;}
+ let goal=desired;
+ const distGoal=Math.hypot(desired.x-azurePos.x,desired.y-azurePos.y);
+ if(distGoal>56&&m.tileGrid){
+  if(!azurePathGoal
+     ||Math.hypot(azurePathGoal.x-desired.x,azurePathGoal.y-desired.y)>56){
+   azurePath=azureBfs(m,w,azurePos,desired)||[];
+   azurePathGoal={x:desired.x,y:desired.y};}
+  while(azurePath.length>1
+     &&Math.hypot(azurePath[0].x-azurePos.x,azurePath[0].y-azurePos.y)<10)
+   azurePath.shift();
+  if(azurePath.length)goal=azurePath[0];
+ }else azurePath=[];
+ const dx=goal.x-azurePos.x,dy=goal.y-azurePos.y;
  const dist=Math.hypot(dx,dy);
  if(dist<1)return azurePos;
  const dt=Math.max(0,Math.min(50,dtMs||16));
- const step=Math.min(dist,dt*Math.min(.85,.34+dist*.005));
+ // v135: el ritmo de alcance mira la distancia total al objetivo,
+ // no a la casilla inmediata de la ruta (si no, rodeando una casa
+ // avanzaba a paso corto y el rezago duraba el doble).
+ const step=Math.min(dist,dt*Math.min(.85,.34+distGoal*.005));
  const n=Math.max(1,Math.ceil(step/4));
  const mx=dx/dist*step/n,my=dy/dist*step/n;
  // v134: no cruzar por encima de un vecino ni de Nero al alcanzar el
@@ -121,7 +189,8 @@ function azureFollow(m,w,desired,dtMs){
  // Nero al girar). Disco blando: bloquea el eje que acerca mas, pero
  // deja salir si ya esta dentro; desliza por el otro eje.
  const disc=(px,py)=>{
-  if(dist>90)return false; // lejos del objetivo: pasar, no quedarse perdida
+  // v135: ya no se apaga lejos del objetivo (cruzaba vecinos a 8px
+  // en la calle y312); la ruta BFS rodea a los vecinos.
   if(Math.hypot(px-w.x,py-w.y)<24
      &&Math.hypot(px-w.x,py-w.y)<Math.hypot(azurePos.x-w.x,azurePos.y-w.y))
    return true;
@@ -140,6 +209,10 @@ function azureFollow(m,w,desired,dtMs){
  // (vecino en mitad de la calle), rodea por el lateral libre en vez de
  // quedarse atras y luego cruzar por encima del vecino.
  if(dist>12&&Math.hypot(azurePos.x-startX,azurePos.y-startY)<.1){
+  // v135: atascada contra un muro: ruta nueva por casillas; el
+  // rodeo lateral de abajo queda como ultimo recurso sin rejilla.
+  if(m.tileGrid){const p=azureBfs(m,w,azurePos,desired);
+   if(p&&p.length>1){azurePath=p;azurePathGoal={x:desired.x,y:desired.y};}}
   let best=null,bestD=1e9;
   for(const[ux,uy]of[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[.7,-.7],[-.7,.7],[-.7,-.7]]){
    const cx=azurePos.x+ux*5,cy=azurePos.y+uy*5;
@@ -162,6 +235,7 @@ function azureDesired(m,w){
  const last=azureQueue[azureQueue.length-1];
  if(azureQMap!==w.map||!last||Math.hypot(w.x-last.x,w.y-last.y)>140){
   azureQueue=[{x:w.x,y:w.y}];azureQMap=w.map;azurePos=null;azureQDir="";
+  azurePath=[];azurePathGoal=null; // v135: ruta de otra zona no vale
  }else{
   const dk=dir?dir[0]+","+dir[1]:"";
   const moved=Math.hypot(w.x-last.x,w.y-last.y);
@@ -217,8 +291,15 @@ function azureDesired(m,w){
  const push=(tx,ty,r)=>{
   const dx=desired.x-tx,dy=desired.y-ty,d=Math.hypot(dx,dy);
   if(d<r&&d>0){
-   const nx=tx+dx/d*r,ny=ty+dy/d*r;
-   if(walkable(m,nx,ny))desired={x:nx,y:ny};}};
+   // v135: el empuje de un vecino/salida no puede dejar el objetivo
+   // encima de otro (pasaba a 3px del Huerfano en el muelle); si el
+   // punto recto no vale, se prueba girando el empuje.
+   for(const rot of[0,.7,-.7,1.4,-1.4]){
+    const ux=dx/d,uy=dy/d,cs=Math.cos(rot),sn=Math.sin(rot);
+    const nx=tx+(ux*cs-uy*sn)*r,ny=ty+(ux*sn+uy*cs)*r;
+    const clear=typeof NPCS==="undefined"||!NPCS.some(n=>
+     n[2]===w.map&&Math.hypot(nx-n[3],ny-n[4])<32);
+    if(clear&&walkable(m,nx,ny)){desired={x:nx,y:ny};break;}}}};
  if(typeof NPCS!=="undefined")for(const n of NPCS)
   if(n[2]===w.map)push(n[3],n[4],40);
  for(const e of m.exits||[])push(e.x,e.y,44);

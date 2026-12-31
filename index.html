@@ -8,8 +8,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=134">
-  <title>NÉMESIS v134</title>
+  <link rel="stylesheet" href="styles.css?v=135">
+  <title>NÉMESIS v135</title>
 </head>
 <body>
   <div class="app-shell">
@@ -72,10 +72,10 @@
       <section class="section inventory-section">
         <div class="section-heading"><div><div class="eyebrow">PERTENENCIAS</div><h2>Inventario</h2></div><span class="location-mark" id="soulCount">0 almas</span></div>
         <div class="inventory-row">
-          <div class="item-icon">✦</div><div><b>Fragmentos de esencia</b><small>Recurso espiritual</small></div><strong id="essenceInventory">30</strong>
+          <div class="item-icon">★</div><div><b>Fragmentos de esencia</b><small>Recurso espiritual</small></div><strong id="essenceInventory">30</strong>
         </div>
         <div class="inventory-row">
-          <div class="item-icon">⚔</div><div><b>Guadaña espiritual</b><small>Arma vinculada al alma</small></div><strong>1</strong>
+          <div class="item-icon">◆</div><div><b>Guadaña espiritual</b><small>Arma vinculada al alma</small></div><strong>1</strong>
         </div>
       </section>
     </main>
@@ -95,8 +95,8 @@
   }catch(e){}
   // Actualización forzada una vez por versión: fuera caché antigua.
   try{
-    if(localStorage.getItem("nemesis-build")!=="134"){
-      localStorage.setItem("nemesis-build","134");
+    if(localStorage.getItem("nemesis-build")!=="135"){
+      localStorage.setItem("nemesis-build","135");
       const jobs=[];
       if("caches" in window)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))));
       if("serviceWorker" in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))));
@@ -104,41 +104,41 @@
     }
   }catch(e){}
   </script>
-  <script src="app.js?v=134"></script>
-  <script src="bestiary.js?v=134"></script>
-  <script src="hero.js?v=134"></script>
-  <script src="world.js?v=134"></script>
-  <script src="ui.js?v=134"></script>
-  <script src="maps.js?v=134"></script>
-  <script src="npcs.js?v=134"></script>
-  <script src="cronicas.js?v=134"></script>
-  <script src="controles.js?v=134"></script>
-  <script src="sprites-nuevos.js?v=134"></script>
-  <script src="sprites-jefes.js?v=134"></script>
-  <script src="expansion.js?v=134"></script>
-  <script src="historia.js?v=134"></script>
-  <script src="sprites-zodiaco.js?v=134"></script>
-  <script src="zodiaco.js?v=134"></script>
-  <script src="movimiento.js?v=134"></script>
-  <script src="fondos.js?v=134"></script>
-  <script src="musica.js?v=134"></script>
-  <script src="objetos.js?v=134"></script>
-  <script src="equipo.js?v=134"></script>
-  <script src="secundarias.js?v=134"></script>
-  <script src="actividades.js?v=134"></script>
-  <script src="inicio.js?v=134"></script>
-  <script src="incognita.js?v=134"></script>
-  <script src="vinculo.js?v=134"></script>
-  <script src="mundo.js?v=134"></script>
-  <script src="evento-nochebuena.js?v=134"></script>
-  <script src="atributos.js?v=134"></script>
-  <script src="arana.js?v=134"></script>
-  <script src="capas-bosque.js?v=134"></script>
-  <script src="fluidez.js?v=134"></script>
-  <script src="caminos.js?v=134"></script>
-  <script src="ritmo.js?v=134"></script>
-  <script src="cine.js?v=134"></script>
-  <script src="mapas-grandes.js?v=134"></script>
-  <script src="tiles.js?v=134"></script>
+  <script src="app.js?v=135"></script>
+  <script src="bestiary.js?v=135"></script>
+  <script src="hero.js?v=135"></script>
+  <script src="world.js?v=135"></script>
+  <script src="ui.js?v=135"></script>
+  <script src="maps.js?v=135"></script>
+  <script src="npcs.js?v=135"></script>
+  <script src="cronicas.js?v=135"></script>
+  <script src="controles.js?v=135"></script>
+  <script src="sprites-nuevos.js?v=135"></script>
+  <script src="sprites-jefes.js?v=135"></script>
+  <script src="expansion.js?v=135"></script>
+  <script src="historia.js?v=135"></script>
+  <script src="sprites-zodiaco.js?v=135"></script>
+  <script src="zodiaco.js?v=135"></script>
+  <script src="movimiento.js?v=135"></script>
+  <script src="fondos.js?v=135"></script>
+  <script src="musica.js?v=135"></script>
+  <script src="objetos.js?v=135"></script>
+  <script src="equipo.js?v=135"></script>
+  <script src="secundarias.js?v=135"></script>
+  <script src="actividades.js?v=135"></script>
+  <script src="inicio.js?v=135"></script>
+  <script src="incognita.js?v=135"></script>
+  <script src="vinculo.js?v=135"></script>
+  <script src="mundo.js?v=135"></script>
+  <script src="evento-nochebuena.js?v=135"></script>
+  <script src="atributos.js?v=135"></script>
+  <script src="arana.js?v=135"></script>
+  <script src="capas-bosque.js?v=135"></script>
+  <script src="fluidez.js?v=135"></script>
+  <script src="caminos.js?v=135"></script>
+  <script src="ritmo.js?v=135"></script>
+  <script src="cine.js?v=135"></script>
+  <script src="mapas-grandes.js?v=135"></script>
+  <script src="tiles.js?v=135"></script>
 </body>
 </html>
