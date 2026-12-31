@@ -610,6 +610,7 @@ zodStyle.textContent = `
 #btnA{width:84px!important;height:84px!important;font-size:29px!important}
 #btnB{width:68px!important;height:68px!important;font-size:23px!important}
 @media(pointer:coarse){#world .pad{display:none!important}}
+#world .pad{left:164px!important} /* v136: la cruceta quedaba bajo el joystick y el boton de abajo no recibia el toque */
 #sheet{font-size:16px;line-height:1.45}
 #sheet button{min-height:48px;font-size:16px}
 .battle .menu button{min-height:54px;font-size:16px}
@@ -652,8 +653,10 @@ function setJoy(e){
   joyKnob.style.transform =
     `translate(calc(-50% + ${dx * 38}px), calc(-50% + ${dy * 38}px))`;
   if(clamped < .18){ joyVector = null; return; }
-  // 8 direcciones con magnitud analógica para velocidad.
-  const angle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+  // v136: 4 direcciones (eleccion de Nero, FF clasico) con magnitud
+  // analogica para velocidad; la diagonal del joystick se atascaba
+  // en puntos de Puerto donde la flecha pura si movia.
+  const angle = Math.round(Math.atan2(dy, dx) / (Math.PI / 2)) * (Math.PI / 2);
   joyVector = [Math.cos(angle), Math.sin(angle), .45 + clamped * .55];
   target = null;
 }
@@ -691,7 +694,8 @@ loop = function(now){
       dx = target.x - w.x; dy = target.y - w.y;
       const d = Math.hypot(dx, dy);
       if(d < 7){ dx = dy = 0; target = null; dir = null; }
-      else { dx /= d; dy /= d; dir = [dx, dy]; }
+      else if(Math.abs(dx) >= Math.abs(dy)){ dx = Math.sign(dx); dy = 0; dir = [dx, dy]; } // v136: 4 direcciones
+      else { dy = Math.sign(dy); dx = 0; dir = [dx, dy]; }
     } else dir = null;
     if(Math.abs(dx) > .45) face = dx < 0 ? -1 : 1; // histéresis: giro estable en diagonal
     if(dx || dy){

@@ -1352,3 +1352,42 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   Forjador 58/60, Mercader 45/45, Vendedor 38/38. Pendiente: subir
   (1 tarjeta), playtest exacto y veredicto Nero móvil. No extender
   zonas aún.
+- v136 (LOCAL, sin subir; playtest pendiente): puente norte del
+  Bosque cortado por el rectángulo de agua (playtest v135): banda
+  caminable este-oeste sobre los tablones de solo 28px (y244-271)
+  porque el agua al norte (fila 4 cols.14-15) y al sur (fila 6
+  cols.15-16) cerraba los bordes; esas 4 casillas pasan a tablón
+  escalonado (tiles.js rejilla FOREST) y la banda sobre el puente
+  (x672-864) pasa a 72px (y200-271), cruce a pie simulado en
+  y220/236/248/264, agua fuera del puente sigue bloqueando (19
+  casillas, 0 centros caminables). Bosque arte solo dibujo/rejilla
+  visual: deformación 32/17, esquinas 1.62, borde moteado .34,
+  orilla de arena casi sin marco y más erosionada, moteado amplio
+  .80+.42, copas con tamaño/centro más variados y 3 puffs satélite
+  menores, filas de copas rotas con pinos (T->N, misma colisión) y
+  bandas de tierra estrechadas con manchas; preview antes/después
+  mirada (v136-preview.png): bordes más ondulados y puente claro,
+  pero sigue sin ser FF cerrado (bandas de tierra aún rectas,
+  filas de copas en bordes, estanque oeste aún en parte
+  rectangular; la forma en cruz del estanque de la primera preview
+  era peor y se revirtió en local). Azure (world.js): paso de
+  alcance .38+dist*.007 (tope .90), hueco penaliza más vecinos
+  (42px) y quedar entre Nero y una puerta/salida, objetivo empujado
+  a 52px de salidas (puerta Posada); simulación sin teletransporte
+  (salto máx. 14,4): plaza máx. 82/58, carrera norte+este máx. 36,
+  solape<30 0 en rutas de plaza, distMinNPC 27-33, calle oeste y
+  Recolectora->puerta sin bloquear (solape<30 en 7 frames al
+  llegar a la puerta). Joystick (zodiaco.js): 4 direcciones de
+  verdad (antes 8: la diagonal se atascaba donde la flecha pura
+  movía) y destino táctil a eje dominante; la cruceta quedaba bajo
+  el joystick (el botón ▼ caía entero dentro del círculo y no
+  recibía el toque): cruceta desplazada a left:164px. En local
+  tryMove abajo en Puerto: 2800 puntos, abajo OK 2800, diagonal
+  atascada 0. Auditoría v136: sintaxis 38 JS OK, carga 0 fallos
+  apaisado/vertical, BFS Bosque/espejos 288 y Puerto 246 un
+  componente, rutas píxel 20/20 y 20/20, espejos 4/4, 0 entidades
+  mal, barrido tejado Puerto >150 en 0 (máx. 144), pressA
+  Bosque<->Puerto ambos puntos oeste, Sol ida/vuelta, Posada
+  entra/sale, moras, Santuario, rótulos Forjador 58/60, Mercader
+  45/45, Vendedor 38/38. Pendiente: subir (1 tarjeta), playtest
+  exacto y veredicto Nero móvil. No extender zonas aún.

@@ -83,9 +83,9 @@ function azureSpot(m,w,azBase){
    return t>.25&&t<.9&&Math.abs((px-w.x)*vy-(py-w.y)*vx)/d<26;};
   if(typeof NPCS!=="undefined")for(const n of NPCS)
    if(n[2]===w.map&&between(n[3],n[4]))score-=46;
-  for(const e of m.exits||[])if(between(e.x,e.y))score-=46;
+  for(const e of m.exits||[])if(between(e.x,e.y))score-=62; // v136: no entre Nero y la puerta
   if(typeof NPCS!=="undefined")for(const n of NPCS)
-   if(n[2]===w.map)score-=Math.max(0,34-Math.hypot(px-n[3],py-n[4]))*1.4;
+   if(n[2]===w.map)score-=Math.max(0,42-Math.hypot(px-n[3],py-n[4]))*2; // v136: menos solape con vecinos
   if(score>bestScore){bestScore=score;az={x:px,y:py};}
  }
  if(az)return az;
@@ -181,7 +181,7 @@ function azureFollow(m,w,desired,dtMs){
  // v135: el ritmo de alcance mira la distancia total al objetivo,
  // no a la casilla inmediata de la ruta (si no, rodeando una casa
  // avanzaba a paso corto y el rezago duraba el doble).
- const step=Math.min(dist,dt*Math.min(.85,.34+distGoal*.005));
+ const step=Math.min(dist,dt*Math.min(.90,.38+distGoal*.007)); // v136: alcanza antes (rezago 70-110 en v135)
  const n=Math.max(1,Math.ceil(step/4));
  const mx=dx/dist*step/n,my=dy/dist*step/n;
  // v134: no cruzar por encima de un vecino ni de Nero al alcanzar el
@@ -302,7 +302,7 @@ function azureDesired(m,w){
     if(clear&&walkable(m,nx,ny)){desired={x:nx,y:ny};break;}}}};
  if(typeof NPCS!=="undefined")for(const n of NPCS)
   if(n[2]===w.map)push(n[3],n[4],40);
- for(const e of m.exits||[])push(e.x,e.y,44);
+ for(const e of m.exits||[])push(e.x,e.y,52); // v136: lejos de puerta Posada
  return desired;
 }
 function draw(){

@@ -44,23 +44,32 @@
  // desde y=220). NE con manchas/sendero de piedra al cristal y
  // cofre, manchas de suelo/flores y bandas de tierra estrechadas.
  // Solo transitable->transitable: colision y BFS intactos.
+ // v136: puente norte cortado por el rectangulo de agua (playtest
+ // v135): la banda caminable este-oeste era de 28px (y244-271,
+ // medido con la rejilla) porque el agua al norte (fila 4) y al sur
+ // (fila 6) cerraba los bordes de los tablones; esas 4 casillas de
+ // agua pasan a tablon escalonado y el puente se cruza con margen.
+ // El agua fuera del puente sigue bloqueando. Estanque oeste sin
+ // esquinas duras (3 esquinas a arena/hierba y lobulo al este),
+ // filas de copas rotas con pinos y bandas de tierra estrechadas
+ // con manchas. Espejos heredan la rejilla; salidas intactas.
  const FOREST=[
- "TTNTTTTNTpTTNTTTTNTTTTNTTTTT",
+ "TTNTNTTNTpTTNNTTTNTNTTNTNTTT",
  "T.fB....pap..T...Tfmf.m.cf.N",
- "TT..TT.spppT.N....TT.TTTs.mT",
+ "TT..TT.spppT.N....TT.NTTs.mT",
  "Nm..T.T.ppp.T...BfTssmTfTT.T",
- "T..f.mfpppp...~~...o.mmf.fmT",
- "ppp.....p..pmpp==ppp.....pmp",
- "TTTmfppppppmT..~~.T.pmppp..N",
+ "T..f.mfpppp...==...o.mmf.fmT",
+ "p.p.....p..pmpp==ppf.....pmp",
+ "TNTmfppmpp.mT..==.T.pmppp..N",
  "NN.Tp..~~.pmT..d~~T.Np...T.T",
- "TT..p.~~~..pm..==u..TTp.TTTT",
+ "TT..p.~~~..pm..==u..TTp.TNTT",
  "T.f.ps~~~dpm.~~..sm.o..pfTTT",
  "T.TTmp.~d.pp.d~.Tmm.ffpTmToT",
- "N..Tp.ff....ppp=~ppp..p.Tf.N",
- "T...pppp.ppppp.==.pppp.pp.TT",
- "Tmppp...p...TTp~~..TT.T..pTT",
+ "N..Tp.ff....pmp=~ppp..p.Tf.N",
+ "T...pp.p.ppppp.==.ppfp.pp.TT",
+ "Tmppp...p...TTp~~..TT.N..pTT",
  "T..A.AA...f...~~....TTTTT..T",
- "NTTNpTTTTTNTTTTTTNpTTTTTNpTT"];
+ "NTTNpNTTTTNNTTTTTNpTTTNTNpTT"];
  // v122: tejado de la Posada entero y muelle unido a la orilla oeste.
  // v123: el muelle quedaba separado por una casilla de agua (col. 11,
  // fila 12) que se pisaba sin verse tablón: ahora es tablón. En el
@@ -2339,7 +2348,7 @@
   // irregular. La guarda visual=colisión de v127 sigue mandando: el
   // agua nunca se dibuja sobre casilla transitable. Puerto intacto.
   const forest=zone!=="village";
-  const warpA=forest?26:14,warpB=forest?14:8; // v134: mas curva en el Bosque (preview mirada)
+  const warpA=forest?32:14,warpB=forest?17:8; // v136: mas curva en el Bosque (preview mirada)
   const mottle=new Float32Array(BW*BH),shoreN=new Float32Array(BW*BH);
   const w90x=noiseGrid(11,90),w30x=noiseGrid(12,30);
   const w90y=noiseGrid(21,90),w30y=noiseGrid(22,30);
@@ -2364,7 +2373,7 @@
     // casilla sin estrangular y rectas largas onduladas por el ruido.
     // v132: en el Bosque algo más suave (1.95) para esquinas de
     // estanque/parche más redondas; el moteado de borde hace el resto.
-    const sharp=forest?1.8:2.15; // v134: esquinas mas redondas en el Bosque
+    const sharp=forest?1.62:2.15; // v136: esquinas mas redondas en el Bosque
     let fx=(u-i0-.5)*sharp+.5;fx=fx<0?0:fx>1?1:fx;
     let fy=(v-j0-.5)*sharp+.5;fy=fy<0?0:fy>1?1:fy;
     const ia=i0<0?0:i0>GW-1?GW-1:i0,ib=i0+1<0?0:i0+1>GW-1?GW-1:i0+1;
@@ -2389,7 +2398,7 @@
      sandW=Math.pow(Math.max(0,1-Math.abs(wWater-.48)/.38),1.3)*1.25;
      // v132: ancho de orilla irregular en el Bosque (la banda uniforme
      // dibujaba el rectángulo del estanque); ruido continuo de 36px.
-     if(forest)sandW*=.15+shoreN[warpRow+Math.floor(x/4)]*.8; // v135: sin marco de arena uniforme
+     if(forest)sandW*=.05+shoreN[warpRow+Math.floor(x/4)]*.55; // v136: orilla de arena casi sin marco
      if(wWater<.55){ // empuja el agua dentro de su casilla
       if(t0===waterIdx)w0*=.55;else if(t1===waterIdx)w1*=.55;
       else if(t2===waterIdx)w2*=.55;else if(t3===waterIdx)w3*=.55;}}
@@ -2415,13 +2424,13 @@
     if(forest&&second>=0&&top!==waterIdx&&second!==waterIdx
        &&top!==bridgeIdx&&second!==bridgeIdx){
      const diff0=topW-secondW;
-     if(diff0<.22&&hash(Math.floor(x/2),Math.floor(y/2),77)*2
-        <(.22-diff0)*2.6)top=second;} // v134: banda moteada mas ancha
+     if(diff0<.34&&hash(Math.floor(x/2),Math.floor(y/2),77)*2
+        <(.34-diff0)*2.2)top=second;} // v136: banda moteada mas ancha
     // v132: borde del agua erosionado a motas de arena dentro de la
     // propia casilla de agua (la guarda de abajo lo permite: arena
     // sobre agua sí, tierra no). El estanque pierde el marco recto.
     if(forest&&top===waterIdx&&sandIdx>=0&&wWater<.88
-       &&hash(Math.floor(x/2),Math.floor(y/2),78)*2<(.88-wWater)*1.5) // v135: orilla mas erosionada
+       &&hash(Math.floor(x/2),Math.floor(y/2),78)*2<(.88-wWater)*2.0) // v136: orilla mas erosionada
      top=sandIdx;
     const isBridge=bridgeIdx>=0&&bridgeMask[cellRow+Math.floor(x/TS)];
     if(isBridge)top=bridgeIdx; // tablón recto continuo sobre el agua
@@ -2456,7 +2465,7 @@
     // ~150px cruzando casillas): los parches dejan de ser planos
     // uniformes con borde rectangular.
     if(forest&&!isBridge)
-     factor*=.84+mottle[warpRow+Math.floor(x/4)]*.34; // v134: moteado amplio mas marcado
+     factor*=.80+mottle[warpRow+Math.floor(x/4)]*.42; // v136: moteado amplio mas marcado
     if(edge>.55&&hash(Math.floor(x/3),Math.floor(y/3),41)>.72)factor*=.78;
     r*=factor;g*=factor;b*=factor;
     let foam=0;
@@ -2509,8 +2518,8 @@
  // pisaba). Con el margen de copa de tileWalk (16px) el borde de la
  // copa ya no alcanza el punto de los pies; la variación por árbol
  // se mantiene para romper las filas.
- const canopyGeom=(i,j)=>{const sc=.92+hash(i,j,7)*.34,w=TS*sc;
-  return{w,cx:i*TS+TS/2+(hash(i,j,141)-.5)*14,cy:j*TS+TS/2+(hash(i,j,142)-.5)*10};};
+ const canopyGeom=(i,j)=>{const sc=.88+hash(i,j,7)*.38,w=TS*sc; // v136: copas menos en fila
+  return{w,cx:i*TS+TS/2+(hash(i,j,141)-.5)*18,cy:j*TS+TS/2+(hash(i,j,142)-.5)*12};};
  // v127: tinte por árbol (verde cálido/frío/azulado) para que la
  // arboleda no se lea como bolas idénticas en fila.
  const canopyTint=(i,j)=>{const h=hash(i,j,143);
@@ -2678,9 +2687,9 @@
    // fila y las masas se solapan como en los FF. Solo dibujo; la
    // copa principal y el primer plano no cambian de geometria.
    if(zone!=="village"){
-    for(let s2=0;s2<2;s2++){
-     const a2=hash(i,j,410+s2)*6.283,d2=w*(.36+hash(j,i,412+s2)*.16);
-     const px2=cx+Math.cos(a2)*d2,py2=cy+Math.sin(a2)*d2*.72,w2=w*.72;
+    for(let s2=0;s2<3;s2++){ // v136: 3 puffs satelite
+     const a2=hash(i,j,410+s2)*6.283,d2=w*(.42+hash(j,i,412+s2)*.18);
+     const px2=cx+Math.cos(a2)*d2,py2=cy+Math.sin(a2)*d2*.72,w2=w*.62;
      c.save();c.beginPath();
      for(let q=0;q<=10;q++){const ang=q/10*6.283;
       const rr=.84+hash(i*3+q,j*5,420+s2)*.24;
