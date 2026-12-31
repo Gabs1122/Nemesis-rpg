@@ -1078,3 +1078,38 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   (costa +2), sintaxis OK. Pendiente: subir (1 tarjeta), playtest
   exacto (formas, Araña, salida oeste/Sol, Bosque<->Puerto) y
   veredicto de Nero en móvil; no extender zonas aún.
+- v128 (LOCAL, pendiente subida y playtest): salida a Puerto del
+  Sol, formas curvas y nombre de jefe sin caja. 1) La salida
+  Puerto Lunaria->Puerto del Sol de historia.js (130,90) se perdía
+  al reconstruir MAPS en capas-bosque.js: no existía en
+  MAPS.village.exits y el aviso no podía saltar nunca (no era el
+  radio; el código v127 que la movía a 228,84 era código muerto).
+  tiles.js, última capa, la restaura en el sendero norte (228,84)
+  con llegada caminable a Sol (600,240; la original 200,150 ya no
+  es caminable y 480,240 caía en el aviso de Garuda) y vuelta
+  directa Sol->Puerto en (240,240) llegando a la calle oeste
+  (180,120), sin avisos inmediatos en ninguna llegada. Aviso Sol:
+  84px llegando por la hierba/sendero norte, 46px desde la calle
+  este-oeste del sur (controles.js), sin solaparse con la salida
+  oeste al Bosque (70px); poste con flecha al norte y piedras del
+  sendero junto a la salida. 2) Rejillas redibujadas (preview local
+  antes/después en hidden_files v128-forest/v128-village): Bosque
+  camino oeste en S, camino norte que sube cols.12-14, camino este
+  que se mete al oeste, camino medio que rodea las flores, camino
+  sur que se hunde cols.11-13, río que serpentea con pares
+  agua/arena por fila, estanque en pera, altar y arboleda
+  escalonados; Puerto calle norte que sube a la salida Sol y se
+  curva al este, plaza con esquinas de hierba y lóbulo este,
+  calles con lóbulos, costa con lenguas de arena y entrante de
+  agua. BFS Bosque 291->295, Puerto 266->268; 0 entidades/
+  salidas/llegadas fuera de suelo firme (auditoría v128); agua
+  sobre transitable 0. Honesto: mejor que v127 pero aún no calidad
+  FF cerrada (filas de árboles y casas rectas, plaza aún leíble
+  como rectángulo con esquinas mordidas). 3) Nombre de jefe bajo
+  HUD (Araña): «bajo los pies» con pies muy arriba seguía bajo la
+  barra; mínimo 96k. Sin caja oscura tras el nombre: contorno de
+  texto (fluidez.js); un solo nombre, sprite entero (recorte por
+  flood-fill sin tocar). Pendiente: subir (1 tarjeta), playtest
+  exacto (aviso Sol por hierba norte y vuelta, formas, nombre
+  Araña acercándose por el sur, Bosque<->Puerto) y veredicto de
+  Nero en móvil; no extender zonas aún.

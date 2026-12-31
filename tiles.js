@@ -1,21 +1,34 @@
 (function(){
  const TS=48, GW=28, GH=16;
+ // v128: rejillas redibujadas con formas curvas de verdad (preview
+ // local antes/después): Bosque — camino oeste en S, camino norte que
+ // sube cols.12-14, camino este que se mete al oeste, camino medio
+ // que rodea las flores, camino sur que se hunde cols.11-13, río que
+ // serpentea (pares agua/arena por fila), estanque en pera, altar y
+ // arboleda escalonados. Puerto — calle norte que sube a la salida a
+ // Puerto del Sol y se curva al este, plaza con esquinas de hierba y
+ // lóbulo este, calles con lóbulos, costa con lenguas de arena y un
+ // entrante de agua. Solo suelo transitable<->transitable salvo los
+ // pares agua/arena y 3 árboles recolocados: BFS Bosque 291->295,
+ // Puerto 266->268; salidas/llegadas/NPC/jefes/cofres en suelo firme
+ // (auditoría v128). Honesto: sigue sin ser calidad FF cerrada
+ // (filas de árboles y casas aún rectas), pero ya no son rectángulos.
  const FOREST=[
  "TTTTTTTTTsTTTTTTTTTTTTTTTTTT",
- "T..B....sassTT..N...TT..c..T",
- "T.TTTT.ssspsTT....TTTTT..T.T",
- "T.TT...sppp..f..B......TT..T",
- "T...p....p.p...~~...o...p..T",
- "p...pppfpppppppp==ppppppp..p",
- "T.TTp..m.pTT...~~.p..TTTp..T",
- "T.NTp..m.pTT...~~.u..TTTp..T",
- "T.TTp....p.....==...u...p..T",
- "T...p~~ddp.....~~..sops....T",
- "T...pm~~dpppppppppmppppppo.T",
- "T..TpT...p..f.====...pTpT..T",
- "T..TpTf..pTTT..==..pf.pTpT.T",
- "T.ppppppppppppp==ppppppppp.T",
- "T..A...A..p....~~.TTTT.....T",
+ "T..B....sas.TT..N....T..c..T",
+ "T.TTTTsssspsTT....TTTTTT...T",
+ "T.TT....ppp..f..B......TT..T",
+ "T...p....p.pppp~~...o...p..T",
+ "p...pppfpppp...p==ppppppp..p",
+ "T.TT.p.m.pTT..~~d.p..TTTp..T",
+ "T.NT.ppm.pTT...d~~u..TTpp..T",
+ "T.TTpp...p.....==...u..p...T",
+ "T...p~dddp....~~d..sopsp...T",
+ "T...p~~~dppp.pppppmppppppo.T",
+ "T..TpT..pp.pfp====...pTpT..T",
+ "T..TpTf.ppTTT..==..pf.pTpT.T",
+ "T.pppppppppp.pp==ppppppppp.T",
+ "T..A.A.A..pppp~~d.TTTT.....T",
  "TTTTpTTTTTTTTTTTTTpTTTTTpTTT"];
  // v122: tejado de la Posada entero y muelle unido a la orilla oeste.
  // v123: el muelle quedaba separado por una casilla de agua (col. 11,
@@ -25,19 +38,19 @@
  // puente ancho; el agua de alrededor sigue bloqueando.
  const VILLAGE=[
  "TTpTTTTTTTTTTTTTTTTTTpTTTTTT",
- "T.....T........T.p...p.....T",
- "p.pppppppppppppppppppp.....T",
+ "T...ppT........T.ppp.p.....T",
+ "p.ppp.pppppppppppp..pp.....T",
  "T.p.RRRR..p.RRRR.....p.CCC.T",
  "T.p.HHDH..p.HHDHRRR..p.HDH.T",
  "T.p....T..p...f.HDHp.p.....T",
- "T.ppplppppppppppppppfppppT.T",
- "T.p...fPPlpPPPPPPb...p.....T",
- "T.p.RRRPPPpPPWPPPP..RRRR...T",
- "T.p.HDHPPPpPPPPPPP..HHDH...T",
- "T.pT...RRRRPPPPPlP...pb...TT",
- "T.p....HHHDPPPPPPP==.p..pppp",
- "T.p###......========..p....T",
- "~~~~~~~~d~~~~~~~~~==~~~~d~~~",
+ "T.ppplppppppp.ppppppfppppT.T",
+ "T.p...f.PlpPPPPPPb..pp.....T",
+ "T.ppRRRPPPpPPWPPP...RRRR...T",
+ "T.ppHDHPPPpPPPPPPPP.HHDH...T",
+ "T.pT...RRRRPPPPPl....pb...TT",
+ "T.p....HHHD.PPPP.P==.p..pppp",
+ "T.p###......========..p~...T",
+ "~~~~~~~~d~dd~~~~~~==~d~~d~~~",
  "~~~~~~~~~~~~~~~~~~==~~~~~~~~",
  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~"];
 // Tileset pixel-art original generado para NÉMESIS (v114): atlas 4x4
@@ -2508,6 +2521,19 @@
    c.moveTo(98,96);c.lineTo(136,96);c.lineTo(136,108);c.lineTo(98,108);
    c.lineTo(88,102);c.closePath();c.fill();
    c.fillStyle="#ffe9a8";c.fillRect(104,100,24,3);
+   // v128: poste de la salida norte a Puerto del Sol (228,84), a su
+   // este sobre la hierba, con flecha al norte y piedras del sendero
+   // que sube desde la calle: la salida se lee sin pisarla.
+   for(let s2=0;s2<5;s2++){const px2=222+Math.sin(s2*1.9)*6,py2=132-s2*13;
+    c.fillStyle=s2%2?"rgba(240,230,200,.85)":"rgba(200,190,160,.85)";
+    c.beginPath();c.ellipse(px2,py2,7,4,0,0,7);c.fill();}
+   c.fillStyle="#5f3d20";c.fillRect(260,58,5,34);
+   c.fillStyle="#8a5a33";c.beginPath();
+   c.moveTo(244,44);c.lineTo(262,30);c.lineTo(280,44);c.lineTo(280,58);
+   c.lineTo(244,58);c.closePath();c.fill();
+   c.fillStyle="#ffe9a8";c.fillRect(259,40,6,13);
+   c.beginPath();c.moveTo(254,42);c.lineTo(262,34);c.lineTo(270,42);
+   c.closePath();c.fill();
   }else{
    const g2=c.createRadialGradient(170,690,10,170,690,150);
    g2.addColorStop(0,"rgba(255,240,190,.16)");g2.addColorStop(1,"rgba(255,240,190,0)");
@@ -2695,6 +2721,23 @@
    if(e.to==="village"&&m===MAPS.inn){e.ax=504;e.ay=600;}
  }
  // v127: salidas oeste/norte de Puerto separadas y legibles.
+ // v128: la salida a Puerto del Sol de historia.js (130,90) se perdía
+ // al reconstruir MAPS en capas-bosque.js: no existía en
+ // MAPS.village.exits y el aviso no podía saltar nunca (no era el
+ // radio). Se restaura aquí, última capa, en el sendero norte
+ // (228,84); la llegada original de historia.js (200,150) ya no es
+ // caminable en el Puerto del Sol actual, así que se llega a
+ // (600,240), calle firme, y se añade la vuelta directa
+ // Sol->Puerto en (240,240) (a 360px de la llegada: sin aviso
+ // inmediato; llega a la calle oeste 180,120, sin aviso de vuelta).
+ if(!(MAPS.village.exits||[]).some(e=>e.to==="sol"))
+  (MAPS.village.exits=MAPS.village.exits||[])
+   .push({x:228,y:84,to:"sol",ax:600,ay:240});
+ if(MAPS.sol&&!(MAPS.sol.exits||[]).some(e=>e.to==="village"))
+  (MAPS.sol.exits=MAPS.sol.exits||[])
+   .push({x:240,y:240,to:"village",ax:180,ay:120});
+ if(typeof EXITS!=="undefined"&&typeof NAMES_M!=="undefined"&&MAPS.sol)
+  EXITS.sol=(MAPS.sol.exits||[]).map(e=>[e.x,e.y,NAMES_M[e.to]||e.to]);
  for(const e of MAPS.village.exits||[]){
   if(e.to==="forest"){e.x=60;e.y=120;}
   if(e.to==="sol"){e.x=228;e.y=84;}}

@@ -114,9 +114,15 @@ function nearestInteractable(){
     if(e.to === "inn" && w.y < e.y - 6) continue;
     // v127: la salida oeste de Puerto (al Bosque, extremo del
     // sendero) avisa desde 70px: antes solo saltaba pegado al poste.
+    // v128: la salida norte a Puerto del Sol (228,84) avisa desde
+    // 84px llegando por la hierba/sendero norte (w.y<=e.y+12), pero
+    // solo 46px desde la calle este-oeste del sur, para que no salte
+    // paseando por la calle ni se mezcle con la salida oeste (70px,
+    // a 168px: las zonas no se solapan).
     const wide = w.map === "village" && e.to === "forest";
+    const north = w.map === "village" && e.to === "sol" && w.y <= e.y + 12;
     add("exit", "Viajar: " + NAMES_M[e.to], e.x, e.y,
-      wide ? 70 : m.tileGrid ? 46 : 95, 4,
+      wide ? 70 : north ? 84 : m.tileGrid ? 46 : 95, 4,
       () => travel({map:e.to, x:e.ax, y:e.ay}, NAMES_M[e.to]));
   }
   if(w.map === "forest"){

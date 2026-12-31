@@ -363,14 +363,19 @@ function headBox(px, W, H){
       // norte del Bosque) bajaba a 95k, pero el playtest v126 la siguió
       // viendo recortada por la barra. v127: va bajo los pies del
       // sprite, entera y legible, nunca bajo el HUD ni sobre la cabeza.
-      if(ty < 140*k) ty = bb + 17*k;
+      // v128: con los pies muy arriba (bb pequeño) «bajo los pies»
+      // seguía bajo el HUD: mínimo 96k, ya fuera de la barra. Y sin
+      // caja oscura tras el nombre: contorno de texto, como debe
+      // leerse un jefe (sprite entero, un solo nombre, sin fondo).
+      if(ty < 140*k) ty = Math.max(bb + 17*k, 96*k);
       if(tx - nw < 2*k || tx + nw > cv.width - 2*k || ty > cv.height - 70*k) continue;
       if(!labelFree(tx, ty, nw, 8*k, k)) continue;
       if(!claimLabel("boss")) continue;
       labelBoxes.push([tx, ty, nw, 8*k]);
       queueLabel(() => { labelFont(c, label, 11, k);
         c.textAlign = "center"; c.textBaseline = "alphabetic";
-        c.fillStyle = "#000a"; c.fillRect(tx - nw, ty - 11*k, nw*2, 15*k);
+        c.lineWidth = 3*k; c.strokeStyle = "#000c"; c.lineJoin = "round";
+        c.strokeText(label, tx, ty);
         c.fillStyle = defeated ? "#b9d9a8" : "#ffe9a8";
         c.fillText(label, tx, ty); });
     }
