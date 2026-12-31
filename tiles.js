@@ -22,29 +22,43 @@
  // camino sur con muescas/lóbulos. BFS Bosque 295 igual, Puerto
  // 268->253 (alas/árboles sólidos), misma estructura de componentes;
  // entidades/salidas/llegadas en suelo firme con el margen nuevo.
+ // v133: rejilla Bosque menos rectangular (intercambios pequeños,
+ // conteos iguales): muesca en el borde sur con el árbol movido
+ // dentro (las de norte/oeste creaban bolsillos aislados: fuera),
+ // filas de árboles rotas (NO, NE y fila 12), estanque
+ // oeste con lóbulo al oeste y orilla de arena al este, río que se
+ // mete al oeste en la fila 6, caminos con quiebro (norte, este y sur).
+ // BFS/entidades/salidas auditados; espejos heredan la rejilla.
  const FOREST=[
  "TTTTTNTTTsTTTNTTTTTTTNTTTTTT",
  "T..B....sas..T..N....T..c..T",
- "T.TTTTsssspsTT.T..TTTTTT...T",
- "N.TT....pppp.f..B......TT..T",
- "T...p......pp~pd~...o...p..T",
+ "T.TTT.sssspsTT.T..T.TTTT...T",
+ "N.TT.T..p.pp.f..B..T...TT..T",
+ "T...p....p.pp~pd~...o...p..T",
  "p...pppfpppp...p==ppppppp..p",
  "T.TT.p.m.p.T..~~d.p...TTp..N",
  "T.N..ppm.pT....d~~u..TTpp..T",
  "TNTTpp~d.p..T..==.T.u..p...T",
- "N...p~dddp....~~d..sopsp...T",
- "T...p~~~dppp.pppppmppppppo.T",
- "T..TpT..pp.pfp====...pTpT..N",
- "T..TpTf.ppTTT..==..pf.pTpT.T",
- "T.pppp.ppp.p.pp==ppppppppp.T",
- "T..A.A.p.ppp.p~~d.TTTT.....T",
- "TTTTpTTTNTTTTTTTTTpTNTTTpTTT"];
+ "N...p~dddp....~~dp.sopsp...T",
+ "T...~~~ddppp.pppp.mppppppo.T",
+ "T..TpT..ppTpfp====...pTpT..N",
+ "T..TpTf.pp.TT..==..pf.pTpT.T",
+ "T.pppp.ppp.pp.p==ppppppppp.T",
+ "T..A.A.p.ppp.p~~d.TTTT.T...T",
+ "TTTTpTTTNTTTTTTTTTpTNTT.pTTT"];
  // v122: tejado de la Posada entero y muelle unido a la orilla oeste.
  // v123: el muelle quedaba separado por una casilla de agua (col. 11,
  // fila 12) que se pisaba sin verse tablón: ahora es tablón. En el
  // Bosque, el puente sur (fila 13) quedaba partido por la fila 12 de
  // agua: ahora la fila 12 cols. 15-16 también es tablón, un solo
  // puente ancho; el agua de alrededor sigue bloqueando.
+ // v133: la casilla de porche de la Posada (fila 10 col. 11, tejado
+ // sin fachada debajo: única en Puerto) dejaba los pies al sur del
+ // tejado con Nero entero dibujado sobre las tejas (esquina SE,
+ // playtest v132: solape sprite/tejado 1988px2 en (496-532,532)).
+ // La fachada se extiende bajo ese tejado (fila 11 col. 11 '.'->'H'):
+ // la esquina SE ya no es pisables, puerta (504,600) y calle trasera
+ // (504,452) intactas; el Mercader se mueve al este de la fachada.
  const VILLAGE=[
  "TTpTTTTTTTTTTTTTTTTTTpTTTTTT",
  "T...ppT.pp.....T.ppp.p.....T",
@@ -57,7 +71,7 @@
  "T.ppRRRRPPpPPWPPP.PRRRRR...T",
  "TpppHDHHPPpPPPP.PPPHHHDH...T",
  "TTpT...RRRRRPPPPl.TP.pb...TT",
- "T.p....HHHD.PPP..P==.p..pppp",
+ "T.p....HHHDHPPP..P==.p..pppp",
  "T.p###......========..p~...T",
  "~~~~~~~~d~dd~~~~~~==~d~~d~~~",
  "~~~~~~~~~~~~~~~~~~==~~~~~~~~",
@@ -2852,6 +2866,16 @@
  setInterval(()=>{tileFrame^=1;
    for(const m of Object.values(MAPS))
      if(m.tileFrames)m.image=m.tileFrames[tileFrame];},650);
+ // v133: vuelta Bosque->Puerto en el borde oeste/suroeste. La salida
+ // (200,650) con radio 76 no cubría el borde pisables (x=64, y600-700:
+ // sin aviso, playtest v132). Segundo punto de la misma salida en el
+ // borde (72,660), mismo destino/llegada: el aviso salta pegado al
+ // borde y la de siempre sigue en su sitio; un solo cartel (dedup por
+ // etiqueta en ui.js/zodiaco.js) y llegada a Puerto (180,120) sin
+ // aviso inmediato. Las moras (312,600) quedan lejos de ambos.
+ if(MAPS.forest&&!(MAPS.forest.exits||[]).some(e=>e.to==="village"&&e.x<100))
+  (MAPS.forest.exits=MAPS.forest.exits||[])
+   .push({x:72,y:660,to:"village",ax:180,ay:120});
  const TILE_ZONES=["forest","village",...Object.keys(SCREENS)];
  for(const zone of TILE_ZONES){
    if(typeof NPCS!=="undefined")for(const n of NPCS)
@@ -2876,7 +2900,9 @@
    if(n[2]==="village"&&n[1]==="Recolectora de moras"){n[3]=300;n[4]=512;}
    // v125: Mercader/Forjador algo más al este/sur: sus etiquetas caían
    // sobre la esquina del tejado de la Posada y el tejadillo del pozo.
-   if(n[2]==="village"&&n[1]==="Mercader rebelde"){n[3]=580;n[4]=552;}
+   // v133: la fachada este nueva de la Posada (col. 11) le dejaba
+   // dentro del muro; va a la plaza al este (632,556), suelo firme.
+   if(n[2]==="village"&&n[1]==="Mercader rebelde"){n[3]=632;n[4]=556;}
    if(n[2]==="village"&&n[1]==="Forjador de almas"){n[3]=675;n[4]=518;}
    // v122: la Lavandera caía en la fachada y el snap la dejaba pegada a
    // la casa, con la etiqueta sobre el tejado; va a la orilla oeste.

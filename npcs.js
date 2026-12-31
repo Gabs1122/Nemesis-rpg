@@ -87,13 +87,42 @@ const npcDraw=draw;draw=function(){
   // no se tocan: ya iban pegadas.
   const drop=["Recolectora de moras","Mercader rebelde","Forjador de almas"]
    .includes(n.name)?7*k:0;
-  const tx=hx,ty=hy-4*k+drop;
-  if(tx-nw<2*k||tx+nw>cv.width-2*k||ty<84*k||ty>cv.height-70*k)continue;
-  if(!labelFree(tx,ty,nw,7*k,k))continue;
-  // v130: ni sobre otro sprite (Nero/Azure/otro vecino/jefe) ni con
-  // caja oscura tras el nombre: texto con contorno, como los jefes.
-  if(typeof labelHitsSprite==="function"
-   &&labelHitsSprite(tx,ty,nw,7*k,k,n.name))continue;
+  // v133: el nombre se omitía al acercarse (Vendedor de mapas,
+  // playtest v132): desde el este Azure tapaba el ancla, desde el sur
+  // el ancla caía bajo el HUD (cabeza a y=61 con mínimo 113 en
+  // apaisado) y en vertical lo robaban otros vecinos. Ahora se prueban
+  // candidatos pegados a la cabeza (arriba, lados, algo más abajo)
+  // enteros en pantalla, fuera de HUD y de la zona A/B, sin pisar otra
+  // etiqueta ni otro sprite; se prefiere candidato sin tejado/copa/
+  // alero debajo (si ninguno lo evita, vale el primero limpio de lo
+  // demás, como antes). El vecino más cercano manda (near ordenado).
+  const onRoof=(tx,ty)=>{
+   const m=MAPS[w.map];if(!m||!m.tileGrid)return false;
+   for(const fx of[-1,-.5,0,.5,1])for(const fy of[-1,0,1]){
+    const wx=ox+(tx+fx*nw)/k,wy=oy+(ty+fy*7*k)/k;
+    // Tejado/copa bajo el texto, o alero (tejado 42px al sur del
+    // texto): la fachada tras el nombre no cuenta como tejado.
+    for(const[dy,set]of[[0,"RCTN"],[42,"RC"]]){
+     const i=Math.floor(wx/48),j=Math.floor((wy+dy)/48);
+     if(i>=0&&j>=0&&i<28&&j<16&&set.includes(m.tileGrid[j][i]))
+      return true;}}
+   return false;};
+  let tx=null,ty=null,txRoof=null,tyRoof=null;
+  for(const[dx,dy]of[[0,-4],[0,-20],[-30,-8],[30,-8],[0,14],[-30,10],
+      [30,10],[0,28],[-48,0],[48,0]]){
+   const cx=hx+dx*k,cy=hy+(dy*k)+drop;
+   if(cx-nw<2*k||cx+nw>cv.width-2*k||cy<84*k||cy>cv.height-70*k)continue;
+   if(cx+nw>cv.width-150*k&&cy>cv.height-150*k)continue; // zona A/B
+   if(!labelFree(cx,cy,nw,7*k,k))continue;
+   // v130: ni sobre otro sprite (Nero/Azure/otro vecino/jefe) ni con
+   // caja oscura tras el nombre: texto con contorno, como los jefes.
+   if(typeof labelHitsSprite==="function"
+    &&labelHitsSprite(cx,cy,nw,7*k,k,n.name))continue;
+   if(onRoof(cx,cy)){if(txRoof===null){txRoof=cx;tyRoof=cy;}continue;}
+   tx=cx;ty=cy;break;
+  }
+  if(tx===null){tx=txRoof;ty=tyRoof;}
+  if(tx===null)continue;
   if(!claimLabel("npc"))continue;
   labelBoxes.push([tx,ty,nw,7*k]);
   queueLabel(()=>{labelFont(c,n.name,10,k);c.textAlign="center";c.textBaseline="alphabetic";

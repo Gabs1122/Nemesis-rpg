@@ -1220,3 +1220,47 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   las filas de árboles rectas; no FF cerrado. Pendiente: subir (1
   tarjeta), playtest exacto del padre y veredicto Nero móvil. No
   extender zonas aún.
+- v133 (LOCAL, sin subir): esquina SE Posada cerrada por rejilla, no
+  por margen: la casilla de porche (fila 10 col. 11, único tejado sin
+  fachada debajo en Puerto) dejaba los pies al sur con Nero entero
+  sobre las tejas (solape sprite/tejado 1988px2 en (496-532,532),
+  playtest v132); fachada extendida bajo ese tejado (fila 11 col. 11
+  '.'->'H'), Mercader a la plaza este (632,556). Detrás (504,452) y
+  puerta (504,600) intactas; solape máximo al este de la esquina SE o
+  al sur de la fachada 152px2 (esquina del sprite), 0 pies/centro
+  sobre tejado/copa en barrido 4px. Vuelta Bosque->Puerto: la salida
+  (200,650) radio 76 no cubría el borde oeste pisables (x=64,
+  y600-700 sin aviso, playtest v132); segundo punto de la misma
+  salida en el borde (72,660), mismo destino/llegada (180,120) sin
+  aviso inmediato, un solo cartel por dedup; puntos de aviso en el
+  suroeste 749->1208, moras robando 0. Azure (world.js): objetivo
+  desde la estela real de Nero (punto 36px detrás sobre su ruta,
+  azureDesired) en vez de hueco al otro lado de casas/árboles donde
+  quedaba atascada (v132: distMax 157 y salto/teletransporte 151
+  corriendo al norte, incluso andando); paso .34+dist*.005 tope .85
+  (Nero corre .30, anda .19) con subpasos y colisión por ejes, sin
+  salto >150 (solo zona/cinemática), histéresis de lado y penaliza
+  apelotonarse con vecinos; parado, hueco azureSpot con veto puerta.
+  Simulación rutas BFS reales: distMax 36-37 en carrera norte/este,
+  paso este Posada, puerta y Bosque; 0 no caminable, 0 delante salvo
+  3 frames al girar, distMin Mercader 32-44 en su paso. Rótulo
+  Vendedor de mapas (npcs.js): se omitía desde el este (Azure tapaba
+  el ancla), desde el sur (ancla bajo HUD) y en vertical por otros
+  vecinos; candidatos pegados a la cabeza enteros fuera de HUD/zona
+  A-B sin pisar sprite/etiqueta, prefiriendo sin tejado/copa/alero.
+  Al acercarse (<=~90px) se lee en apaisado y vertical desde
+  norte/sur/este/oeste; a 122px lo sigue tapando el tope de 3
+  vecinos (Carpintera más cerca) y a >150px no hay rótulo por diseño.
+  Rejilla Bosque (tiles.js, intercambios conteos iguales): muesca
+  borde sur, filas de árboles rotas NO/NE/fila 12, estanque oeste con
+  lóbulo oeste y arena este, río al oeste en fila 6, quiebros de
+  camino norte/este/sur; muescas norte/oeste descartadas (bolsillos
+  aislados). BFS Bosque 295 y espejos 295 (mismos bolsillos que
+  v132), Puerto 252 (fachada -1), rutas píxel Bosque 20/20, Puerto
+  20/20, espejos 4/4, 0 entidades mal, pressA Bosque<->Puerto (ambos
+  puntos), Sol ida/vuelta, Posada entra/sale, moras OK, sintaxis 38
+  JS OK, carga 0 fallos en apaisado y vertical. Preview local mirada:
+  cambios de rejilla reales pero sutiles, el Bosque sigue en parte
+  rectangular/damero (caminos ortogonales, bordes rectos); no FF
+  cerrado. Pendiente: subir (1 tarjeta), playtest exacto del padre y
+  veredicto Nero móvil. No extender zonas aún.
