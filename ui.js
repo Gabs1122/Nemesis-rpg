@@ -74,6 +74,28 @@ function flushLabels(){const q=labelQueue;labelQueue=[];for(const fn of q)fn();}
 // etiqueta se omite en vez de desplazarse lejos de su sprite (v122).
 function labelFree(cx,cy,halfW,halfH,k){
  return !labelBoxes.some(p=>Math.abs(p[0]-cx)<p[2]+halfW+2*k&&Math.abs(p[1]-cy)<p[3]+halfH+2*k);}
+// v130: sprites en pantalla como obstáculos de etiqueta. La caja azul
+// de destino tapaba sprites (playtest v129): ahora el cartel es solo
+// texto con contorno y placeLabel busca hueco que no pise a Nero,
+// Azure, vecinos ni jefes; los nombres de vecino/jefe se omiten si
+// caerían sobre otro sprite (el propio se excluye por nombre).
+function spriteRects(k){
+ const w=state.w,rects=[];
+ const ox=Math.max(0,Math.min(1344-vw,w.x-vw/2)),oy=Math.max(0,Math.min(756-vh,w.y-vh/2));
+ const hero=(p,name)=>{if(!p)return;const h=(34+p.y*.032)*k;
+  rects.push([(p.x-ox)*k,(p.y-oy)*k-h/2,h*.28,h/2,name]);};
+ hero(w,"Nero");
+ if(typeof azurePos!=="undefined"&&azurePos)hero(azurePos,"Azure");
+ if(typeof NPCS!=="undefined")for(const n of NPCS){
+  if(n[2]!==w.map)continue;const h=(42+n[4]*.045)*k,W=h*160/220;
+  rects.push([(n[3]-ox)*k,(n[4]-oy)*k-h/2,W*.32,h/2,n[1]]);}
+ if(typeof BOSSES!=="undefined")for(const b of BOSSES){
+  if(b.zone!==w.map)continue;const h=64*k;
+  rects.push([(b.x-ox)*k,(b.y-oy)*k-h/2,h*.36,h/2,b.name]);}
+ return rects;}
+function labelHitsSprite(cx,cy,halfW,halfH,k,exclude){
+ return spriteRects(k).some(r=>r[4]!==exclude
+  &&Math.abs(r[0]-cx)<r[2]+halfW&&Math.abs(r[1]-cy)<r[3]+halfH);}
 function labelFont(c,text,base,k){
  let px=base*k;c.font=`bold ${px}px serif`;
  const max=cv.width*.94;
@@ -84,13 +106,17 @@ function placeLabel(cx,cy,halfW,halfH,k,top,bottom){
  const minX=Math.min(halfW+3*k,cv.width/2),maxX=Math.max(cv.width-halfW-3*k,cv.width/2);
  cx=Math.max(minX,Math.min(maxX,cx));
  const clampY=y=>Math.max(top,Math.min(bottom,y));
- const free=(x,y)=>!labelBoxes.some(p=>Math.abs(p[0]-x)<p[2]+halfW+2*k&&Math.abs(p[1]-y)<p[3]+halfH+2*k);
+ // v130: hueco libre de otras etiquetas y de sprites (Nero/Azure/
+ // vecinos/jefes); primero hacia arriba, donde un cartel de destino
+ // no tapa el cuerpo de quien pasa junto a la salida.
+ const free=(x,y)=>labelFree(x,y,halfW,halfH,k)
+  &&!labelHitsSprite(x,y,halfW,halfH,k);
  const step=halfH*2+6*k;let best=null;
- for(const dy of[0,step,-step,2*step,-2*step]){ // v122: nunca lejos de su sitio
+ for(const dy of[0,-step,step,-2*step,2*step,-3*step,3*step]){
   const y=clampY(cy+dy);if(free(cx,y)){best=[cx,y];break;}
  }
  if(!best)for(const dx of[halfW+24*k,-halfW-24*k]){
-  for(const dy of[0,step,-step,2*step,-2*step]){
+  for(const dy of[0,-step,step,-2*step,2*step,-3*step,3*step]){
    const x=Math.max(minX,Math.min(maxX,cx+dx)),y=clampY(cy+dy);
    if(free(x,y)){best=[x,y];break;}
   }
@@ -111,12 +137,16 @@ const uiDraw=draw;draw=function(){
   if(signLabels.has(label))continue; // v123: un destino, un cartel
   if(x-ox<-50||x-ox>vw+50||y-oy<-50||y-oy>vh+50)continue; // fuera de vista: no traerlo al borde
   signLabels.add(label);
-  labelFont(c,label,15,k);
-  const wide=c.measureText(label).width+14*k;
-  // Cartel entero en pantalla, fuera del HUD y sin pisar otra etiqueta.
-  const[px,py]=placeLabel((x-ox)*k,(y-oy-34)*k,wide/2,12*k,k,78*k,cv.height-78*k);
-  queueLabel(()=>{labelFont(c,label,15,k);c.textAlign="center";c.textBaseline="middle";
-   c.fillStyle="#101a60ee";c.fillRect(px-wide/2,py-12*k,wide,24*k);c.strokeStyle="#fff";c.lineWidth=2*k;c.strokeRect(px-wide/2,py-12*k,wide,24*k);
+  labelFont(c,label,13,k);
+  const wide=c.measureText(label).width+8*k;
+  // v130: sin caja azul opaca (tapaba sprites): solo texto con
+  // contorno, como el nombre de jefe de v128. Cartel entero en
+  // pantalla, fuera del HUD/botones, sin pisar otra etiqueta ni
+  // ningún sprite (placeLabel con obstáculos).
+  const[px,py]=placeLabel((x-ox)*k,(y-oy-34)*k,wide/2,9*k,k,84*k,cv.height-84*k);
+  queueLabel(()=>{labelFont(c,label,13,k);c.textAlign="center";c.textBaseline="middle";
+   c.lineWidth=3*k;c.strokeStyle="#000c";c.lineJoin="round";
+   c.strokeText(label,px,py);
    c.fillStyle="#ffe08a";c.fillText(label,px,py);});
  }
 };

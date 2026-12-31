@@ -90,10 +90,15 @@ const npcDraw=draw;draw=function(){
   const tx=hx,ty=hy-4*k+drop;
   if(tx-nw<2*k||tx+nw>cv.width-2*k||ty<84*k||ty>cv.height-70*k)continue;
   if(!labelFree(tx,ty,nw,7*k,k))continue;
+  // v130: ni sobre otro sprite (Nero/Azure/otro vecino/jefe) ni con
+  // caja oscura tras el nombre: texto con contorno, como los jefes.
+  if(typeof labelHitsSprite==="function"
+   &&labelHitsSprite(tx,ty,nw,7*k,k,n.name))continue;
   if(!claimLabel("npc"))continue;
   labelBoxes.push([tx,ty,nw,7*k]);
   queueLabel(()=>{labelFont(c,n.name,10,k);c.textAlign="center";c.textBaseline="alphabetic";
-   c.fillStyle="#0009";c.fillRect(tx-nw,ty-10*k,nw*2,14*k);
+   c.lineWidth=3*k;c.strokeStyle="#000c";c.lineJoin="round";
+   c.strokeText(n.name,tx,ty);
    c.fillStyle="#fff";c.fillText(n.name,tx,ty);});
  }
 };

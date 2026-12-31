@@ -1127,3 +1127,50 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   (200,650)/(260,620) = Viajar Puerto, pressA desde llegada
   (250,628) viaja a (180,120), 0 entidades mal. Pendiente:
   playtest exacto y veredicto Nero; no extender zonas aún.
+- v129 subida (7ea1fcf) y playtest: aviso Bosque->Puerto legible a
+  76px ida/vuelta, viaje rápido a calle oeste y aviso Sol OK.
+  Menores: «Recoger moras» priorizaba justo al este del rótulo,
+  etiquetas destino con caja azul tapaban sprites y el borde norte
+  de la casa noroeste de Puerto era pisable.
+- v130 (LOCAL, pendiente subida y playtest del agente principal):
+  solo Bosque de Ceniza + Puerto Lunaria. 1) Moras vs salida: la
+  salida Bosque<->Puerto lleva bono 30 en controles.js y las moras
+  se recogen desde 40px (antes 52); barrido del camino de salida:
+  680 puntos de salida, 156 de moras, 0 moras dentro del radio de
+  salida. La llegada Puerto->Bosque pasa a (300,660), sin aviso
+  inmediato de vuelta ni de moras. 2) Etiquetas destino sin caja
+  azul: texto con contorno como el nombre de jefe (ui.js), y
+  placeLabel evita sprites (Nero/Azure/vecinos/jefes como
+  obstáculos, spriteRects/labelHitsSprite); nombre de vecino sin
+  caja oscura y omitido si cae sobre otro sprite (npcs.js), igual
+  el de jefe (fluidez.js). Una etiqueta por entidad, entera y fuera
+  de HUD/botones. 3) Tejados/copas: tileWalk guarda 26px al norte
+  del tejado (antes 16, pies metidos en el alero) y cierra las
+  diagonales sur de casas y copas (la esquina NO se pisaba a
+  (180,142)); copas con el mismo margen sur/lados/diagonal y
+  canopyGeom menor (0.92-1.09 real, hash devuelve 0..0.5) para que
+  el voladizo no llegue a los pies. Detrás de la Posada el alero
+  sigue tapando el tobillo/pierna baja (pies máx. y=452, alero
+  desde 446) y delante entero; puerta y calle oeste libres.
+  Barrido 4px: 0 centros/pies sobre tejado o copa en ambas zonas.
+  4) Formas: alas en L en casas NO/oeste/este/iglesia, porche de
+  tejado en la Posada, árboles en esquinas/franja oeste, islas-
+  jardín en la plaza, lóbulos/muescas en calles; Bosque con pinos
+  rompiendo filas del borde, claros diagonales, río metido al
+  oeste en fila 4, lóbulo norte del estanque y camino sur con
+  muescas. Solo dibujo además: cumbrera/chimenea (base y primer
+  plano), toldo a rayas en puertas, jardín en islas de plaza,
+  juncos/nenúfares y matas en bordes de camino. BFS Bosque 295
+  igual, Puerto 268->253 (alas/árboles sólidos, misma estructura);
+  rutas a pie en píxeles 19/19 Bosque y 20/20 Puerto; 0 entidades
+  fuera de suelo firme; pressA Bosque<->Puerto, Sol ida/vuelta,
+  Posada entra/sale y moras OK en simulación; viaje rápido Puerto
+  sigue en calle oeste (180,120). Preview local v130-preview.png
+  (hidden_files, antes/después con atlas real): mejora visible en
+  alas/toldos/jardines/estanque, pero la plaza sigue siendo un
+  rectángulo de adoquín, las filas de árboles del borde siguen
+  rectas y el tejado repite su diagonal; no es calidad FF cerrada.
+  Pendiente: subir (1 tarjeta), playtest exacto (moras/salida,
+  etiquetas sobre sprites, borde norte casa NO, detrás/delante
+  Posada y copas, formas) y veredicto de Nero en móvil; no
+  extender zonas aún.

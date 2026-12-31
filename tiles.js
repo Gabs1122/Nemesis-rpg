@@ -13,23 +13,32 @@
  // Puerto 266->268; salidas/llegadas/NPC/jefes/cofres en suelo firme
  // (auditoría v128). Honesto: sigue sin ser calidad FF cerrada
  // (filas de árboles y casas aún rectas), pero ya no son rectángulos.
+ // v130: formas menos rectangulares de verdad. Puerto: alas en L en
+ // las casas NO/oeste/este/iglesia y porche de tejado en la Posada,
+ // árboles en esquinas y franja oeste, islas-jardín en la plaza,
+ // lóbulos y muescas en calles. Bosque: pinos rompiendo las filas del
+ // borde, claros diagonales en las arboledas, río que se mete al
+ // oeste en la fila 4 (agua/arena), lóbulo del estanque al norte y
+ // camino sur con muescas/lóbulos. BFS Bosque 295 igual, Puerto
+ // 268->253 (alas/árboles sólidos), misma estructura de componentes;
+ // entidades/salidas/llegadas en suelo firme con el margen nuevo.
  const FOREST=[
- "TTTTTTTTTsTTTTTTTTTTTTTTTTTT",
- "T..B....sas.TT..N....T..c..T",
- "T.TTTTsssspsTT....TTTTTT...T",
- "T.TT....ppp..f..B......TT..T",
- "T...p....p.pppp~~...o...p..T",
+ "TTTTTNTTTsTTTNTTTTTTTNTTTTTT",
+ "T..B....sas..T..N....T..c..T",
+ "T.TTTTsssspsTT.T..TTTTTT...T",
+ "N.TT....pppp.f..B......TT..T",
+ "T...p......pp~pd~...o...p..T",
  "p...pppfpppp...p==ppppppp..p",
- "T.TT.p.m.pTT..~~d.p..TTTp..T",
- "T.NT.ppm.pTT...d~~u..TTpp..T",
- "T.TTpp...p.....==...u..p...T",
- "T...p~dddp....~~d..sopsp...T",
+ "T.TT.p.m.p.T..~~d.p...TTp..N",
+ "T.N..ppm.pT....d~~u..TTpp..T",
+ "TNTTpp~d.p..T..==.T.u..p...T",
+ "N...p~dddp....~~d..sopsp...T",
  "T...p~~~dppp.pppppmppppppo.T",
- "T..TpT..pp.pfp====...pTpT..T",
+ "T..TpT..pp.pfp====...pTpT..N",
  "T..TpTf.ppTTT..==..pf.pTpT.T",
- "T.pppppppppp.pp==ppppppppp.T",
- "T..A.A.A..pppp~~d.TTTT.....T",
- "TTTTpTTTTTTTTTTTTTpTTTTTpTTT"];
+ "T.pppp.ppp.p.pp==ppppppppp.T",
+ "T..A.A.p.ppp.p~~d.TTTT.....T",
+ "TTTTpTTTNTTTTTTTTTpTNTTTpTTT"];
  // v122: tejado de la Posada entero y muelle unido a la orilla oeste.
  // v123: el muelle quedaba separado por una casilla de agua (col. 11,
  // fila 12) que se pisaba sin verse tablón: ahora es tablón. En el
@@ -38,17 +47,17 @@
  // puente ancho; el agua de alrededor sigue bloqueando.
  const VILLAGE=[
  "TTpTTTTTTTTTTTTTTTTTTpTTTTTT",
- "T...ppT........T.ppp.p.....T",
- "p.ppp.pppppppppppp..pp.....T",
- "T.p.RRRR..p.RRRR.....p.CCC.T",
- "T.p.HHDH..p.HHDHRRR..p.HDH.T",
- "T.p....T..p...f.HDHp.p.....T",
- "T.ppplppppppp.ppppppfppppT.T",
- "T.p...f.PlpPPPPPPb..pp.....T",
- "T.ppRRRPPPpPPWPPP...RRRR...T",
- "T.ppHDHPPPpPPPPPPPP.HHDH...T",
- "T.pT...RRRRPPPPPl....pb...TT",
- "T.p....HHHD.PPPP.P==.p..pppp",
+ "T...ppT.pp.....T.ppp.p.....T",
+ "p.ppp.pppppppppp.p.ppp.....T",
+ "T.p.RRRRR.p.RRRR..T..pCCCC.T",
+ "TTp.HHDHH.p.HHDHRRR..pHHDH.T",
+ "T.pT...T.Tp...f.HDHp.p.....T",
+ "Tpppplppppppp.ppppppfppppT.T",
+ "T.p...f..lpPP.PPPb..pp.....T",
+ "T.ppRRRRPPpPPWPPP.PRRRRR...T",
+ "TpppHDHHPPpPPPP.PPPHHHDH...T",
+ "TTpT...RRRRRPPPPl.TP.pb...TT",
+ "T.p....HHHD.PPP..P==.p..pppp",
  "T.p###......========..p~...T",
  "~~~~~~~~d~dd~~~~~~==~d~~d~~~",
  "~~~~~~~~~~~~~~~~~~==~~~~~~~~",
@@ -2412,13 +2421,33 @@
  // v126: copa con tamaño y centro variados por árbol (filas de bolas
  // idénticas leían como damero); la misma geometría en base y primer
  // plano para que la profundidad tape exactamente la copa dibujada.
- const canopyGeom=(i,j)=>{const sc=.98+hash(i,j,7)*.42,w=TS*sc;
-  return{w,cx:i*TS+TS/2+(hash(i,j,141)-.5)*16,cy:j*TS+TS/2+(hash(i,j,142)-.5)*12};};
+ // v130: copa algo menor y menos desplazada (antes hasta 1.40 y ±8px:
+ // el voladizo llegaba a los pies junto a la copa y parecía que se
+ // pisaba). Con el margen de copa de tileWalk (16px) el borde de la
+ // copa ya no alcanza el punto de los pies; la variación por árbol
+ // se mantiene para romper las filas.
+ const canopyGeom=(i,j)=>{const sc=.92+hash(i,j,7)*.34,w=TS*sc;
+  return{w,cx:i*TS+TS/2+(hash(i,j,141)-.5)*14,cy:j*TS+TS/2+(hash(i,j,142)-.5)*10};};
  // v127: tinte por árbol (verde cálido/frío/azulado) para que la
  // arboleda no se lea como bolas idénticas en fila.
  const canopyTint=(i,j)=>{const h=hash(i,j,143);
    return h<.33?"rgba(255,214,120,.10)":h<.66?"rgba(40,90,200,.10)"
     :"rgba(120,255,170,.08)";};
+ // v130: cumbrera y chimenea sobre el tejado (base y primer plano, la
+ // misma geometría): las casas dejan de ser rectángulos de teja
+ // repetida y cada tejado se lee con su borde norte y su chimenea.
+ function roofExtras(c,grid,i,j,ch){
+  const x=i*TS,y=j*TS;
+  const north=j>0?grid[j-1][i]:"T";
+  if(!"RC".includes(north)){ // cumbrera en el borde norte del tejado
+   c.fillStyle="rgba(38,14,14,.55)";c.fillRect(x-2,y-33,TS+4,4);
+   c.fillStyle="rgba(255,190,130,.28)";c.fillRect(x-2,y-29,TS+4,2);}
+  if(hash(i,j,201)>.40&&!"RC".includes(north)){ // chimenea de ladrillo
+   const cx=x+24+hash(i,j,202)*20;
+   c.fillStyle="#6e3527";c.fillRect(cx,y-30,11,20);
+   c.fillStyle="#8a4a38";c.fillRect(cx,y-30,4,20);
+   c.fillStyle="#3c241e";c.fillRect(cx-2,y-34,15,5);
+   c.fillStyle="#1c1210";c.fillRect(cx+2,y-33,7,3);}}
  function polish(c,grid,zone,frame){
   const nameAt=(i,j)=>(i<0||j<0||i>=GW||j>=GH)?null:tileName(grid[j][i],zone);
   // v126: las transiciones entre suelos ya no se cosen aquí con
@@ -2470,6 +2499,53 @@
      c.fillStyle="rgba(160,110,64,.9)";c.fillRect(x,y+TS-6,TS,2);}
     if(nameAt(i,j-1)==="water"){c.fillRect(x,y,TS,6);
      c.fillStyle="rgba(160,110,64,.9)";c.fillRect(x,y+4,TS,2);}}}
+  // 2b) v130: formas menos rectangulares, solo dibujo. Ojo: hash()
+ // devuelve 0..0.5, los umbrales de aquí van en ese rango. Toldo sobre
+  // cada puerta, jardín en las islas de hierba de la plaza, juncos y
+  // nenúfares en el río/estanque, matas cruzando el borde del camino
+  // y cumbrera/chimenea en los tejados. Nada de esto toca la rejilla.
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
+   const ch=grid[j][i],x=i*TS,y=j*TS,n=nameAt(i,j);
+   if("RC".includes(ch))roofExtras(c,grid,i,j,ch);
+   if(ch==="D"){ // toldo a rayas sobre la puerta
+    const cols=hash(i,j,211)>.25?["#8a2f3a","#e8dcc0"]:["#2f4a8a","#e8dcc0"];
+    for(let s=0;s<6;s++){c.fillStyle=cols[s%2];
+     c.fillRect(x+2+s*7.4,y+1,7.4,11);
+     c.beginPath();c.arc(x+5.7+s*7.4,y+12,3.7,0,3.15);c.fill();}
+    c.fillStyle="rgba(20,10,8,.45)";c.fillRect(x+2,y+13,TS-4,3);}
+   if(zone==="village"&&ch==="."){ // isla de hierba entre adoquín
+    let cob=0;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){
+     const nn=nameAt(i+di,j+dj);if(nn==="cobble")cob++;}
+    if(cob>=3){ // jardín de plaza: borde de piedra, arbusto y flores
+     c.strokeStyle="rgba(120,118,110,.9)";c.lineWidth=3;
+     c.beginPath();c.ellipse(x+24,y+25,19,15,0,0,7);c.stroke();
+     c.fillStyle="rgba(24,74,36,.9)";
+     for(let s=0;s<5;s++){c.beginPath();
+      c.arc(x+13+s*6,y+22+(s%2)*7,6,0,7);c.fill();}
+     const fc=["#ffb3c8","#ffe27a","#fff3f6"];
+     for(let s=0;s<7;s++)px(c,x+7+hash(i,j,220+s)*62,
+      y+11+hash(j,i,220+s)*50,3,fc[s%3]);}}
+   if(n==="water"){
+    if(hash(i,j,231)>.33){ // nenúfar con flor
+     c.fillStyle="rgba(36,110,62,.92)";c.beginPath();
+     c.ellipse(x+12+hash(i,j,232)*48,y+13+hash(j,i,232)*44,8,5.5,0,0,7);
+     c.fill();px(c,x+14+hash(i,j,233)*44,y+11+hash(j,i,233)*40,3,"#ffb3c8");}
+    for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){ // juncos en la orilla
+     const nn=nameAt(i+di,j+dj);
+     if(!["sand","grass","dirt","floor"].includes(nn))continue;
+     c.strokeStyle="rgba(44,120,66,.95)";c.lineWidth=2;
+     for(let s=0;s<3;s++){const t=.25+s*.25;
+      const bx=di?x+(di>0?TS-3:3):x+TS*t,by=dj?y+(dj>0?TS-3:3):y+TS*t;
+      c.beginPath();c.moveTo(bx,by);
+      c.lineTo(bx+(hash(i+s,j,234)-.5)*6,by-9-hash(j,i+s,234)*5);c.stroke();}}}
+   if(n==="dirt"||n==="cobble"){ // matas que cruzan el borde del camino
+    for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){
+     const nn=nameAt(i+di,j+dj);
+     if(!["grass","floor","forestfloor"].includes(nn))continue;
+     if(hash(i*3+di,j*3+dj,241)<.22)continue;
+     for(let s=0;s<4;s++){const t=.15+s*.23;
+      const bx=di?x+(di>0?TS-2:2):x+TS*t,by=dj?y+(dj>0?TS-2:2):y+TS*t;
+      px(c,bx-2,by-4,3,"#57a64b");px(c,bx+1,by-6,2,"#6fbf5a");}}}}
   // 3) Sombras de contacto y bases integradas
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
    const ch=grid[j][i],x=i*TS,y=j*TS;
@@ -2592,6 +2668,7 @@
      c.fillStyle=canopyTint(i,j);c.fillRect(cx-w/2,cy-w/2-6,w,w);c.restore();
    }else if(ch==="R"||ch==="C"){
     c.drawImage(img,sx,sy,128,128,x-2,y-34,TS+4,TS+34); // alero v126: tapa piernas
+    roofExtras(c,grid,i,j,ch); // v130: cumbrera/chimenea también delante
    }else c.drawImage(img,sx,sy,128,128,x,y,TS,TS);
   }
   return cv3;}
@@ -2656,9 +2733,26 @@
    // sobre las tejas caminando por el norte de las casas): a 16px al
    // sur o a los lados no puede haber tejado/iglesia/fachada. Por el
    // sur de la fachada sí se puede llegar a la puerta (delante, entero).
-   for(const[px,py]of[[x-10,y+16],[x+10,y+16],[x-16,y],[x+16,y]]){
+   // v130: borde norte de la casa noroeste pisables (playtest v129).
+   // Dos fugas medidas: las esquinas en diagonal (pies a x=180,y=142
+   // junto a la esquina NO del tejado, sin que ningún punto de margen
+   // tocara la casilla) y el frente norte a solo 17px del tejado, con
+   // los pies metidos en el alero dibujado (34px). Ahora el frente
+   // norte guarda 26px (pies fuera de la casilla de tejado y solo el
+   // tobillo tras el alero: detrás de la Posada sigue tapando las
+   // piernas y delante se ve entero) y las diagonales sur cierran las
+   // esquinas de casas y copas. Sin diagonales norte: romperían la
+   // salida de la Posada (500,540). Las copas guardan el mismo margen
+   // sur/lados/diagonal, y su tamaño máximo baja (canopyGeom) para
+   // que el voladizo no llegue a los pies.
+   for(const[px,py]of[[x-10,y+26],[x+10,y+26],[x,y+26],
+      [x-16,y],[x+16,y],[x-16,y+16],[x+16,y+16]]){
      const i=Math.floor(px/TS),j=Math.floor(py/TS);
      if(i>=0&&j>=0&&i<GW&&j<GH&&"RCH".includes(g[j][i]))return false;}
+   for(const[px,py]of[[x-10,y+16],[x+10,y+16],
+      [x-16,y],[x+16,y],[x-16,y+16],[x+16,y+16]]){
+     const i=Math.floor(px/TS),j=Math.floor(py/TS);
+     if(i>=0&&j>=0&&i<GW&&j<GH&&"TN".includes(g[j][i]))return false;}
    return true;};
  const prevWalkable=walkable;
  walkable=function(m,x,y){
@@ -2708,7 +2802,10 @@
    if(n[2]==="village"&&n[1]==="Forjador de almas"){n[3]=675;n[4]=518;}
    // v122: la Lavandera caía en la fachada y el snap la dejaba pegada a
    // la casa, con la etiqueta sobre el tejado; va a la orilla oeste.
-   if(n[2]==="village"&&n[1]==="Lavandera"){n[3]=168;n[4]=312;}}
+   if(n[2]==="village"&&n[1]==="Lavandera"){n[3]=168;n[4]=312;}
+   // v130: el ala este de su casa le dejaba dentro del margen norte
+   // del tejado nuevo; el Vendedor sube a la calle de su puerta.
+   if(n[2]==="village"&&n[1]==="Vendedor de mapas"){n[3]=940;n[4]=356;}}
  if(typeof EXITS!=="undefined"&&EXITS.forest)
    EXITS.forest.push([466,168,"▲ Santuario"]);
  // v125: llegadas a Puerto en suelo firme y legible, nunca sobre tejado.
@@ -2719,6 +2816,10 @@
  for(const m of Object.values(MAPS))for(const e of m.exits||[]){
    if(e.to==="village"&&m===MAPS.forest){e.ax=180;e.ay=120;}
    if(e.to==="village"&&m===MAPS.inn){e.ax=504;e.ay=600;}
+   // v130: la llegada Puerto->Bosque (250,628) nacía dentro del
+   // aviso de vuelta (76px) y pulsar A te devolvía; llega algo más
+   // al sureste, en hierba firme, sin aviso de salida ni de moras.
+   if(e.to==="forest"&&m===MAPS.village){e.ax=300;e.ay=660;}
  }
  // v127: salidas oeste/norte de Puerto separadas y legibles.
  // v128: la salida a Puerto del Sol de historia.js (130,90) se perdía

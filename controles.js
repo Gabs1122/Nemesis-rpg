@@ -121,15 +121,21 @@ function nearestInteractable(){
     // a 168px: las zonas no se solapan).
     const wide = (w.map === "village" && e.to === "forest") || (w.map === "forest" && e.to === "village"); // v129: ida tambien legible (46px se perdia tras el joystick)
     const north = w.map === "village" && e.to === "sol" && w.y <= e.y + 12;
+    // v130: la salida Bosque<->Puerto manda sobre las moras cercanas
+    // (playtest v129: justo al este del rótulo salía «Recoger moras» y
+    // robaba la A en el camino de salida). Bono amplio solo en esa
+    // salida; las moras además se recogen desde más cerca (abajo).
     add("exit", "Viajar: " + NAMES_M[e.to], e.x, e.y,
-      wide ? 76 : north ? 84 : m.tileGrid ? 46 : 95, 4,
+      wide ? 76 : north ? 84 : m.tileGrid ? 46 : 95, wide ? 30 : 4,
       () => travel({map:e.to, x:e.ax, y:e.ay}, NAMES_M[e.to]));
   }
   if(w.map === "forest"){
     for(const [t,x,y] of SPOTS){
       if(t !== "altar" && state.found[x]) continue;
       const label = t === "chest" ? "Abrir cofre" : t === "altar" ? "Usar altar" : "Recoger moras";
-      add("spot", label, x, y, 52, 0, () => {
+      // v130: moras desde 40px (antes 52): el arbusto junto a la
+      // salida a Puerto ya no se ofrece desde el camino de salida.
+      add("spot", label, x, y, t === "b" ? 40 : 52, 0, () => {
         if(t !== "altar") state.found[x] = 1;
         if(t === "b"){ state.hp = Math.min(state.maxHp, state.hp+25); state.essence += 8;
           toast("Moras: +25 HP y +8 MP"); }

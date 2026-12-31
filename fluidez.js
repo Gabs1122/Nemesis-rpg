@@ -370,6 +370,9 @@ function headBox(px, W, H){
       if(ty < 140*k) ty = Math.max(bb + 17*k, 96*k);
       if(tx - nw < 2*k || tx + nw > cv.width - 2*k || ty > cv.height - 70*k) continue;
       if(!labelFree(tx, ty, nw, 8*k, k)) continue;
+      // v130: el nombre no cae sobre otro sprite (Nero/Azure/vecino).
+      if(typeof labelHitsSprite === "function"
+         && labelHitsSprite(tx, ty, nw, 8*k, k, b.name)) continue;
       if(!claimLabel("boss")) continue;
       labelBoxes.push([tx, ty, nw, 8*k]);
       queueLabel(() => { labelFont(c, label, 11, k);
