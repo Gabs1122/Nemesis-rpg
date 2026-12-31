@@ -2,20 +2,20 @@
  const TS=48, GW=28, GH=16;
  const FOREST=[
  "TTTTTTTTTsTTTTTTTTTTTTTTTTTT",
- "T..B...ssassTT..N...TT..c..T",
+ "T..B....sassTT..N...TT..c..T",
  "T.TTTT.ssspsTT....TTTTT..T.T",
- "T.TT...sppps.f..B......TT..T",
- "T...p....p.....~~...o...p..T",
+ "T.TT...sppp..f..B......TT..T",
+ "T...p....p.p...~~...o...p..T",
  "p...pppfpppppppp==ppppppp..p",
- "T.TTp..m.pTT...~~....TTTp..T",
+ "T.TTp..m.pTT...~~.p..TTTp..T",
  "T.NTp..m.pTT...~~.u..TTTp..T",
  "T.TTp....p.....==...u...p..T",
  "T...p~~ddp.....~~..sops....T",
  "T...pm~~dpppppppppmppppppo.T",
  "T..TpT...p..f.====...pTpT..T",
- "T..TpTf..pTTT..==...f.pTpT.T",
+ "T..TpTf..pTTT..==..pf.pTpT.T",
  "T.ppppppppppppp==ppppppppp.T",
- "T..A...A.......~~.TTTT.....T",
+ "T..A...A..p....~~.TTTT.....T",
  "TTTTpTTTTTTTTTTTTTpTTTTTpTTT"];
  // v122: tejado de la Posada entero y muelle unido a la orilla oeste.
  // v123: el muelle quedaba separado por una casilla de agua (col. 11,
@@ -25,19 +25,19 @@
  // puente ancho; el agua de alrededor sigue bloqueando.
  const VILLAGE=[
  "TTpTTTTTTTTTTTTTTTTTTpTTTTTT",
- "T.....T........T.....p.....T",
+ "T.....T........T.p...p.....T",
  "p.pppppppppppppppppppp.....T",
  "T.p.RRRR..p.RRRR.....p.CCC.T",
  "T.p.HHDH..p.HHDHRRR..p.HDH.T",
- "T.p....T..p...f.HDH..p.....T",
+ "T.p....T..p...f.HDHp.p.....T",
  "T.ppplppppppppppppppfppppT.T",
  "T.p...fPPlpPPPPPPb...p.....T",
  "T.p.RRRPPPpPPWPPPP..RRRR...T",
  "T.p.HDHPPPpPPPPPPP..HHDH...T",
  "T.pT...RRRRPPPPPlP...pb...TT",
  "T.p....HHHDPPPPPPP==.p..pppp",
- "T.p###......========.......T",
- "~~~~~~~~~~~~~~~~~~==~~~~~~~~",
+ "T.p###......========..p....T",
+ "~~~~~~~~d~~~~~~~~~==~~~~d~~~",
  "~~~~~~~~~~~~~~~~~~==~~~~~~~~",
  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~"];
 // Tileset pixel-art original generado para NÉMESIS (v114): atlas 4x4
@@ -2093,7 +2093,7 @@
  function tileName(ch,zone){
   if(zone!=="village")return {".":"grass","p":"dirt","s":"stone","~":"water","A":"ash","m":"floor","d":"sand","=":"bridge","T":"tree","N":"pine","o":"rock","u":"ruin","c":"crystal","#":"fence","B":"berry","a":"altar","f":"grass"}[ch]||"grass";
   if(ch==="p")return zone==="village"?"cobble":"dirt";
-  return {"P":"cobble","~":"water","=":"bridge","T":"tree","R":"roof","C":"church","H":"facade","D":"door","W":"well","#":"fence","o":"rock","s":"stone","a":"stone","m":"forestfloor","b":"rock"}[ch]||"grass";}
+  return {"P":"cobble","~":"water","=":"bridge","T":"tree","R":"roof","C":"church","H":"facade","D":"door","W":"well","#":"fence","o":"rock","s":"stone","a":"stone","d":"sand","m":"forestfloor","b":"rock"}[ch]||"grass";}
  function drawTile(c,ch,i,j,zone,frame){
   const name=tileName(ch,zone),order=zone==="village"?ATLAS_ORDER:FOREST_ORDER,idx=order.indexOf(name);
   const img=zone==="village"?atlasImg:forestAtlasImg;
@@ -2149,7 +2149,12 @@
   
 
   if(ch==="a"){c.fillStyle="rgba(150,220,255,.9)";c.beginPath();c.moveTo(x+24,y+4);c.lineTo(x+32,y+18);c.lineTo(x+24,y+30);c.lineTo(x+16,y+18);c.closePath();c.fill();}
-  if(ch==="l"){c.fillStyle="#2c2c36";c.fillRect(x+22,y+16,4,28);c.fillStyle="#ffd76e";c.beginPath();c.arc(x+24,y+12,7,0,7);c.fill();}
+  if(ch==="l"){const lg=c.createRadialGradient(x+24,y+13,2,x+24,y+13,26);
+   lg.addColorStop(0,"rgba(255,214,110,.55)");lg.addColorStop(1,"rgba(255,214,110,0)");
+   c.fillStyle=lg;c.fillRect(x-2,y-13,52,52);
+   c.fillStyle="#23232e";c.fillRect(x+22,y+15,4,29);c.fillRect(x+17,y+6,14,4);
+   c.fillStyle="#3a3a48";c.fillRect(x+18,y+9,12,11);
+   c.fillStyle="#ffe9a8";c.fillRect(x+20,y+11,8,7);}
  }
  // --- Pulido visual v117: autotiling orgánico reutilizable ---
  // Solo dibujo: no toca rejillas, colisión, NPC, cofres ni eventos.
@@ -2268,8 +2273,8 @@
   const w90y=noiseGrid(21,90),w30y=noiseGrid(22,30);
   for(let by=0;by<BH;by++)for(let bx=0;bx<BW;bx++){
    const x=bx*4+2,y=by*4+2;
-   warpX[by*BW+bx]=(noiseAt(w90x,x,y)-.5)*10+(noiseAt(w30x,x,y)-.5)*6;
-   warpY[by*BW+bx]=(noiseAt(w90y,x,y)-.5)*10+(noiseAt(w30y,x,y)-.5)*6;}
+   warpX[by*BW+bx]=(noiseAt(w90x,x,y)-.5)*14+(noiseAt(w30x,x,y)-.5)*8;
+   warpY[by*BW+bx]=(noiseAt(w90y,x,y)-.5)*14+(noiseAt(w30y,x,y)-.5)*8;}
   const img=c.createImageData(W,H),data=img.data;
   // Lista de píxeles de agua para el fotograma 1 sin recalcular el campo.
   const waterList=frame===0?{idx:new Int32Array(W*H),tx:new Float32Array(W*H),
@@ -2282,8 +2287,8 @@
     const i0=Math.floor(u),j0=Math.floor(v);
     // Transición afilada: esquinas redondeadas ~8px, caminos de una
     // casilla sin estrangular y rectas largas onduladas por el ruido.
-    let fx=(u-i0-.5)*2.4+.5;fx=fx<0?0:fx>1?1:fx;
-    let fy=(v-j0-.5)*2.4+.5;fy=fy<0?0:fy>1?1:fy;
+    let fx=(u-i0-.5)*2.15+.5;fx=fx<0?0:fx>1?1:fx;
+    let fy=(v-j0-.5)*2.15+.5;fy=fy<0?0:fy>1?1:fy;
     const ia=i0<0?0:i0>GW-1?GW-1:i0,ib=i0+1<0?0:i0+1>GW-1?GW-1:i0+1;
     const ja=j0<0?0:j0>GH-1?GH-1:j0,jb=j0+1<0?0:j0+1>GH-1?GH-1:j0+1;
     // Pesos de las 4 esquinas (centros vecinos), desenrollados.
@@ -2320,6 +2325,14 @@
      else if(sandW>secondW)secondW=sandW;}
     const isBridge=bridgeIdx>=0&&bridgeMask[cellRow+Math.floor(x/TS)];
     if(isBridge)top=bridgeIdx; // tablón recto continuo sobre el agua
+     // v127: guarda visual=colisión con la deformación mayor: el
+     // agua no se dibuja sobre casilla transitable (se ve arena de
+     // orilla) ni la tierra sobre casilla de agua (salvo esa arena).
+     const own=cellIdx[cellRow+Math.floor(x/TS)];
+     if(!isBridge&&waterIdx>=0){
+      if(top===waterIdx&&own!==waterIdx)top=sandIdx>=0?sandIdx:own;
+      else if(own===waterIdx&&top!==waterIdx&&top!==sandIdx)
+       top=(sandW>.35&&sandIdx>=0)?sandIdx:waterIdx;}
     const sw=pSw[top],sh=pSh[top],scale=pScale[top];
     const tx=x+wx*.35+(top===waterIdx?frame*18:0)+(isBridge?45:0),ty=y+wy*.35+(isBridge?30:0);
     let mx=(tx*scale)%(2*sw);if(mx<0)mx+=2*sw;if(mx>sw)mx=2*sw-mx;
@@ -2386,8 +2399,13 @@
  // v126: copa con tamaño y centro variados por árbol (filas de bolas
  // idénticas leían como damero); la misma geometría en base y primer
  // plano para que la profundidad tape exactamente la copa dibujada.
- const canopyGeom=(i,j)=>{const sc=1.12+hash(i,j,7)*.26,w=TS*sc;
-  return{w,cx:i*TS+TS/2+(hash(i,j,141)-.5)*10,cy:j*TS+TS/2+(hash(i,j,142)-.5)*8};};
+ const canopyGeom=(i,j)=>{const sc=.98+hash(i,j,7)*.42,w=TS*sc;
+  return{w,cx:i*TS+TS/2+(hash(i,j,141)-.5)*16,cy:j*TS+TS/2+(hash(i,j,142)-.5)*12};};
+ // v127: tinte por árbol (verde cálido/frío/azulado) para que la
+ // arboleda no se lea como bolas idénticas en fila.
+ const canopyTint=(i,j)=>{const h=hash(i,j,143);
+   return h<.33?"rgba(255,214,120,.10)":h<.66?"rgba(40,90,200,.10)"
+    :"rgba(120,255,170,.08)";};
  function polish(c,grid,zone,frame){
   const nameAt=(i,j)=>(i<0||j<0||i>=GW||j>=GH)?null:tileName(grid[j][i],zone);
   // v126: las transiciones entre suelos ya no se cosen aquí con
@@ -2469,7 +2487,8 @@
     if(q===0)c.moveTo(vx,vy);else c.lineTo(vx,vy);}
    c.closePath();c.clip();
    c.drawImage(img,(idx%4)*128,Math.floor(idx/4)*128,128,128,
-    cx-w/2,cy-w/2,w,w);c.restore();}
+     cx-w/2,cy-w/2,w,w);
+    c.fillStyle=canopyTint(i,j);c.fillRect(cx-w/2,cy-w/2,w,w);c.restore();}
   // 5) Primer plano: copas colgantes al sur de cada arboleda
   for(let j=0;j<GH-1;j++)for(let i=0;i<GW;i++){
    if(grid[j][i]!=="T"||grid[j+1][i]==="T")continue;
@@ -2543,7 +2562,8 @@
      const vy=cy-Math.abs(Math.sin(ang))*w*.1+Math.sin(ang)*w*.5*rr-6;
      if(q===0)c.moveTo(vx,vy);else c.lineTo(vx,vy);}
     c.closePath();c.clip();
-    c.drawImage(img,sx,sy,128,128,cx-w/2,cy-w/2-6,w,w);c.restore();
+     c.drawImage(img,sx,sy,128,128,cx-w/2,cy-w/2-6,w,w);
+     c.fillStyle=canopyTint(i,j);c.fillRect(cx-w/2,cy-w/2-6,w,w);c.restore();
    }else if(ch==="R"||ch==="C"){
     c.drawImage(img,sx,sy,128,128,x-2,y-34,TS+4,TS+34); // alero v126: tapa piernas
    }else c.drawImage(img,sx,sy,128,128,x,y,TS,TS);
@@ -2671,9 +2691,15 @@
  // ahora entra por la calle oeste junto al poste. Posada->Puerto llega
  // delante de la puerta, no en mitad de la plaza.
  for(const m of Object.values(MAPS))for(const e of m.exits||[]){
-   if(e.to==="village"&&m===MAPS.forest){e.ax=120;e.ay=120;}
+   if(e.to==="village"&&m===MAPS.forest){e.ax=180;e.ay=120;}
    if(e.to==="village"&&m===MAPS.inn){e.ax=504;e.ay=600;}
  }
+ // v127: salidas oeste/norte de Puerto separadas y legibles.
+ for(const e of MAPS.village.exits||[]){
+  if(e.to==="forest"){e.x=60;e.y=120;}
+  if(e.to==="sol"){e.x=228;e.y=84;}}
+ if(typeof EXITS!=="undefined"&&typeof NAMES_M!=="undefined")
+  EXITS.village=(MAPS.village.exits||[]).map(e=>[e.x,e.y,NAMES_M[e.to]||e.to]);
  const w=state.w;
  if(TILE_ZONES.includes(w.map))[w.x,w.y]=snap(w.map,w.x,w.y);
  // --- v118/v119: capa de primer plano (profundidad FF) ---

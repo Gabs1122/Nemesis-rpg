@@ -1023,7 +1023,7 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   Rejilla/colisión salvo el margen de casa, movimiento 4 direcciones
   y conexiones intactos; sin extender zonas. Pendiente: subir
   (1 tarjeta), playtest del agente principal y veredicto de Nero.
-- v126 (LOCAL, pendiente subida y playtest): correcciones del playtest
+- v126 (subida c617747 y playtesteada): correcciones del playtest
   v125, solo Bosque de Ceniza + Puerto Lunaria (y espejos del Bosque).
   1) Alero que tapa piernas: causa medida — el margen de `tileWalk`
   deja los pies a 17px del borde norte del tejado (pies y=127, tejado
@@ -1056,3 +1056,25 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   (detrás de casas con Azure, etiquetas, damero, prompts, Posada
   entra/sale, Bosque↔Puerto) y veredicto de Nero en móvil; no extender
   a otras zonas hasta comprobar el piloto.
+- v127 (LOCAL, pendiente subida y playtest): formas menos
+  rectangulares sin romper rutas. Campo de suelo con deformación
+  mayor (ruido 14/8, transición 2.15) y guarda visual=colisión: el
+  agua nunca se dibuja sobre casilla transitable ni la tierra (salvo
+  arena de orilla) sobre casilla de agua (preview local: agua sobre
+  transitable 1428px en v126 -> 0 en v127). Rejilla: lóbulos de
+  camino/adoquín, borde del altar irregular y dos lenguas de arena
+  transitables en la costa de Puerto; una primera preview con
+  muescas en caminos de una casilla y orillas de arena en estanques
+  salió peor (caminos partidos, estanques de arena) y se revirtió
+  antes de subir. Copas con tamaño/centro más variados y tinte por
+  árbol (misma geometría/tinte en base y primer plano), farolas con
+  poste/halo/núcleo en vez de punto amarillo. Nombre de jefe que
+  caería bajo el HUD (Araña): va bajo los pies del sprite, entero
+  (bajarlo a 95k en v126 no bastó). Salidas de Puerto separadas:
+  Bosque al extremo oeste del sendero (60,120, aviso desde 70px) y
+  Puerto del Sol al norte (228,84); antes ambas en 130,90 y el aviso
+  solo ofrecía Bosque. Llegada Bosque->Puerto en 180,120 para no
+  nacer dentro del aviso de vuelta. BFS Bosque 291 / Puerto 266
+  (costa +2), sintaxis OK. Pendiente: subir (1 tarjeta), playtest
+  exacto (formas, Araña, salida oeste/Sol, Bosque<->Puerto) y
+  veredicto de Nero en móvil; no extender zonas aún.

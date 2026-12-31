@@ -360,9 +360,10 @@ function headBox(px, W, H){
       const tx = a + ((vb[0] + vb[2]) / 2 - .5) * h;
       let ty = bb - h + vb[1] * h - 4*k; // v125: pegada a la cabeza visible
       // v126: si la etiqueta cae bajo la barra de misión/HUD (Araña al
-      // norte del Bosque: se recortaba y no se leía el nombre), baja a
-      // la primera zona libre visible en vez de omitirse recortada.
-      if(ty < 95*k) ty = 95*k;
+      // norte del Bosque) bajaba a 95k, pero el playtest v126 la siguió
+      // viendo recortada por la barra. v127: va bajo los pies del
+      // sprite, entera y legible, nunca bajo el HUD ni sobre la cabeza.
+      if(ty < 140*k) ty = bb + 17*k;
       if(tx - nw < 2*k || tx + nw > cv.width - 2*k || ty > cv.height - 70*k) continue;
       if(!labelFree(tx, ty, nw, 8*k, k)) continue;
       if(!claimLabel("boss")) continue;

@@ -112,7 +112,11 @@ function nearestInteractable(){
     // puerta de la Posada además solo avisa por delante (sur), nunca
     // desde detrás del tejado. Otras zonas conservan su radio.
     if(e.to === "inn" && w.y < e.y - 6) continue;
-    add("exit", "Viajar: " + NAMES_M[e.to], e.x, e.y, m.tileGrid ? 46 : 95, 4,
+    // v127: la salida oeste de Puerto (al Bosque, extremo del
+    // sendero) avisa desde 70px: antes solo saltaba pegado al poste.
+    const wide = w.map === "village" && e.to === "forest";
+    add("exit", "Viajar: " + NAMES_M[e.to], e.x, e.y,
+      wide ? 70 : m.tileGrid ? 46 : 95, 4,
       () => travel({map:e.to, x:e.ax, y:e.ay}, NAMES_M[e.to]));
   }
   if(w.map === "forest"){
