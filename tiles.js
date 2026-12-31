@@ -2738,6 +2738,11 @@
    .push({x:240,y:240,to:"village",ax:180,ay:120});
  if(typeof EXITS!=="undefined"&&typeof NAMES_M!=="undefined"&&MAPS.sol)
   EXITS.sol=(MAPS.sol.exits||[]).map(e=>[e.x,e.y,NAMES_M[e.to]||e.to]);
+ // v129: el viaje rapido a Puerto llegaba a (500,470), sobre el
+ // tejado de la Posada; ahora llega a la calle oeste (180,120),
+ // como las llegadas a pie.
+ if(typeof ZONE_INFO!=="undefined"&&ZONE_INFO.village)
+  ZONE_INFO.village.entry=[180,120];
  for(const e of MAPS.village.exits||[]){
   if(e.to==="forest"){e.x=60;e.y=120;}
   if(e.to==="sol"){e.x=228;e.y=84;}}

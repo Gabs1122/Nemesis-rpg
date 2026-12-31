@@ -1113,3 +1113,17 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   exacto (aviso Sol por hierba norte y vuelta, formas, nombre
   Araña acercándose por el sur, Bosque<->Puerto) y veredicto de
   Nero en móvil; no extender zonas aún.
+
+- v128 subida (6a2c6c4) y playtest: salida Sol por hierba norte OK
+  ida/vuelta en suelo firme, Posada entra/sale OK. Fallos vistos:
+  aviso Bosque->Puerto (46px, esquina suroeste tras joystick) no
+  se encontró a pie; viaje rápido a Puerto llegaba sobre el
+  tejado de la Posada (500,470); formas aún rectangulares en
+  parte; pies/compañero en borde de agua y tejados; nombre Araña
+  ilegible pegado al borde superior (legible al encuadrarla).
+- v129: aviso Bosque->Puerto y Puerto->Bosque a 76px
+  (controles.js); viaje rápido a Puerto llega a calle oeste
+  (180,120) vía ZONE_INFO en tiles.js. Auditoría: prompt en
+  (200,650)/(260,620) = Viajar Puerto, pressA desde llegada
+  (250,628) viaja a (180,120), 0 entidades mal. Pendiente:
+  playtest exacto y veredicto Nero; no extender zonas aún.

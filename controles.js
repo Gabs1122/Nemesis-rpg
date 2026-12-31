@@ -119,10 +119,10 @@ function nearestInteractable(){
     // solo 46px desde la calle este-oeste del sur, para que no salte
     // paseando por la calle ni se mezcle con la salida oeste (70px,
     // a 168px: las zonas no se solapan).
-    const wide = w.map === "village" && e.to === "forest";
+    const wide = (w.map === "village" && e.to === "forest") || (w.map === "forest" && e.to === "village"); // v129: ida tambien legible (46px se perdia tras el joystick)
     const north = w.map === "village" && e.to === "sol" && w.y <= e.y + 12;
     add("exit", "Viajar: " + NAMES_M[e.to], e.x, e.y,
-      wide ? 70 : north ? 84 : m.tileGrid ? 46 : 95, 4,
+      wide ? 76 : north ? 84 : m.tileGrid ? 46 : 95, 4,
       () => travel({map:e.to, x:e.ax, y:e.ay}, NAMES_M[e.to]));
   }
   if(w.map === "forest"){
