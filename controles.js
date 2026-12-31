@@ -105,9 +105,16 @@ function nearestInteractable(){
       () => travel({map:"forest", x:466, y:215}, "Bosque de Ceniza"));
   }
   const m = MAPS[w.map];
-  for(const e of (m && m.exits) || [])
-    add("exit", "Viajar: " + NAMES_M[e.to], e.x, e.y, 95, 4,
+  for(const e of (m && m.exits) || []){
+    // v126: en mapas de tiles el aviso salta pegado a la salida (46px),
+    // no a 95px: en el puente sur del Bosque saltaba «Viajar: Bosque de
+    // Jade» y detrás de la Posada saltaba el aviso de la Posada. La
+    // puerta de la Posada además solo avisa por delante (sur), nunca
+    // desde detrás del tejado. Otras zonas conservan su radio.
+    if(e.to === "inn" && w.y < e.y - 6) continue;
+    add("exit", "Viajar: " + NAMES_M[e.to], e.x, e.y, m.tileGrid ? 46 : 95, 4,
       () => travel({map:e.to, x:e.ax, y:e.ay}, NAMES_M[e.to]));
+  }
   if(w.map === "forest"){
     for(const [t,x,y] of SPOTS){
       if(t !== "altar" && state.found[x]) continue;

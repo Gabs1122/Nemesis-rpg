@@ -1023,3 +1023,36 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   Rejilla/colisión salvo el margen de casa, movimiento 4 direcciones
   y conexiones intactos; sin extender zonas. Pendiente: subir
   (1 tarjeta), playtest del agente principal y veredicto de Nero.
+- v126 (LOCAL, pendiente subida y playtest): correcciones del playtest
+  v125, solo Bosque de Ceniza + Puerto Lunaria (y espejos del Bosque).
+  1) Alero que tapa piernas: causa medida — el margen de `tileWalk`
+  deja los pies a 17px del borde norte del tejado (pies y=127, tejado
+  desde y=144) y el alero v125 de 16px empezaba en y=128, sin solapar
+  las piernas; además el recorte del primer plano (22px al norte)
+  cortaba el alero. Ahora alero de 34px en base y primer plano
+  (empieza en y=110: detrás de casa/Posada/iglesia se ve cintura
+  arriba, delante entero, Azure incluida) y recorte de 40px. Colisión
+  intacta. 2) Etiquetas Recolectora/Mercader/Forjador bajan 7px y
+  quedan pegadas a la cabeza sin tapar la cara (Lavandera/Kappa sin
+  tocar); el nombre de un jefe que caería bajo la barra de misión
+  (Araña) baja a la primera zona libre visible en vez de recortarse.
+  3) Damero: autotiling real por esquinas (dual-grid) en `tiles.js` —
+  el suelo es un campo continuo: cada píxel toma los pesos de los 4
+  centros vecinos con el borde deformado por ruido continuo y la
+  textura muestreada en coordenadas del mundo (espejo continuo, dos
+  muestras mezcladas, subregiones limpias del atlas), con banda de
+  arena en orillas (el agua no invade suelo transitable), tablón de
+  puente/muelle continuo y objetos (baya/cristal incluidos) recortados
+  orgánicos sobre el campo. Fuera dientes/fringe por casilla, manchas
+  elípticas e insertos cuadrados/translúcidos; copas con tamaño/centro
+  variados (misma geometría en base y primer plano); los espejos del
+  Bosque voltean el lienzo y el fotograma 1 solo desplaza el agua,
+  para no recalcular el campo 10 veces al cargar. Solo dibujo:
+  rejilla/colisión/NPC/cofres/eventos/movimiento 4 direcciones y
+  conexiones intactos. 4) Avisos de viaje: radio 95→46px en mapas de
+  tiles (en el puente sur ya no salta «Viajar: Bosque de Jade») y la
+  Posada solo avisa por delante de la puerta, no desde detrás.
+  Pendiente: subir (1 tarjeta), playtest del agente principal
+  (detrás de casas con Azure, etiquetas, damero, prompts, Posada
+  entra/sale, Bosque↔Puerto) y veredicto de Nero en móvil; no extender
+  a otras zonas hasta comprobar el piloto.

@@ -80,7 +80,14 @@ const npcDraw=draw;draw=function(){
   labelFont(c,n.name,10,k);
   const nw=c.measureText(n.name).width/2+6*k;
   const[hx,hy]=npcLabelAnchor(n.a,n.b,n.h,n.W,n.i);
-  const tx=hx,ty=hy-4*k; // v125: centrada y pegada a la cabeza visible
+  // v126: Recolectora/Mercader/Forjador flotaban con hueco sobre el
+  // edificio (playtest v125): su etiqueta baja 7px y queda pegada a la
+  // cabeza (base del texto 3px bajo el borde superior del pelo/capucha,
+  // la cara empieza ~12px más abajo y no se tapa). Lavandera y el resto
+  // no se tocan: ya iban pegadas.
+  const drop=["Recolectora de moras","Mercader rebelde","Forjador de almas"]
+   .includes(n.name)?7*k:0;
+  const tx=hx,ty=hy-4*k+drop;
   if(tx-nw<2*k||tx+nw>cv.width-2*k||ty<84*k||ty>cv.height-70*k)continue;
   if(!labelFree(tx,ty,nw,7*k,k))continue;
   if(!claimLabel("npc"))continue;

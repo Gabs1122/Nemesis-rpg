@@ -358,8 +358,12 @@ function headBox(px, W, H){
       const nw = c.measureText(label).width/2 + 10*k; // margen: el glifo ⚔ mide más al pintar
       const vb = im._bbox || [0, 0, 1, 1];
       const tx = a + ((vb[0] + vb[2]) / 2 - .5) * h;
-      const ty = bb - h + vb[1] * h - 4*k; // v125: pegada a la cabeza visible
-      if(tx - nw < 2*k || tx + nw > cv.width - 2*k || ty < 84*k || ty > cv.height - 70*k) continue;
+      let ty = bb - h + vb[1] * h - 4*k; // v125: pegada a la cabeza visible
+      // v126: si la etiqueta cae bajo la barra de misión/HUD (Araña al
+      // norte del Bosque: se recortaba y no se leía el nombre), baja a
+      // la primera zona libre visible en vez de omitirse recortada.
+      if(ty < 95*k) ty = 95*k;
+      if(tx - nw < 2*k || tx + nw > cv.width - 2*k || ty > cv.height - 70*k) continue;
       if(!labelFree(tx, ty, nw, 8*k, k)) continue;
       if(!claimLabel("boss")) continue;
       labelBoxes.push([tx, ty, nw, 8*k]);
