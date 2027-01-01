@@ -53,12 +53,16 @@
  // esquinas duras (3 esquinas a arena/hierba y lobulo al este),
  // filas de copas rotas con pinos y bandas de tierra estrechadas
  // con manchas. Espejos heredan la rejilla; salidas intactas.
+ // v138: banda norte al Santuario estrechada (4 casillas tierra->
+ // hierba/suelo, transitable->transitable: colision/BFS identicos,
+ // camino en zigzag cols.9-10). El playtest v137 la veia como banda
+ // recta de 144px; con el suelo unificado de abajo se lee sendero.
  const FOREST=[
  "TTNTNTTNTpTTNNTTTNTNTTNTNTTT",
- "T.fB....pap..T...Tfmf.m.cf.N",
- "TT..TT.spppT.N....TT.NTTs.mT",
- "Nm..T.T.ppp.T...BfTssmTfTT.T",
- "T..f.mfpppp...==...o.mmf.fmT",
+ "T.fB.....ap..T...Tfmf.m.cf.N",
+ "TT..TT.s.ppT.N....TT.NTTs.mT",
+ "Nm..T.T.ppm.T...BfTssmTfTT.T",
+ "T..f.mf.ppp...==...o.mmf.fmT",
  "p.p.....p..pmpp==ppf.....pmp",
  "TNTmfppmpp.mT..==.T.pmppp..N",
  "NN.Tp..~~.pmT..d~~T.Np...T.T",
@@ -2374,31 +2378,37 @@
   // rejilla/colision/NPC/cofres/eventos/salidas intactos; Puerto
   // sigue con el campo bilineal de siempre. Clasificacion en
   // bloques de 2px (pixel art) calculada una vez al cargar.
-  let discTop=null,discDiff=null,discWater=null;
+  let discTop=null,discDiff=null,discWater=null,discBridge=null;
   const DBW=W/2,DBH=H/2;
   if(forest){
-   const RAD={grass:36,floor:36,dirt:34,stone:37,ash:37,sand:35,water:44,bridge:43};
+   const RAD={grass:39,floor:26,dirt:26,stone:29,ash:30,sand:35,water:44,bridge:43}; // v138
    const ccx=new Float32Array(GW*GH),ccy=new Float32Array(GW*GH),
     crad=new Float32Array(GW*GH);
    for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
-    const t=under[j][i],jit=(t==="water"||t==="bridge")?14:24,cell=j*GW+i;
+    const t=under[j][i],jit=t==="bridge"?14:t==="water"?20:30,cell=j*GW+i; // v138
     ccx[cell]=i*TS+24+(hash(i,j,601)-.5)*jit;
     ccy[cell]=j*TS+24+(hash(i,j,602)-.5)*jit;
     crad[cell]=(RAD[t]||36)*(.90+hash(i,j,603)*.24);}
    const tNoise=new Float32Array(NT*BW*BH);
    terrains.forEach((name,n)=>{
-    if(name==="water"||name==="bridge")return;
-    const g1=noiseGrid(700+n*13,90),g2=noiseGrid(900+n*17,36);
+    if(name==="bridge")return;
+    // v138: el agua tambien lleva ruido en su score (antes excluida:
+    // orilla de union de discos, lados casi rectos). Amp. 18/28px.
+    if(name==="water"){const gw2=noiseGrid(1234,28);
+     for(let by=0;by<BH;by++)for(let bx=0;bx<BW;bx++)
+      tNoise[(n*BH+by)*BW+bx]=(noiseAt(gw2,bx*4+2,by*4+2)-.5)*18;
+     return;}
+    const g1=noiseGrid(700+n*13,90),g2=noiseGrid(900+n*17,28);
     for(let by=0;by<BH;by++)for(let bx=0;bx<BW;bx++)
-     tNoise[(n*BH+by)*BW+bx]=(noiseAt(g1,bx*4+2,by*4+2)-.5)*12
-      +(noiseAt(g2,bx*4+2,by*4+2)-.5)*6;});
+     tNoise[(n*BH+by)*BW+bx]=(noiseAt(g1,bx*4+2,by*4+2)-.5)*16
+      +(noiseAt(g2,bx*4+2,by*4+2)-.5)*8;});
    discTop=new Int8Array(DBW*DBH);discDiff=new Float32Array(DBW*DBH);
-   discWater=new Float32Array(DBW*DBH);
+   discWater=new Float32Array(DBW*DBH);discBridge=new Uint8Array(DBW*DBH);
    const scores=new Float32Array(NT);
    for(let by2=0;by2<DBH;by2++)for(let bx2=0;bx2<DBW;bx2++){
     const x=bx2*2+1,y=by2*2+1,b4=(by2>>1)*BW+(bx2>>1);
     const wx=warpX[b4],wy=warpY[b4],shore=shoreN[b4];
-    const qx=x+wx*1.25,qy=y+wy*1.25,qwx=x+wx*.35,qwy=y+wy*.35;
+    const qx=x+wx*1.45,qy=y+wy*1.45,qwx=x+wx*.35,qwy=y+wy*.35; // v138
     scores.fill(-1e9);
     const ci=Math.floor(qx/TS),cj=Math.floor(qy/TS);
     for(let j=Math.max(0,cj-2);j<=Math.min(GH-1,cj+2);j++)
@@ -2427,18 +2437,33 @@
       const dx=Math.max(i*TS-x,x-(i+1)*TS,0),
        dy=Math.max(j*TS-y,y-(j+1)*TS,0);
       const dd=Math.hypot(dx,dy);if(dd<distOut)distOut=dd;}
-    const isWater=wscore>8+shore*5&&distOut<=5+shore*6;
+    const isWater=wscore>5+shore*4&&distOut<=4+shore*5; // v138
     if(isWater){second=top;secondW=topW;top=waterIdx;topW=wscore;}
     else if(top===waterIdx)top=sandIdx;
-    else if(sandIdx>=0&&wscore>-2+shore*5
+    else if(sandIdx>=0&&wscore>4+shore*5
       &&(top===tidx.grass||top===tidx.floor||top===tidx.dirt)){
      second=top;secondW=topW;top=sandIdx;topW=wscore;}
     if(own===waterIdx&&top!==waterIdx&&top!==sandIdx)top=sandIdx;
     const diff=topW-secondW;
     if(second>=0&&top!==waterIdx&&second!==waterIdx&&own!==waterIdx&&diff<4
       &&hash(bx2,by2,77)<(4-diff)/4*.55)top=second;
+    // v138: puente como mancha redondeada, no rectangulo de casillas:
+    // tablon solo a <=32px del centro de una casilla puente (ruido de
+    // orilla +-5); las esquinas de la plataforma muestran agua/arena.
+    // Los pies (+-10px) quedan siempre sobre tablon. Solo dibujo.
+    let bridgeVis=0;
+    if(bridgeIdx>=0){
+     let bd=1e9;
+     for(let j=Math.max(0,oj-1);j<=Math.min(GH-1,oj+1);j++)
+      for(let i=Math.max(0,oi-1);i<=Math.min(GW-1,oi+1);i++){
+       if(grid[j][i]!=="=")continue;
+       const dd=Math.hypot(x-(i*TS+24),y-(j*TS+24));if(dd<bd)bd=dd;}
+     bridgeVis=bd<=32+(shore-.5)*10?1:0;
+     if(grid[oj][oi]==="="&&!bridgeVis)top=wscore>0?waterIdx:sandIdx;
+     if(bridgeVis&&grid[oj][oi]==="=")top=bridgeIdx;}
     const idx2=by2*DBW+bx2;
-    discTop[idx2]=top;discDiff[idx2]=diff;discWater[idx2]=wscore;}
+    discTop[idx2]=top;discDiff[idx2]=diff;discWater[idx2]=wscore;
+    discBridge[idx2]=bridgeVis;}
   }
   const img=c.createImageData(W,H),data=img.data;
   // Lista de píxeles de agua para el fotograma 1 sin recalcular el campo.
@@ -2449,10 +2474,11 @@
    for(let x=0;x<W;x++){
     const wx=warpX[warpRow+Math.floor(x/4)],wy=warpY[warpRow+Math.floor(x/4)];
     let top,topW,secondW,wWater=0;
-    const isBridge=bridgeIdx>=0&&bridgeMask[cellRow+Math.floor(x/TS)];
+    let isBridge=bridgeIdx>=0&&bridgeMask[cellRow+Math.floor(x/TS)];
     if(forest){ // v137: clasificacion por campo de discos (arriba)
      const di2=(y>>1)*DBW+(x>>1);
-     top=isBridge?bridgeIdx:discTop[di2];topW=discDiff[di2]/25;secondW=0;
+     isBridge=discBridge[di2]&&discTop[di2]===bridgeIdx; // v138: mancha, no casilla
+     top=discTop[di2];topW=discDiff[di2]/25;secondW=0;
      wWater=Math.max(0,Math.min(1,(discWater[di2]-7)/18));
     }else{
      const u=(x+wx)/TS-.5,v=(y+wy)/TS-.5;
@@ -2548,7 +2574,7 @@
     // Borde cosido: oscurecido fino + moteado donde dos terrenos se tocan.
     const diff=isBridge?1:topW-secondW;
     const edge=diff>=.16?0:1-diff/.16;
-    let factor=1-edge*.22;
+    let factor=1-edge*(forest?.12:.22); // v138: sin contorno de parche en el Bosque
     // v132: moteado amplio en el Bosque (claros y sombra de copa de
     // ~150px cruzando casillas): los parches dejan de ser planos
     // uniformes con borde rectangular.
@@ -2556,8 +2582,16 @@
      factor*=.80+mottle[warpRow+Math.floor(x/4)]*.42; // v136: moteado amplio mas marcado
     if(edge>.55&&hash(Math.floor(x/3),Math.floor(y/3),41)>.72)factor*=.78;
     r*=factor;g*=factor;b*=factor;
-    if(forest&&top===sandIdx){r*=.88;g*=.82;b*=.72;} // v137: orilla menos palida
-    if(forest&&top===tidx.dirt){r*=1.08;g*=1.05;} // v137: sendero mas claro
+    // v138: base unificada del Bosque (causa raiz medida a viewport:
+    // hierba verde azulada (17,61,64) contra suelo/tierra marron
+    // (40,34,27)/(65,55,36) y arena palida (159,131,94) = damero por
+    // contraste, no costura de textura). Suelo/piedra/ceniza hacia la
+    // hierba, tierra menos naranja, arena humeda oscura y estrecha.
+    if(forest&&top===sandIdx){r*=.5;g*=.46;b*=.4;}
+    if(forest&&top===tidx.dirt){r*=.85;g*=.95;b*=.8;}
+    if(forest&&top===tidx.floor){r*=.5;g*=1.45;b*=1.6;}
+    if(forest&&top===tidx.stone){r*=.7;g*=.85;b*=.9;}
+    if(forest&&top===tidx.ash){r*=.75;g*=.85;b*=.85;}
     let foam=0;
     if(top===waterIdx&&wWater<.92&&hash(Math.floor(x/3),Math.floor(y/3),42)>.6){
      foam=1;r+=(240-r)*.3;g+=(250-g)*.3;b+=(255-b)*.3;} // espuma en el agua
@@ -2608,8 +2642,8 @@
  // pisaba). Con el margen de copa de tileWalk (16px) el borde de la
  // copa ya no alcanza el punto de los pies; la variación por árbol
  // se mantiene para romper las filas.
- const canopyGeom=(i,j)=>{const sc=.80+hash(i,j,7)*.48,w=TS*sc; // v137: centros +-13/+-9 y tamano 38-61, filas rotas
-  return{w,cx:i*TS+TS/2+(hash(i,j,141)-.5)*26,cy:j*TS+TS/2+(hash(i,j,142)-.5)*18};};
+ const canopyGeom=(i,j)=>{const sc=.72+hash(i,j,7)*.62,w=TS*sc; // v138: centros +-17/+-13 y tamano 34-64, filas rotas
+  return{w,cx:i*TS+TS/2+(hash(i,j,141)-.5)*34,cy:j*TS+TS/2+(hash(i,j,142)-.5)*26};};
  // v127: tinte por árbol (verde cálido/frío/azulado) para que la
  // arboleda no se lea como bolas idénticas en fila.
  const canopyTint=(i,j)=>{const h=hash(i,j,143);
@@ -2777,7 +2811,7 @@
    // fila y las masas se solapan como en los FF. Solo dibujo; la
    // copa principal y el primer plano no cambian de geometria.
    if(zone!=="village"){
-    for(let s2=0;s2<4;s2++){ // v137: 4 puffs satelite, solapan limites de casilla
+    for(let s2=0;s2<5;s2++){ // v138: 5 puffs satelite, solapan limites de casilla
      const a2=hash(i,j,410+s2)*6.283,d2=w*(.46+hash(j,i,412+s2)*.30);
      const px2=cx+Math.cos(a2)*d2,py2=cy+Math.sin(a2)*d2*.72,w2=w*(.48+hash(i,j,430+s2)*.30);
      c.save();c.beginPath();
@@ -3108,7 +3142,11 @@
  if(typeof NPCS!=="undefined")for(const n of NPCS){
    // v125: algo más al oeste/sur, fuera del margen de la Posada, con la
    // etiqueta sobre su cabeza y no sobre la pared.
-   if(n[2]==="village"&&n[1]==="Recolectora de moras"){n[3]=300;n[4]=512;}
+   // v138: en (300,512) tapaba el paso oeste de la Posada (playtest
+   // v137: Nero/Recolectora solapados en el callejon); va al borde
+   // oeste (232,512) y deja libre el carril este de ~72px junto a la
+   // fachada. Suelo firme, dialogo igual.
+   if(n[2]==="village"&&n[1]==="Recolectora de moras"){n[3]=232;n[4]=512;}
    // v125: Mercader/Forjador algo más al este/sur: sus etiquetas caían
    // sobre la esquina del tejado de la Posada y el tejadillo del pozo.
    // v133: la fachada este nueva de la Posada (col. 11) le dejaba

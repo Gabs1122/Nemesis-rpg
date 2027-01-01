@@ -74,8 +74,11 @@ function azureSpot(m,w,azBase){
   // (plaza, farola del muelle, playtest v133). Hueco legible: a 40-58px,
   // no justo al sur pegada (se dibuja despues y lo tapa) y nunca entre
   // Nero y un vecino/salida cercano.
-  if(distW<40)score-=(40-distW)*1.6;
-  if(distW>58)score-=(distW-58)*.8;
+  // v138: hueco legible a 44-62px y veto casi duro a <34 (solapes
+  // Azure/Nero en llegada/puentes del playtest v137).
+  if(distW<34)score-=(34-distW)*6;
+  if(distW<44)score-=(44-distW)*1.2;
+  if(distW>62)score-=(distW-62)*.8;
   if(py>w.y+12&&Math.abs(px-w.x)<32)score-=34;
   const between=(tx,ty)=>{const vx=tx-w.x,vy=ty-w.y,d=Math.hypot(vx,vy);
    if(d<24||d>140)return false;
@@ -194,7 +197,7 @@ function azureFollow(m,w,desired,dtMs){
  const disc=(px,py)=>{
   // v135: ya no se apaga lejos del objetivo (cruzaba vecinos a 8px
   // en la calle y312); la ruta BFS rodea a los vecinos.
-  if(Math.hypot(px-w.x,py-w.y)<24
+  if(Math.hypot(px-w.x,py-w.y)<30
      &&Math.hypot(px-w.x,py-w.y)<Math.hypot(azurePos.x-w.x,azurePos.y-w.y))
    return true;
   if(typeof NPCS!=="undefined")for(const nn of NPCS){
@@ -252,8 +255,9 @@ function azureDesired(m,w){
     azureQueue[i].y-azureQueue[i-1].y);
    if(acc>110){azureQueue.splice(0,i-1);break;}}
  }
- // Punto 36px detrás de Nero sobre su ruta.
- let need=36,px=w.x,py=w.y;
+ // Punto 44px detrás de Nero sobre su ruta (v138: 36 dejaba los
+ // sprites tocandose y al girar se solapaban, playtest v137).
+ let need=44,px=w.x,py=w.y;
  for(let i=azureQueue.length-1;i>=0;i--){
   const q=azureQueue[i],d=Math.hypot(px-q.x,py-q.y);
   if(d>=need){const t=d?need/d:0;px+=(q.x-px)*t;py+=(q.y-py)*t;break;}
@@ -282,10 +286,10 @@ function azureDesired(m,w){
   // Separacion minima legible en marcha (arranque/giro: la estela nace
   // sobre Nero y se apelotonaban).
   const dx0=desired.x-w.x,dy0=desired.y-w.y,d0=Math.hypot(dx0,dy0);
-  if(d0<30){
+  if(d0<38){ // v138: separacion minima en marcha 38, objetivo a 42
    const bx=d0>4?dx0/d0:-dir[0],by=d0>4?dy0/d0:-dir[1];
    for(const[ux,uy]of[[bx,by],[-dir[1],dir[0]],[dir[1],-dir[0]],[-dir[0],-dir[1]]]){
-    const cx=w.x+ux*34,cy=w.y+uy*34;
+    const cx=w.x+ux*42,cy=w.y+uy*42;
     if(walkable(m,cx,cy)){desired={x:cx,y:cy};break;}}
   }
  }
@@ -304,7 +308,7 @@ function azureDesired(m,w){
      n[2]===w.map&&Math.hypot(nx-n[3],ny-n[4])<32);
     if(clear&&walkable(m,nx,ny)){desired={x:nx,y:ny};break;}}}};
  if(typeof NPCS!=="undefined")for(const n of NPCS)
-  if(n[2]===w.map)push(n[3],n[4],40);
+  if(n[2]===w.map)push(n[3],n[4],44); // v138
  for(const e of m.exits||[])push(e.x,e.y,52); // v136: lejos de puerta Posada
  // v137: en marcha el objetivo salia de la estela y podia quedar en
  // el corredor Nero->puerta/salida cercana (playtest v136: Azure

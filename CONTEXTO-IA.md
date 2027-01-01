@@ -1399,7 +1399,7 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   Azure a veces entre Nero y la puerta de la Posada al aproximarse
   y solapes Azure/Nero. Sin vertical móvil. Confirmado por Nero:
   pendiente. No extender zonas aún.
-- v137 (LOCAL, pendiente subida/playtest): Bosque arte, causa raíz
+- v137 (subida 49bdcd1, playtesteada apaisado): Bosque arte, causa raíz
   medida antes de retocar: el argmax bilineal de los 4 centros
   vecinos da fronteras rectas entre centros (595 adyacencias
   distintas de 48px en la rejilla 28x16) y la guarda de agua
@@ -1447,6 +1447,56 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   pressA Bosque<->Puerto ambos sentidos, Sol ida/vuelta, Posada
   entra/sale, moras, Santuario, puente norte banda 72px y cruce
   y220/236/248/264, agua 19 casillas 0 centros caminables,
-  joystick 4 direcciones. Pendiente: subir (1 tarjeta), playtest
-  exacto (joystick abajo ratón y toque, puerta Posada, Bosque)
-  y veredicto Nero móvil. No extender zonas aún.
+  joystick 4 direcciones. Playtest v137 (apaisado, ?v=137 sirvió
+  v136 en la primera carga y v137 tras recargas anticaché):
+  joystick ratón abajo saliendo del círculo OK y 4 direcciones;
+  puerta Posada desde este/oeste/plaza norte OK (bloqueó el
+  Mercader, no Azure); Bosque<->Puerto y puente norte OK, agua
+  bloquea. Fallos v137: Bosque sigue rectangular/damero en el
+  suelo servido (manchas verde azulado/marrón con costuras rectas,
+  banda norte recta, filas de copas, puentes rectángulos, río como
+  estanques segmentados); solapes Azure/Nero y Nero/Recolectora
+  bloqueando el paso oeste de la Posada, Nero/Mercader/Huérfano.
+  Sin toque real ni vertical. Confirmado por Nero: pendiente.
+- v138 (LOCAL, pendiente subida/playtest): Bosque suelo, causa
+  raíz medida a escala viewport apaisado (1041x520, preview
+  réplica fiel mirada): NO costura de textura (continua) ni
+  rectas largas (294px de frontera en tramos rectos >=72px); es
+  geometría de parches de la rejilla + contraste de paleta
+  (hierba verde azulada (17,61,64) contra suelo/tierra marrón
+  (40,34,27)/(65,55,36), arena pálida (159,131,94) enmarcando
+  estanques, banda norte de tierra de 144px, puente plataforma
+  2x3, agua sin ruido en su score). Cambios solo dibujo salvo 4
+  casillas tierra->hierba/suelo en la banda norte (transitable->
+  transitable, colisión/BFS idénticos: Bosque/espejos 288,
+  Puerto 246, celdas píxel idénticas a v137): base unificada
+  (suelo/piedra/ceniza teñidos hacia la hierba, tierra menos
+  naranja, arena húmeda oscura), discos tierra/suelo menores
+  (26) y hierba mayor (39), centros ±15, ruido de score mayor,
+  agua con ruido de orilla (amp. 18) y arena estrecha, puente
+  como mancha redondeada (tablón a <=32px del centro, esquinas
+  con agua/arena, pies siempre sobre tablón), sin contorno de
+  parche, copas ±17/±13 de 34-64px y 5 satélites. Preview
+  v138-preview.png mirada (antes/después + crops viewport):
+  base unificada, senderos estrechos/ondulados, estanques sin
+  marco pálido, tramos rectos >=72px 294->105; honesto, NO FF
+  cerrado (puentes aún plataforma, filas de copas norte/sur,
+  río segmentado por puentes, parches de tierra al este).
+  Azure (world.js): estela 36->44px, separación en marcha 38/
+  objetivo 42, hueco parado 44-62 con veto casi duro a <34,
+  disco anti-solape 24->30, empuje de vecinos 44. Simulación:
+  solape<30 en rutas 19->2 frames (solo giro 180 calle norte,
+  mín. 29), puerta Posada este/oeste/plaza corredor=0 solape=0,
+  Recolectora->puerta solape=0; rezago algo mayor (máx. 78-125
+  en plaza). Recolectora de moras (300,512)->(232,512): deja
+  libre el carril este del paso oeste de la Posada. Auditoría
+  v138: sintaxis 38 JS OK, carga 0 fallos apaisado/vertical,
+  BFS Bosque/espejos 288 Puerto 246, rutas píxel 20/20 y 20/20,
+  espejos 4/4, 0 entidades mal, pressA Bosque<->Puerto ambos,
+  Sol ida/vuelta, Posada entra/sale, moras, Santuario, puente
+  norte banda 72px, agua 19 casillas 0 centros caminables,
+  joystick 4 direcciones, tryMove diagonal atascada 0.
+  Archivos (5): tiles.js, world.js, index.html, sw.js,
+  CONTEXTO-IA.md. Pendiente: subir (1 tarjeta), playtest exacto
+  (Bosque a viewport, Azure solapes, paso oeste Posada) y
+  veredicto Nero móvil. No extender zonas aún.
