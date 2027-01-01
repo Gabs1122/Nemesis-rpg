@@ -1264,7 +1264,7 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   rectangular/damero (caminos ortogonales, bordes rectos); no FF
   cerrado. Pendiente: subir (1 tarjeta), playtest exacto del padre y
   veredicto Nero móvil. No extender zonas aún.
-- v134 (LOCAL, sin subir; playtest pendiente): tejados Puerto — la
+- v134 (subida e857c3e, playtesteada): tejados Puerto — la
   causa raíz era la puerta (D) caminable: Nero se metía en el umbral
   de las 7 casas con el cuerpo sobre el borde sur del tejado (barrido
   2px con descuento de primer plano: solape descubierto >150px2 en
@@ -1305,7 +1305,7 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   en filas de borde/este, río en pozas con marco de arena, manchas
   de tierra grandes, NE vacío). Pendiente: subir (1 tarjeta),
   playtest exacto y veredicto Nero móvil. No extender zonas aún.
-- v135 (LOCAL, sin subir; playtest pendiente): tofu restante fuera
+- v135 (subida 61795d2, playtesteada): tofu restante fuera
   de la UI principal: ★ Nueva partida/▶ cinemática/◆ ranuras/luna ★
   (inicio.js), ● Sombra y ★ Luna en Menú/Estado/Habilidades
   (historia.js), iconos elementales geométricos ▲◆▶●▼◀★✓
@@ -1352,7 +1352,7 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   Forjador 58/60, Mercader 45/45, Vendedor 38/38. Pendiente: subir
   (1 tarjeta), playtest exacto y veredicto Nero móvil. No extender
   zonas aún.
-- v136 (LOCAL, sin subir; playtest pendiente): puente norte del
+- v136 (subida 0a8edab, playtesteada apaisado): puente norte del
   Bosque cortado por el rectángulo de agua (playtest v135): banda
   caminable este-oeste sobre los tablones de solo 28px (y244-271)
   porque el agua al norte (fila 4 cols.14-15) y al sur (fila 6
@@ -1389,5 +1389,64 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   mal, barrido tejado Puerto >150 en 0 (máx. 144), pressA
   Bosque<->Puerto ambos puntos oeste, Sol ida/vuelta, Posada
   entra/sale, moras, Santuario, rótulos Forjador 58/60, Mercader
-  45/45, Vendedor 38/38. Pendiente: subir (1 tarjeta), playtest
-  exacto y veredicto Nero móvil. No extender zonas aún.
+  45/45, Vendedor 38/38. Playtest v136: puente norte cruzado por
+  borde norte/centro/borde sur sin atasco, agua junto al puente
+  bloquea, vuelta oeste OK, cruceta ▼ mueve, Posada entra/sale,
+  sin tofu. Fallos v136: Bosque sigue rectangular/damero (bandas
+  rectas, estanques esquinas 90°, filas de copas en bordes,
+  plataformas rectangulares); joystick hacia abajo no respondió
+  con ratón en apaisado (3 arrastres, sin probar toque real);
+  Azure a veces entre Nero y la puerta de la Posada al aproximarse
+  y solapes Azure/Nero. Sin vertical móvil. Confirmado por Nero:
+  pendiente. No extender zonas aún.
+- v137 (LOCAL, pendiente subida/playtest): Bosque arte, causa raíz
+  medida antes de retocar: el argmax bilineal de los 4 centros
+  vecinos da fronteras rectas entre centros (595 adyacencias
+  distintas de 48px en la rejilla 28x16) y la guarda de agua
+  recortaba a la casilla (esquinas 90°), así que deformación y
+  dither solo ondulaban rectas; copas centradas en casilla
+  (filas de borde de 27 y 25 árboles). Ahora la clasificación del
+  Bosque es un campo de discos (tiles.js, solo dibujo): cada
+  casilla aporta un disco con centro desplazado (±12px, agua/
+  puente ±7) y radio por terreno x0.90-1.14, muestreado en
+  coordenadas deformadas x1.25 (agua x0.35) con ruido continuo
+  por terreno en el score, en bloques de 2px; el agua es mancha
+  por umbral de distancia con extensión fuera de sus casillas
+  limitada a 5-11px con ruido de orilla (preview: 7376px de agua
+  fuera de casilla de agua de 50552, 0 tierra en casilla de agua)
+  y orilla de arena estrecha; copas centro ±13/±9, tamaño 38-61,
+  4 satélites solapando límites de casilla, tinte más variado y
+  masa de copas entre árboles de borde norte/sur. Preview
+  antes/después mirada (v137-preview.png): estanque y río como
+  manchas redondeadas sin esquinas 90°, caminos ondulados, copas
+  en masas; honesto, NO FF cerrado (banda de tierra norte ancha
+  con lados aún rectos, parches marrones algo bloques, puentes
+  rectangulares de tablón, filas de borde aún legibles como
+  fila). Rejilla/colisión/NPC/cofres/eventos/salidas intactos;
+  Puerto sin cambios de suelo. Joystick (zodiaco.js): la
+  matemática de abajo era correcta ([0,1]); el fallo era de
+  entrega de eventos, move/up solo en el círculo y hacia abajo el
+  arrastre sale del elemento enseguida (centro a 84px del borde
+  inferior): ahora move/up/cancel en window (ratón y toque),
+  captura protegida y lostpointercapture limpia. Auditoría:
+  handler simulado abajo/arriba/izquierda/derecha ratón y abajo
+  toque saliendo del círculo, vector e input correctos y
+  pointerup en window limpia. Azure (world.js): el corredor
+  Nero->puerta/salida solo se vetaba parado (azureSpot, ahora
+  veto casi duro -420 y corredor 34px/140px); en marcha el
+  objetivo de estela podía caer en el corredor al aproximarse a
+  la puerta, ahora se aparta a un lateral firme si Nero se dirige
+  a esa salida (alejándose, seguir detrás no bloquea). Simulación:
+  aproximaciones a la puerta Posada desde este/oeste/plaza norte
+  corredor=0 y solape<30=0, Recolectora->puerta corredor=0
+  (solape<30 7 frames como v136), rutas viejas con mismo
+  rezago/solape que v136, sin teletransporte (salto máx. 14,4).
+  Auditoría v137: sintaxis 38 JS OK, carga 0 fallos apaisado/
+  vertical, BFS Bosque/espejos 288 y Puerto 246 un componente,
+  rutas píxel 20/20 y 20/20, espejos 4/4, 0 entidades mal,
+  pressA Bosque<->Puerto ambos sentidos, Sol ida/vuelta, Posada
+  entra/sale, moras, Santuario, puente norte banda 72px y cruce
+  y220/236/248/264, agua 19 casillas 0 centros caminables,
+  joystick 4 direcciones. Pendiente: subir (1 tarjeta), playtest
+  exacto (joystick abajo ratón y toque, puerta Posada, Bosque)
+  y veredicto Nero móvil. No extender zonas aún.

@@ -78,12 +78,12 @@ function azureSpot(m,w,azBase){
   if(distW>58)score-=(distW-58)*.8;
   if(py>w.y+12&&Math.abs(px-w.x)<32)score-=34;
   const between=(tx,ty)=>{const vx=tx-w.x,vy=ty-w.y,d=Math.hypot(vx,vy);
-   if(d<24||d>110)return false;
+   if(d<24||d>140)return false;
    const t=((px-w.x)*vx+(py-w.y)*vy)/(d*d);
-   return t>.25&&t<.9&&Math.abs((px-w.x)*vy-(py-w.y)*vx)/d<26;};
+   return t>.2&&t<.95&&Math.abs((px-w.x)*vy-(py-w.y)*vx)/d<34;};
   if(typeof NPCS!=="undefined")for(const n of NPCS)
    if(n[2]===w.map&&between(n[3],n[4]))score-=46;
-  for(const e of m.exits||[])if(between(e.x,e.y))score-=62; // v136: no entre Nero y la puerta
+  for(const e of m.exits||[])if(between(e.x,e.y))score-=420; // v137: veto casi duro, no entre Nero y la puerta/salida
   if(typeof NPCS!=="undefined")for(const n of NPCS)
    if(n[2]===w.map)score-=Math.max(0,42-Math.hypot(px-n[3],py-n[4]))*2; // v136: menos solape con vecinos
   if(score>bestScore){bestScore=score;az={x:px,y:py};}
@@ -97,6 +97,9 @@ function azureSpot(m,w,azBase){
   if(!walkable(m,px,py)||blocked(px,py))continue;
   let score=-r;
   if(dir&&(px-w.x)*dir[0]+(py-w.y)*dir[1]>12)score-=240; // v132: no delante
+  for(const e of m.exits||[]){const vx=e.x-w.x,vy=e.y-w.y,d=Math.hypot(vx,vy);
+   if(d>=24&&d<=140){const t=((px-w.x)*vx+(py-w.y)*vy)/(d*d);
+    if(t>.2&&t<.95&&Math.abs((px-w.x)*vy-(py-w.y)*vx)/d<34)score-=420;}} // v137 corredor puerta
   if(occluded(px,py))score-=26;
   if(score>ringScore){ringScore=score;ring={x:Math.round(px),y:Math.round(py)};}}
  if(ring)return ring;
@@ -303,6 +306,31 @@ function azureDesired(m,w){
  if(typeof NPCS!=="undefined")for(const n of NPCS)
   if(n[2]===w.map)push(n[3],n[4],40);
  for(const e of m.exits||[])push(e.x,e.y,52); // v136: lejos de puerta Posada
+ // v137: en marcha el objetivo salia de la estela y podia quedar en
+ // el corredor Nero->puerta/salida cercana (playtest v136: Azure
+ // entre Nero y la puerta de la Posada al aproximarse, hubo que
+ // rodearla; el veto de corredor solo existia parado en azureSpot).
+ // Si el objetivo cae en ese corredor, se aparta a un lateral firme
+ // perpendicular al corredor, con histeresis hacia donde ya esta.
+ for(const e of m.exits||[]){
+  const vx=e.x-w.x,vy=e.y-w.y,d=Math.hypot(vx,vy);
+  if(d<24||d>140)continue;
+  // Solo si Nero se dirige a esa salida: alejandose, Azure detras
+  // queda "entre" Nero y la salida sin bloquear nada (seguirle).
+  if(dir&&(dir[0]*vx+dir[1]*vy)/d<.2)continue;
+  const t=((desired.x-w.x)*vx+(desired.y-w.y)*vy)/(d*d);
+  const perp=Math.abs((desired.x-w.x)*vy-(desired.y-w.y)*vx)/d;
+  if(t<=.15||t>=.95||perp>=32)continue;
+  let best=null,bestScore=-1e9;
+  for(const side of[1,-1])for(const off of[40,52,64]){
+   const cx=w.x+vx*t-vy/d*side*off,cy=w.y+vy*t+vx/d*side*off;
+   if(!walkable(m,cx,cy))continue;
+   if(Math.hypot(cx-w.x,cy-w.y)<34)continue;
+   let score=-off;
+   if(azurePos)score-=Math.hypot(cx-azurePos.x,cy-azurePos.y)*.5;
+   if(score>bestScore){bestScore=score;best={x:cx,y:cy};}}
+  if(best)desired=best;
+ }
  return desired;
 }
 function draw(){

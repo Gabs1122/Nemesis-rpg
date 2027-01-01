@@ -660,22 +660,35 @@ function setJoy(e){
   joyVector = [Math.cos(angle), Math.sin(angle), .45 + clamped * .55];
   target = null;
 }
+// v137: joystick hacia abajo no respondia con raton en apaisado
+// (playtest v136, 3 arrastres). La matematica de setJoy era correcta
+// (abajo = [0,1]); el fallo era de entrega de eventos: move/up solo
+// se escuchaban en el propio circulo y hacia abajo el arrastre sale
+// del elemento enseguida (centro a 84px del borde inferior, borde
+// del circulo a 18px), asi que si la captura de puntero fallaba o
+// el primer move ya caia fuera, el vector nunca se fijaba. Ahora
+// move/up/cancel se escuchan en window (raton y toque), la captura
+// va protegida y perderla limpia el vector.
 joystick.addEventListener("pointerdown", e => {
   e.preventDefault(); e.stopPropagation();
   joyPointer = e.pointerId;
-  joystick.setPointerCapture(e.pointerId);
+  try{ joystick.setPointerCapture(e.pointerId); }catch(err){}
   setJoy(e);
 });
-joystick.addEventListener("pointermove", e => {
-  if(e.pointerId === joyPointer) setJoy(e);
+addEventListener("pointermove", e => {
+  if(joyPointer !== null && e.pointerId === joyPointer) setJoy(e);
 });
 for(const ev of ["pointerup","pointercancel"]){
-  joystick.addEventListener(ev, e => {
+  addEventListener(ev, e => {
     if(e.pointerId !== joyPointer) return;
     joyPointer = null; joyVector = null;
     joyKnob.style.transform = "translate(-50%,-50%)";
   });
 }
+joystick.addEventListener("lostpointercapture", () => {
+  joyPointer = null; joyVector = null;
+  joyKnob.style.transform = "translate(-50%,-50%)";
+});
 const zodPrevInputVector = inputVector;
 inputVector = function(){
   if(joyVector) return joyVector;
