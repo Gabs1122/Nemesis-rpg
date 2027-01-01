@@ -282,6 +282,12 @@ function azureDesired(m,w){
     if(azurePos)score-=Math.hypot(cx-azurePos.x,cy-azurePos.y)*.5;
     if(score>bestScore){bestScore=score;best={x:cx,y:cy};}}
    if(best)desired=best;
+   else{ // v141: paso estrecho sin lateral firme (muelle sur de
+    // Puerto, ancho util 48px): quedarse en la estela la dejaba
+    // delante bloqueando el carril al girar 180. Se adelanta en la
+    // direccion de Nero hasta el ensanche y le deja el paso libre.
+    const lx=w.x+dir[0]*84,ly=w.y+dir[1]*84;
+    if(walkable(m,lx,ly))desired={x:lx,y:ly};}
   }
   // Separacion minima legible en marcha (arranque/giro: la estela nace
   // sobre Nero y se apelotonaban).

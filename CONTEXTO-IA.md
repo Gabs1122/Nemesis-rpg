@@ -1533,7 +1533,7 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   tarjeta, agente principal), playtest exacto (puente norte,
   lóbulo Jade, Azure junto a puente) y veredicto Nero móvil.
   No extender zonas aún.
-- v140 (LOCAL, pendiente subida/playtest): agua en mancha y puente
+- v140 (subida f947705 y playtesteada, fallos abajo en v141): agua en mancha y puente
   como puente en el Bosque (solo dibujo salvo margen de pies).
   Causa raíz v139: el agua llenaba su casilla '~' casi cuadrada
   (inset 0-6px) y el tablón era plataforma de 2 casillas sobre
@@ -1573,3 +1573,31 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   agente principal), playtest exacto (puente norte/Jade con Azure,
   muelle Puerto, borde este fila 7) y veredicto Nero móvil. No
   extender zonas aún.
+
+- v141 (LOCAL, pendiente subida/playtest): pies en agua del puente
+  norte y muelle sur de Puerto bloqueado (playtest v140). Causa
+  medida: el tablón se erosiona 14px de toda la región '=' pero
+  tileWalk solo guardaba 14px del agua '~' real, así que junto a
+  la arena sur los pies bajaban sobre la franja lateral dibujada
+  como agua, y con el centro fuera de '=' el margen ni se
+  aplicaba. Ahora la franja lateral solo es agua junto a agua real
+  (distWa<13; junto a tierra es orilla), la barandilla solo va en
+  el lado con vecino '~' y el margen se aplica si cualquier
+  esquina de los pies pisa '=' (salida Jade 720,545 intacta).
+  Tablón entero hasta la orilla probado en preview y descartado
+  (plataforma sobre hierba). Kappa al carril este del muelle
+  (936,600, prompt desde el carril oeste) y Azure, si al girar 180
+  en un paso estrecho sin lateral firme queda delante, se adelanta
+  84px en la dirección de Nero hasta el ensanche en vez de
+  bloquear el carril. Auditoría v141: sintaxis 38 JS OK, carga 0
+  apaisado/vertical, BFS 288/246, rutas 20/20 y 20/20, 0 entidades
+  mal, barrido Bosque 31715 puntos caminables con 0 esquinas de
+  pie sobre agua clasificada, agua lateral en '=' 7032->3212px y
+  ordinaria 0, Azure muelle sur ida+giro delante 7->1 sin solape
+  ni no-caminables, preview mirada (tramos rectos >=72px: 0).
+  Honesto: Bosque sigue sin ser FF cerrado (estanques en bloques,
+  puente de forma rara); esto cierra pies/muelle, no el arte.
+  Archivos (5): tiles.js, world.js, index.html, sw.js,
+  CONTEXTO-IA.md. Pendiente: subir (1 tarjeta), playtest exacto
+  (puente norte borde sur O->E y E->O, muelle sur hasta el extremo
+  y vuelta con Azure/Kappa, Bosque<->Puerto) y veredicto Nero.

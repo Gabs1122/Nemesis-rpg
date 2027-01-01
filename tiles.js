@@ -66,6 +66,22 @@
  // (radio 19) y mas verde. tileWalk: en '=' los pies guardan 14px
  // de cualquier casilla '~' vecina (tambien muelle de Puerto).
  // Fila 7 de FOREST mide 28 caracteres (verificado, sin cambio).
+ // v141: pies en agua del puente norte (playtest v140, cruce O->E
+ // pegado al borde sur) y muelle sur de Puerto bloqueado por
+ // Azure+Kappa. Causa medida: el tablon se erosionaba 14px de TODA
+ // la region '=' (distEq), pero tileWalk solo guarda 14px del agua
+ // '~' real; junto a la arena sur (fila7 col.15) los pies bajaban
+ // a y~330 sobre la franja lateral dibujada como agua (tablon hasta
+ // y~322), y con el centro fuera de '=' (salida este) el margen ni
+ // se aplicaba. Ahora el tablon llega hasta donde distWa (distancia
+ // a la casilla '~' mas cercana) >= ~12px: hasta la orilla de tierra
+ // es tablon entero, el agua lateral solo existe junto a agua real
+ // y ningun pie con margen 14 puede pisarla. Barandilla solo en el
+ // lado con vecino '~' (continua sobre el agua, sin stubs en las
+ // entradas de tierra). Margen tileWalk tambien con el centro fuera
+ // de '=' si una esquina de los pies pisa '=' (salida Jade 720,545
+ // a 38px del agua: no se mueve). Kappa al carril este del muelle
+ // (936,600): el carril oeste queda libre para bajar al extremo sur.
  const FOREST=[
  "TTNTNTTNTpTTNNTTTNTNTTNTNTTT",
  "T.fB.....ap..T...Tfmf.m.cf.N",
@@ -2446,7 +2462,7 @@
     // ondulado + banda moteada de arena con dientes (hash 2px), y
     // junto a un puente el agua llega casi al tablon sin pisarlo.
     // Fuera del agua queda la banda de arena humeda de siempre.
-    let distIn=1e9,distBr=1e9,distEq=1e9;
+    let distIn=1e9,distBr=1e9,distEq=1e9,distWa=1e9; // v141
     const oi=Math.floor(x/TS),oj=Math.floor(y/TS);
     for(let j=Math.max(0,oj-1);j<=Math.min(GH-1,oj+1);j++)
      for(let i=Math.max(0,oi-1);i<=Math.min(GW-1,oi+1);i++){
@@ -2454,7 +2470,8 @@
        dy=Math.max(j*TS-y,y-(j+1)*TS,0),dd=Math.hypot(dx,dy);
       if(grid[j][i]!=="~"&&dd<distIn)distIn=dd;
       if(grid[j][i]==="="&&dd<distBr)distBr=dd;
-      if(grid[j][i]!=="="&&dd<distEq)distEq=dd;}
+      if(grid[j][i]!=="="&&dd<distEq)distEq=dd;
+      if(grid[j][i]==="~"&&dd<distWa)distWa=dd;} // v141
     const nearBridge=distBr<14;
     // v140: poza redondeada dentro de '~': umbral mayor e inset
     // interior ondulado 3-12px (antes 0-6: el agua llenaba la
@@ -2476,13 +2493,14 @@
     const diff=topW-secondW;
     if(second>=0&&top!==waterIdx&&second!==waterIdx&&own!==waterIdx&&diff<7
       &&hash(bx2,by2,77)<(7-diff)/7*.55)top=second; // v139: dither mas ancho
-    // v140 puente como puente: tablon = erosion de la region '='
-    // (distEq>=14 ondulado, esquinas redondeadas, dientes en el
-    // borde); el resto de la casilla '=' es agua lateral tras la
-    // barandilla (polish), con franja exterior de tierra vecina
-    // para que el canal no acabe en recta de casilla. Lenguas de
-    // tablon hasta el borde donde el vecino es tierra transitable
-    // (entrada sin pisar el agua lateral). Ancho en el par ~68px.
+    // v141 puente como puente: tablon erosionado de la region '='
+    // (inset 14 ondulado, como v140: entero hasta la orilla se leia
+    // plataforma sobre hierba en el preview). La correccion v141
+    // esta en la franja lateral de abajo: solo es agua junto a agua
+    // real (distWa<13), junto a tierra es orilla; ningun pie con
+    // margen tileWalk 14px a '~' puede pisar el agua lateral.
+    // Lenguas de tablon hasta el borde donde el vecino es tierra
+    // transitable (entrada sin pisar el agua lateral).
     let bridgeVis=0;
     if(bridgeIdx>=0&&grid[oj][oi]==="="){
      bridgeVis=distEq>=14+(shore-.5)*9?1:0;
@@ -2501,7 +2519,9 @@
        bridgeVis=1;}}
     if(grid[oj][oi]==="="&&bridgeIdx>=0){
      if(bridgeVis)top=bridgeIdx;
-     else top=distEq>=1+shore*4?waterIdx:landTopOf();}
+     // v141: franja lateral agua solo junto a agua real; junto a
+     // tierra/arena es orilla (antes agua falsa bajo los pies).
+     else top=(distWa<13&&distEq>=1+shore*4)?waterIdx:landTopOf();}
     // v140 guardas finales: agua solo en '~' o lateral en '='
     // (nunca sobre casilla transitable ordinaria) y tablon en '='.
     if(top===waterIdx&&grid[oj][oi]!=="~"&&grid[oj][oi]!=="=")top=sandIdx;
@@ -2741,17 +2761,16 @@
    if(n==="dirt"){ // piedras del camino (manchas elípticas fuera, v126)
     for(let s=0;s<4;s++){const sx2=x+4+hash(i,j,111+s)*40,sy2=y+4+hash(j,i,111+s)*40;
      px(c,sx2,sy2,4,"#8a7a68");px(c,sx2,sy2,2,"#c9bda8");}}
-   if(n==="bridge"&&zone!=="village"){ // v140: barandilla inset
-    // 14px en los lados de la casilla '=' sin vecino '=' (el agua
-    // lateral queda fuera de la barandilla); hueco central donde
-    // el vecino es tierra transitable (entrada por la lengua).
-    const SOLID_B="T~HRCWob#NucBD";
+   if(n==="bridge"&&zone!=="village"){ // v141: barandilla inset
+    // 14px solo en el lado con vecino '~' (agua real fuera de la
+    // barandilla, continua entre casillas); junto a tierra/arena el
+    // tablon llega a la orilla sin stubs que crucen el paso.
     for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){
      const ii=i+di,jj=j+dj;
      const nb=(ii<0||jj<0||ii>=GW||jj>=GH)?"T":grid[jj][ii];
-     if(nb==="=")continue;
-     const gap=!SOLID_B.includes(nb);
-     const segs=gap?[[0,13],[35,48]]:[[0,48]];
+     if(nb!=="~")continue;
+     const gap=false;
+     const segs=[[0,48]];
      for(const[a2,b2]of segs){
       if(di!==0){const lx=di>0?x+TS-14:x+14;
        c.fillStyle="rgba(52,32,16,.95)";c.fillRect(lx-2,y+a2,5,b2-a2);
@@ -3123,14 +3142,14 @@
    for(const[px,py]of[[x-10,y-4],[x+10,y-4],[x-10,y+5],[x+10,y+5]]){
      const i=Math.floor(px/TS),j=Math.floor(py/TS);
      if(i<0||j<0||i>=GW||j>=GH||SOLID.has(g[j][i]))return false;}
-   // v140: en casilla puente '=' los pies que pisan '=' guardan
-   // 14px de cualquier casilla '~' vecina: el agua lateral dibujada
-   // dentro de '=' (tras la barandilla) nunca queda bajo los pies
-   // en el lado de agua. Solo pies dentro de '=': si no, el agua
-   // diagonal NO de Jade movia la salida (720,545) al recolocar.
-   // Tambien en el muelle de Puerto (ancho util medido en
-   // auditoria v140); las rutas auditadas no se rompen.
-   if(g[Math.floor(y/TS)]&&g[Math.floor(y/TS)][Math.floor(x/TS)]==="=")
+   // v140/v141: los pies que pisan '=' guardan 14px de cualquier
+   // casilla '~' vecina: el agua lateral dibujada dentro de '='
+   // (tras la barandilla) nunca queda bajo los pies en el lado de
+   // agua. v141: tambien con el centro fuera de '=' (salida este
+   // del puente norte pegada al borde sur: la esquina de los pies
+   // pisaba la franja de agua sin margen). La salida de Jade
+   // (720,545) queda a 38px del agua: el snap no la mueve.
+   // Tambien en el muelle de Puerto (ancho util x888-936).
     for(const[px,py]of[[x-10,y-4],[x+10,y-4],[x-10,y+5],[x+10,y+5]]){
      const ci=Math.floor(px/TS),cj=Math.floor(py/TS);
      if(g[cj][ci]!=="=")continue;
@@ -3356,7 +3375,7 @@
  // puente. Boitatá y Ouroboros ya estaban en suelo visible.
  if(typeof BOSSES!=="undefined"){
   const spots={"arana-monstruosa":[936,264],"mini-tanuki":[1104,456],"oculto-ouroboros":[408,504],
-   "mini-kappa":[888,600]};
+   "mini-kappa":[936,600]}; // v141: carril este, oeste libre al extremo sur
   for(const b of BOSSES)if(spots[b.id])[b.x,b.y]=spots[b.id];
  }
 
