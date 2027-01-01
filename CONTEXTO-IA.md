@@ -1533,3 +1533,43 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   tarjeta, agente principal), playtest exacto (puente norte,
   lóbulo Jade, Azure junto a puente) y veredicto Nero móvil.
   No extender zonas aún.
+- v140 (LOCAL, pendiente subida/playtest): agua en mancha y puente
+  como puente en el Bosque (solo dibujo salvo margen de pies).
+  Causa raíz v139: el agua llenaba su casilla '~' casi cuadrada
+  (inset 0-6px) y el tablón era plataforma de 2 casillas sobre
+  arena. Ahora: agua con radio 44, jitter de centro ±4, umbral
+  9+5·shore, inset interior ondulado 3-12px, ruido 20 y orilla
+  interior moteada arena/tierra vecina dentro de '~' (nunca sobre
+  casilla transitable ordinaria: medido 0px, guarda v139 intacta);
+  tablón erosionado de la región '=' (inset 14 ondulado, ~68-72px
+  en el par, esquinas redondeadas) con agua lateral dentro de '='
+  tras barandilla inset en polish (hueco en entradas) y lenguas de
+  tablón hasta el borde donde el vecino es tierra transitable;
+  tierra radio 19 y tinte hacia la hierba. tileWalk: en '=' los
+  pies que pisan '=' guardan 14px de cualquier '~' vecina (también
+  muelle de Puerto: centros caminables x888-936 a y660; solo pies
+  dentro de '=', si no el agua diagonal NO de Jade movía la salida
+  (720,545) al recolocar). Fila 7 de FOREST verificada: mide 28
+  caracteres, no 27 (todas las filas 28, col.27='T' no caminable);
+  sin corrección. Medido (preview local mirada + auditoría):
+  tramos rectos de frontera ≥72px 384->0, agua total Bosque
+  37568->38272px (en '~' ~31156, lateral en '=' 7032, ordinaria
+  0, tablón fuera de '=' 0), tablón 22393->16659px, tierra
+  116965->93761px; pies en ruta puente norte y264: tablón 96/292,
+  agua 0 (y248: 56 tablón, 36 agua en la franja norte); Jade x744:
+  78/148 tablón, 18 agua en entradas; banda puente norte 72px y
+  cruces iguales. Auditoría v140: sintaxis 38 JS OK, carga 0
+  apaisado/vertical, BFS Bosque/espejos 288 Puerto 246, rutas
+  píxel 20/20 y 20/20 (celdas 32105->31782 y 26558->26134 por el
+  margen, esperado), espejos 4/4, 0 entidades mal, pressA
+  Bosque<->Puerto/Sol/Posada/moras/Santuario, joystick 4
+  direcciones; Azure sin no-caminables (muelle delante 2->7 y
+  tryMove diagonalSinBajar 0->1 en Puerto por el margen del
+  muelle, a vigilar en playtest). Honesto, NO FF cerrado: preview
+  mirada con estanque en lóbulos y agua/barandilla en puentes,
+  pero tablón norte aún plataforma, orilla de arena aún en
+  parches tostados y filas de copas. Archivos (4): tiles.js,
+  index.html, sw.js, CONTEXTO-IA.md. Pendiente: subir (1 tarjeta,
+  agente principal), playtest exacto (puente norte/Jade con Azure,
+  muelle Puerto, borde este fila 7) y veredicto Nero móvil. No
+  extender zonas aún.
