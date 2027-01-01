@@ -1458,7 +1458,7 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   estanques segmentados); solapes Azure/Nero y Nero/Recolectora
   bloqueando el paso oeste de la Posada, Nero/Mercader/Huérfano.
   Sin toque real ni vertical. Confirmado por Nero: pendiente.
-- v138 (LOCAL, pendiente subida/playtest): Bosque suelo, causa
+- v138 (subida 99c7f9d, playtesteada apaisado): Bosque suelo, causa
   raíz medida a escala viewport apaisado (1041x520, preview
   réplica fiel mirada): NO costura de textura (continua) ni
   rectas largas (294px de frontera en tramos rectos >=72px); es
@@ -1500,3 +1500,36 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   CONTEXTO-IA.md. Pendiente: subir (1 tarjeta), playtest exacto
   (Bosque a viewport, Azure solapes, paso oeste Posada) y
   veredicto Nero móvil. No extender zonas aún.
+- v139 (LOCAL, pendiente subida/playtest): agua nunca sobre
+  casilla transitable. Causa raíz medida con la clasificación real
+  de groundField instrumentada: en v138 el Bosque dibujaba 4564px
+  de agua sobre casilla transitable (208 en puente '=', 964 en
+  arena 'd', 2468 en hierba, 520 en tierra, 284 en suelo, 120 en
+  piedra; 37 casillas, p. ej. 13,10 arena 512px, 16,12 puente
+  76px, 15,11 puente hacia Jade 36px) por la extensión de agua
+  4-7px fuera de su casilla (distOut) y las esquinas del puente
+  con top=water; Puerto ya daba 0 (guarda v127). Ahora el agua
+  solo se dibuja dentro de su casilla '~' sólida, con inset
+  ondulado y orilla moteada de arena con dientes dentro, llegando
+  casi al tablón junto a puentes sin pisarlo; esquinas de puente
+  a arena/tierra, tablón solo en '=' (antes derramaba 10644px
+  sobre hierba/tierra vecinas), guardas finales visual=colisión
+  en el campo de discos y espuma de Puerto solo sobre '~'.
+  Medido después: Bosque agua sobre transitable 4564->0px (en
+  '=' 208->0, tablón fuera de '=' 10644->0), Puerto 0->0;
+  espejos heredan el lienzo volteado. Secundario suelo: más
+  ruido/warp/dither, discos hierba 42/tierra 24, arena musgosa y
+  tierra menos naranja. Preview preview-v139.png mirada
+  (apaisado): puente norte continuo sin agua entre tramos, pero
+  honesto, NO FF cerrado: estanque/río aún bloques rectangulares,
+  puentes plataforma, parches de tierra marrones y filas de
+  copas. Solo dibujo: rejilla/colisión/BFS/rutas idénticos a
+  v138 (auditoría v139 = v138 salvo versión y líneas de agua;
+  sintaxis 38 JS OK, carga 0 apaisado/vertical, BFS 288/246,
+  rutas 20/20 y 20/20, espejos 4/4, 0 entidades mal, pressA
+  Bosque<->Puerto/Sol/Posada/moras/Santuario, puente norte 72px,
+  agua bloquea, joystick 4 direcciones). Archivos (4): tiles.js,
+  index.html, sw.js, CONTEXTO-IA.md. Pendiente: subir (1
+  tarjeta, agente principal), playtest exacto (puente norte,
+  lóbulo Jade, Azure junto a puente) y veredicto Nero móvil.
+  No extender zonas aún.
