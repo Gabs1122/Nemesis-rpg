@@ -82,6 +82,32 @@
  // de '=' si una esquina de los pies pisa '=' (salida Jade 720,545
  // a 38px del agua: no se mueve). Kappa al carril este del muelle
  // (936,600): el carril oeste queda libre para bajar al extremo sur.
+ // v142: el Bosque seguia rectangular/damero (playtest v141):
+ // estanques/rio en bloques azules, puentes en T cortados por
+ // rectangulos de agua, sin barandilla con postes visible en el
+ // tramo sur del puente norte. Causa medida en preview a viewport:
+ // el agua era mancha POR CASILLA (disco wscore con inset en cada
+ // '~'), asi que entre casillas vecinas quedaban rombos de tierra
+ // (1072px de huecos interiores) y cada casilla se leia bloque.
+ // Ahora el agua es la region '~' entera: la orilla solo retrocede
+ // dentro de '~' (inset ondulado 2-10px, hasta 14 junto a esquinas
+ // de la rejilla para redondearlas, mitad junto a puente), nunca
+ // sobre transitable; huecos interiores 0 y frontera de agua en
+ // tramos rectos >=48px de 212 a 0 en preview. Puente: tablon
+ // erosionado 8px (antes 14) con barandilla visible en TODOS los
+ // lados sin vecino '=' (sombra, travesano claro y postes con
+ // capitel; hueco solo en la lengua de entrada) y lenguas solo en
+ // entradas reales (vecino camino/suelo con lado opuesto de ruta,
+ // o tierra con agua vecina y opuesto '='/'~'): fuera las lenguas
+ // a hierba de las filas 4/6 que hacian la T. El puente norte no
+ // tiene vecino '~' salvo al sur de la fila 6 col.16: por eso en
+ // v141 no se veia barandilla en su tramo sur. Agua lateral en '='
+ // solo junto a agua real, con borde exterior ondulado (fringe
+ // 0-7px); ningun pie con margen tileWalk 14px pisa agua dibujada
+ // (barrido en auditoria v142). Tierra radio 17 y tintes de
+ // tierra/suelo/arena/agua hacia la hierba: menos damero. Solo
+ // dibujo: rejilla, colision, NPC, cofres, eventos y salidas
+ // intactos; Puerto sin cambios (campo bilineal de siempre).
  const FOREST=[
  "TTNTNTTNTpTTNNTTTNTNTTNTNTTT",
  "T.fB.....ap..T...Tfmf.m.cf.N",
@@ -2381,7 +2407,7 @@
   const mottle=new Float32Array(BW*BH),shoreN=new Float32Array(BW*BH);
   const w90x=noiseGrid(11,90),w30x=noiseGrid(12,30);
   const w90y=noiseGrid(21,90),w30y=noiseGrid(22,30);
-  const motG=noiseGrid(31,150),shoreG=noiseGrid(41,36);
+  const motG=noiseGrid(31,150),shoreG=noiseGrid(41,30); // v142
   for(let by=0;by<BH;by++)for(let bx=0;bx<BW;bx++){
    const x=bx*4+2,y=by*4+2;
    warpX[by*BW+bx]=(noiseAt(w90x,x,y)-.5)*warpA+(noiseAt(w30x,x,y)-.5)*warpB;
@@ -2406,7 +2432,7 @@
   let discTop=null,discDiff=null,discWater=null,discBridge=null;
   const DBW=W/2,DBH=H/2;
   if(forest){
-   const RAD={grass:42,floor:26,dirt:19,stone:29,ash:30,sand:35,water:44,bridge:43}; // v140
+   const RAD={grass:42,floor:26,dirt:17,stone:29,ash:30,sand:35,water:44,bridge:43}; // v142: tierra 17
    const ccx=new Float32Array(GW*GH),ccy=new Float32Array(GW*GH),
     crad=new Float32Array(GW*GH);
    for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
@@ -2473,55 +2499,66 @@
       if(grid[j][i]!=="="&&dd<distEq)distEq=dd;
       if(grid[j][i]==="~"&&dd<distWa)distWa=dd;} // v141
     const nearBridge=distBr<14;
-    // v140: poza redondeada dentro de '~': umbral mayor e inset
-    // interior ondulado 3-12px (antes 0-6: el agua llenaba la
-    // casilla casi cuadrada); junto a puente el inset se reduce.
-    let isWater=grid[oj][oi]==="~"&&wscore>9+shore*5
-     &&distIn>=(3+shore*9)*(nearBridge?.5:1);
-    if(isWater){const band=(4+shore*14)*(nearBridge?.6:1);
-     if(distIn<band&&hash(bx2,by2,78)<(band-distIn)/band*.35)
+    // v142: agua = region '~' entera, sin puerta de disco por
+    // casilla (eso dejaba rombos de tierra entre casillas vecinas
+    // y bloques azules). La orilla solo retrocede dentro de '~':
+    // inset ondulado 2-10px (mitad junto a puente) y hasta 14px
+    // junto a las esquinas de la rejilla para redondearlas; nunca
+    // avanza sobre casilla transitable.
+    const dcx=Math.min(x%TS,TS-x%TS),dcy=Math.min(y%TS,TS-y%TS);
+    const insetW=Math.min(14,(2+shore*8)*(nearBridge?.5:1)
+     +7*Math.max(0,1-Math.hypot(dcx,dcy)/30));
+    let isWater=grid[oj][oi]==="~"&&distIn>=insetW;
+    if(isWater){const band=(4+shore*10)*(nearBridge?.6:1);
+     if(distIn<band&&hash(bx2,by2,78)<(band-distIn)/band*.25)
       isWater=false;} // dientes de arena en la orilla interior
     if(isWater){second=top;secondW=topW;top=waterIdx;topW=wscore;}
     else if(top===waterIdx)top=sandIdx;
-    else if(sandIdx>=0&&wscore>16+shore*6
+    else if(sandIdx>=0&&wscore>28+shore*6 // v142: banda estrecha
       &&(top===tidx.grass||top===tidx.floor||top===tidx.dirt)){
      second=top;secondW=topW;top=sandIdx;topW=wscore;}
     if(own===waterIdx&&top!==waterIdx&&top!==sandIdx)
      // v140: orilla interior moteada arena/tierra vecina, no marco
      // recto de arena pegado al borde de la casilla.
-     top=(wscore>14||hash(bx2,by2,80)<.45)?sandIdx:landTopOf();
+     top=(wscore>14||hash(bx2,by2,80)<.8)?sandIdx:landTopOf(); // v142
     const diff=topW-secondW;
     if(second>=0&&top!==waterIdx&&second!==waterIdx&&own!==waterIdx&&diff<7
       &&hash(bx2,by2,77)<(7-diff)/7*.55)top=second; // v139: dither mas ancho
-    // v141 puente como puente: tablon erosionado de la region '='
-    // (inset 14 ondulado, como v140: entero hasta la orilla se leia
-    // plataforma sobre hierba en el preview). La correccion v141
-    // esta en la franja lateral de abajo: solo es agua junto a agua
-    // real (distWa<13), junto a tierra es orilla; ningun pie con
-    // margen tileWalk 14px a '~' puede pisar el agua lateral.
-    // Lenguas de tablon hasta el borde donde el vecino es tierra
-    // transitable (entrada sin pisar el agua lateral).
+    // v142 puente como puente: tablon erosionado 8px de la region
+    // '=' (antes 14: tablon estrecho y lenguas a hierba = T). La
+    // franja lateral solo es agua junto a agua real (distWa<13),
+    // junto a tierra es orilla; ningun pie con margen tileWalk
+    // 14px a '~' puede pisar el agua lateral (queda dentro de los
+    // 8px del borde, tras la barandilla de polish). Lenguas solo
+    // en entradas reales: vecino camino/suelo 'pm' con lado
+    // opuesto de ruta ('=','~','p','m'), o tierra con agua '~'
+    // vecina de la casilla y opuesto '='/'~' (puente sobre agua).
     let bridgeVis=0;
     if(bridgeIdx>=0&&grid[oj][oi]==="="){
-     bridgeVis=distEq>=14+(shore-.5)*9?1:0;
-     if(bridgeVis){const dband=17+shore*7;
-      if(distEq<dband&&hash(bx2,by2,79)<(dband-distEq)/dband*.35)
+     bridgeVis=distEq>=8+(shore-.5)*6?1:0;
+     if(bridgeVis){const dband=11+shore*7;
+      if(distEq<dband&&hash(bx2,by2,79)<(dband-distEq)/dband*.22)
        bridgeVis=0;}
      if(!bridgeVis){
-      const half=12+(shore-.5)*4;
-      const land=c=>c!=="="&&!"T~HRCWob#NucBD".includes(c);
-      const nbE=oi+1<GW?grid[oj][oi+1]:"T",nbW=oi>0?grid[oj][oi-1]:"T";
-      const nbS=oj+1<GH?grid[oj+1][oi]:"T",nbN=oj>0?grid[oj-1][oi]:"T";
-      if((land(nbE)&&x>=(oi+1)*TS-16&&Math.abs(y-(oj*TS+24))<half)
-       ||(land(nbW)&&x<oi*TS+16&&Math.abs(y-(oj*TS+24))<half)
-       ||(land(nbS)&&y>=(oj+1)*TS-16&&Math.abs(x-(oi*TS+24))<half)
-       ||(land(nbN)&&y<oj*TS+16&&Math.abs(x-(oi*TS+24))<half))
+      const half=10+(shore-.5)*4;
+      const nbAt=(di,dj)=>{const ii=oi+di,jj=oj+dj;
+       return(ii<0||jj<0||ii>=GW||jj>=GH)?"T":grid[jj][ii];};
+      const hasWa=nbAt(1,0)==="~"||nbAt(-1,0)==="~"
+       ||nbAt(0,1)==="~"||nbAt(0,-1)==="~";
+      const tongue=(di,dj)=>{const nb=nbAt(di,dj),opp=nbAt(-di,-dj);
+       if(nb==="="||"T~HRCWob#NucBD".includes(nb))return false;
+       if("pm".includes(nb))return"=~pm".includes(opp);
+       return hasWa&&"=~".includes(opp);};
+      if((tongue(1,0)&&x>=(oi+1)*TS-16&&Math.abs(y-(oj*TS+24))<half)
+       ||(tongue(-1,0)&&x<oi*TS+16&&Math.abs(y-(oj*TS+24))<half)
+       ||(tongue(0,1)&&y>=(oj+1)*TS-16&&Math.abs(x-(oi*TS+24))<half)
+       ||(tongue(0,-1)&&y<oj*TS+16&&Math.abs(x-(oi*TS+24))<half))
        bridgeVis=1;}}
     if(grid[oj][oi]==="="&&bridgeIdx>=0){
      if(bridgeVis)top=bridgeIdx;
      // v141: franja lateral agua solo junto a agua real; junto a
      // tierra/arena es orilla (antes agua falsa bajo los pies).
-     else top=(distWa<13&&distEq>=1+shore*4)?waterIdx:landTopOf();}
+     else top=(distWa<13&&distEq>=shore*7)?waterIdx:landTopOf();} // v142
     // v140 guardas finales: agua solo en '~' o lateral en '='
     // (nunca sobre casilla transitable ordinaria) y tablon en '='.
     if(top===waterIdx&&grid[oj][oi]!=="~"&&grid[oj][oi]!=="=")top=sandIdx;
@@ -2529,7 +2566,10 @@
     const idx2=by2*DBW+bx2;
     discTop[idx2]=top;discDiff[idx2]=diff;
     // agua lateral del puente sin espuma moteada (wWater=1)
-    discWater[idx2]=(top===waterIdx&&grid[oj][oi]==="=")?25:wscore;
+    // v142: espuma por cercania a la orilla real; por disco de
+    // casilla salpicaba las esquinas interiores del estanque.
+    discWater[idx2]=top!==waterIdx?wscore
+     :grid[oj][oi]==="="?25:7+Math.min(18,distIn*.8);
     discBridge[idx2]=bridgeVis;}
   }
   const img=c.createImageData(W,H),data=img.data;
@@ -2654,9 +2694,10 @@
     // (40,34,27)/(65,55,36) y arena palida (159,131,94) = damero por
     // contraste, no costura de textura). Suelo/piedra/ceniza hacia la
     // hierba, tierra menos naranja, arena humeda oscura y estrecha.
-    if(forest&&top===sandIdx){r*=.26;g*=.38;b*=.42;} // v140: arena musgosa oscura
-    if(forest&&top===tidx.dirt){r*=.5;g*=.92;b*=1.0;} // v140: tierra hacia la hierba
-    if(forest&&top===tidx.floor){r*=.5;g*=1.45;b*=1.6;}
+    if(forest&&top===sandIdx){r*=.22;g*=.36;b*=.4;} // v142: arena musgosa oscura
+    if(forest&&top===tidx.dirt){r*=.42;g*=.95;b*=1.05;} // v142: tierra hacia la hierba
+    if(forest&&top===tidx.floor){r*=.45;g*=1.7;b*=1.9;} // v142: suelo hacia la hierba
+    if(forest&&top===waterIdx){r*=.72;g*=.9;b*=.98;} // v142: agua profunda, menos bloque
     if(forest&&top===tidx.stone){r*=.7;g*=.85;b*=.9;}
     if(forest&&top===tidx.ash){r*=.75;g*=.85;b*=.85;}
     let foam=0;
@@ -2695,6 +2736,7 @@
     let r=(px[oA]*.58+px[oB]*.42)*waterList.factor[n];
     let g=(px[oA+1]*.58+px[oB+1]*.42)*waterList.factor[n];
     let b=(px[oA+2]*.58+px[oB+2]*.42)*waterList.factor[n];
+    if(zone!=="village"){r*=.72;g*=.9;b*=.98;} // v142: tinte del fotograma 0
     if(waterList.foam[n]){r+=(240-r)*.3;g+=(250-g)*.3;b+=(255-b)*.3;}
     const o=waterList.idx[n];
     data[o]=r;data[o+1]=g;data[o+2]=b;data[o+3]=255;}
@@ -2761,27 +2803,51 @@
    if(n==="dirt"){ // piedras del camino (manchas elípticas fuera, v126)
     for(let s=0;s<4;s++){const sx2=x+4+hash(i,j,111+s)*40,sy2=y+4+hash(j,i,111+s)*40;
      px(c,sx2,sy2,4,"#8a7a68");px(c,sx2,sy2,2,"#c9bda8");}}
-   if(n==="bridge"&&zone!=="village"){ // v141: barandilla inset
-    // 14px solo en el lado con vecino '~' (agua real fuera de la
-    // barandilla, continua entre casillas); junto a tierra/arena el
-    // tablon llega a la orilla sin stubs que crucen el paso.
+   if(n==="bridge"&&zone!=="village"){ // v142: barandilla inset
+    // 8px en todos los lados sin vecino '=' (el puente norte no
+    // tiene vecino '~' salvo al sur de la fila 6: en v141 su tramo
+    // sur no mostraba barandilla, solo borde oscuro). Hueco solo
+    // donde hay lengua de entrada (misma regla que groundField);
+    // extremos recortados en esquina y empalmados donde la
+    // barandilla continua en la casilla siguiente. Sombra bajo el
+    // tablon, travesano claro y postes con capitel: se lee puente.
+    const nbAt=(di,dj)=>{const ii=i+di,jj=j+dj;
+     return(ii<0||jj<0||ii>=GW||jj>=GH)?"T":grid[jj][ii];};
+    const hasWa=nbAt(1,0)==="~"||nbAt(-1,0)==="~"
+     ||nbAt(0,1)==="~"||nbAt(0,-1)==="~";
     for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){
-     const ii=i+di,jj=j+dj;
-     const nb=(ii<0||jj<0||ii>=GW||jj>=GH)?"T":grid[jj][ii];
-     if(nb!=="~")continue;
-     const gap=false;
-     const segs=[[0,48]];
-     for(const[a2,b2]of segs){
-      if(di!==0){const lx=di>0?x+TS-14:x+14;
-       c.fillStyle="rgba(52,32,16,.95)";c.fillRect(lx-2,y+a2,5,b2-a2);
-       c.fillStyle="rgba(132,92,54,.9)";c.fillRect(lx-1,y+a2,2,b2-a2);}
-      else{const ly=dj>0?y+TS-14:y+14;
-       c.fillStyle="rgba(52,32,16,.95)";c.fillRect(x+a2,ly-2,b2-a2,5);
-       c.fillStyle="rgba(132,92,54,.9)";c.fillRect(x+a2,ly-3,b2-a2,2);}}
-     for(const t of[0,.5,1]){if(gap&&t===.5)continue;
-      const px2=di!==0?(di>0?x+TS-14:x+14):x+TS*t;
-      const py2=dj!==0?(dj>0?y+TS-14:y+14):y+TS*t;
-      c.fillStyle="rgba(70,44,20,.95)";c.fillRect(px2-2,py2-2,5,5);}}}
+     const nb=nbAt(di,dj),opp=nbAt(-di,-dj);
+     if(nb==="=")continue;
+     const gap=!"T~HRCWob#NucBD".includes(nb)
+      &&(("pm".includes(nb)&&"=~pm".includes(opp))
+       ||(hasWa&&"=~".includes(opp)));
+     const ins=8;
+     let ax,ay,bx,by;
+     if(di!==0){ax=bx=di>0?x+TS-ins:x+ins;ay=y;by=y+TS;}
+     else{ay=by=dj>0?y+TS-ins:y+ins;ax=x;bx=x+TS;}
+     const ux=(bx-ax)/TS,uy=(by-ay)/TS;
+     let segs;
+     if(gap){const mx=(ax+bx)/2,my=(ay+by)/2;
+      segs=[[ax,ay,mx-ux*13,my-uy*13],[mx+ux*13,my+uy*13,bx,by]];}
+     else{ // empalma si la casilla siguiente a lo largo del lado
+      // tambien es '=' con ese lado expuesto; si no, esquina limpia
+      const cont=sgn=>{const ci=i+dj*sgn,cj=j+di*sgn;
+       if(ci<0||cj<0||ci>=GW||cj>=GH||grid[cj][ci]!=="=")return false;
+       const ni=ci+di,nj=cj+dj;
+       return(ni<0||nj<0||ni>=GW||nj>=GH)||grid[nj][ni]!=="=";};
+      segs=[[ax+ux*(cont(-1)?0:ins),ay+uy*(cont(-1)?0:ins),
+             bx-ux*(cont(1)?0:ins),by-uy*(cont(1)?0:ins)]];}
+     for(const[a2x,a2y,b2x,b2y]of segs){
+      c.strokeStyle="rgba(0,0,0,.35)";c.lineWidth=7;c.beginPath();
+      c.moveTo(a2x+di*5,a2y+dj*5+3);c.lineTo(b2x+di*5,b2y+dj*5+3);c.stroke();
+      c.strokeStyle="rgb(40,24,12)";c.lineWidth=8;c.beginPath();
+      c.moveTo(a2x,a2y);c.lineTo(b2x,b2y);c.stroke();
+      c.strokeStyle="rgb(198,146,86)";c.lineWidth=4;c.beginPath();
+      c.moveTo(a2x,a2y);c.lineTo(b2x,b2y);c.stroke();}
+     for(const[a2x,a2y,b2x,b2y]of segs)
+      for(const[px2,py2]of[[a2x,a2y],[(a2x+b2x)/2,(a2y+b2y)/2],[b2x,b2y]]){
+       c.fillStyle="rgb(60,38,18)";c.fillRect(px2-3,py2-3,7,7);
+       c.fillStyle="rgb(226,178,112)";c.fillRect(px2-3,py2-3,7,4);}}}
    if(n==="bridge"&&zone==="village"){ // v123: tablón entero donde se pisa (muelle y
     // puentes, ambas zonas) + sombra y postes sobre el agua vecina.
     // v126: sin líneas por casilla; el tablón es continuo.

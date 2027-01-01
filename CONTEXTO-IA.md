@@ -1574,7 +1574,7 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   muelle Puerto, borde este fila 7) y veredicto Nero móvil. No
   extender zonas aún.
 
-- v141 (LOCAL, pendiente subida/playtest): pies en agua del puente
+- v141 (subida 787e7fe y playtesteada): pies en agua del puente
   norte y muelle sur de Puerto bloqueado (playtest v140). Causa
   medida: el tablón se erosiona 14px de toda la región '=' pero
   tileWalk solo guardaba 14px del agua '~' real, así que junto a
@@ -1598,6 +1598,55 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   Honesto: Bosque sigue sin ser FF cerrado (estanques en bloques,
   puente de forma rara); esto cierra pies/muelle, no el arte.
   Archivos (5): tiles.js, world.js, index.html, sw.js,
-  CONTEXTO-IA.md. Pendiente: subir (1 tarjeta), playtest exacto
-  (puente norte borde sur O->E y E->O, muelle sur hasta el extremo
-  y vuelta con Azure/Kappa, Bosque<->Puerto) y veredicto Nero.
+  CONTEXTO-IA.md. Playtest v141 (apaisado): puente norte borde
+  sur O->E y E->O sin pies en agua ni atasco, muelle sur hasta el
+  extremo y vuelta sin que Azure bloquee, Bosque<->Puerto OK.
+  Fallo que queda (v142): Bosque rectangular/damero (estanques/
+  río bloques azules, puentes en T cortados por rectángulos de
+  agua, sin barandilla con postes visible en el tramo sur del
+  puente norte).
+
+- v142 (LOCAL, pendiente subida/playtest): geometría visual del
+  Bosque, solo dibujo (rejilla/colisión/entidades/salidas
+  intactos, Puerto sin cambios). Causa medida en preview a
+  viewport: el agua era mancha por casilla (disco wscore + inset
+  en cada '~'), con rombos de tierra entre casillas vecinas
+  (huecos interiores dist>14: 1072px) y cada casilla leída como
+  bloque azul. Ahora el agua es la región '~' entera: la orilla
+  solo retrocede dentro de '~' (inset ondulado 2-10px, mitad
+  junto a puente, hasta 14 junto a esquinas de rejilla para
+  redondearlas), nunca sobre transitable ordinaria (0px, guarda
+  intacta); espuma por cercanía a la orilla, no por disco; banda
+  de arena exterior más estrecha y orilla interior casi toda
+  arena musgosa. Puente: tablón erosionado 8px (antes 14) y
+  barandilla visible en todos los lados sin vecino '=' (sombra,
+  travesano claro, postes con capitel; hueco solo en la lengua
+  de entrada, extremos recortados en esquina y empalmados donde
+  continúa). El puente norte no tiene vecino '~' salvo al sur de
+  la fila 6 col.16: por eso en v141 no se veía barandilla en su
+  tramo sur. Lenguas solo en entradas reales (vecino 'pm' con
+  opuesto de ruta, o tierra con '~' vecina y opuesto '='/'~'):
+  fuera las lenguas a hierba de filas 4/6 que hacían la T. Agua
+  lateral en '=' solo junto a agua real con borde exterior
+  ondulado; barrido de pies 31715 puntos, 0 sobre agua. Tierra
+  radio 17 y tintes tierra/suelo/arena/agua hacia la hierba
+  (fotograma 1 de agua con el mismo tinte, solo Bosque).
+  Auditoría v142: sintaxis 38 JS OK, carga 0 apaisado/vertical,
+  BFS 288/246, rutas 20/20 y 20/20, espejos 288, 0 entidades
+  mal, pressA y joystick OK; huecos interiores '~' 1072->0,
+  frontera de agua en tramos rectos >=48px 212->0 (preview) y
+  >=36px 0 en clasificación real, agua total Bosque
+  34452->32828px (lateral '=' 3212->2048, ordinaria 0, tablón
+  fuera de '=' 0). Honesto, NO FF cerrado: preview mirada sin
+  rombos ni bloques por casilla y puentes con barandilla en
+  ambos lados, pero el contorno del estanque sigue la unión de
+  casillas (forma en cruz con marco de orilla marrón), el tramo
+  norte del puente sigue desplazado con cintura estrecha (la
+  rejilla zigzaguea: fila 4 cols.14-15, filas 5-6 cols.15-16) y
+  quedan parches oliva de tierra/suelo y filas de copas; eso ya
+  es geometría de rejilla, no pintor. Archivos (4): tiles.js,
+  index.html, sw.js, CONTEXTO-IA.md. Pendiente: subir (1
+  tarjeta), playtest exacto (puente norte con barandilla en
+  tramo sur y cruce O->E/E->O sin pies en agua, estanque oeste,
+  Jade/sur, Bosque<->Puerto) y veredicto Nero móvil. Enlace tras
+  subir: https://gabs1122.github.io/Nemesis-rpg/?v=142
