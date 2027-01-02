@@ -1695,3 +1695,36 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   estanque oeste, salidas Pueblo/Ruinas/Jade/Santuario y espejos) y
   veredicto de Nero en el movil. Enlace tras subir:
   https://gabs1122.github.io/Nemesis-rpg/?v=143
+
+- v144 (LOCAL, pendiente subida/playtest): avisos de salida que no
+  salían (playtest v143: Jade/Ruinas sin aviso, Posada sin completar).
+  Causa medida: el radio de salidas en mapas de tiles era 46px,
+  menor que una casilla (48px); aviso a d<46 y nada a d=46, así que
+  de pie en la casilla contigua al cartel de Jade (696,552) o Ruinas
+  (1200,642) no había aviso. Ahora 60px en salidas tile y Posada
+  68px solo por delante (delante caminable a 40-60px de la puerta
+  500,540; con 46 no avisaba al llegar a 504,600). La puerta de la
+  Posada queda exenta de la supresión de aviso al llegar de v143
+  (reentrar con A al salir es lo normal); la llegada Ruinas->Bosque
+  (1140,655, a 61px de la salida) sigue sin aviso inmediato y se
+  rearma al alejarse y volver. Sin robo de A: los 14 NPC de Puerto
+  y el cofre siguen mandando en su posición (auditoría v144).
+  Visual Bosque, solo dibujo: orilla del agua más ondulada (inset
+  0-14px + esquinas 11/44, antes 2-10 + 7/30: la orilla seguía las
+  rectas de casilla y el estanque se leía en T), halo de arena más
+  estrecho y oscuro de tierra húmeda (tinte .16/.30/.34), borde de
+  tablón ondulado. Preview preview-v144 mirada e iterada 2 veces:
+  agua menos en T y halo marrón fuera; honesto NO FF cerrado:
+  tablón 2x2 cuadrado con barandilla rectangular, copas en bola en
+  filas, hierba en discos. Auditoría v144: sintaxis 38 JS OK,
+  carga 0 ambos viewports, BFS 275/246, rutas 20/20 y 20/20,
+  espejos 4/4, 0 entidades mal, prompts Jade/Ruinas/espejos/Posada/
+  Aldea a 48px, pressA Jade y Ruinas ida y vuelta, Posada entrar
+  desde la llegada y salir con aviso de reentrada, barrido 30714
+  puntos 0 pies en agua, agua ordinaria 0, huecos interiores 2,
+  frontera agua recta >=36px: 0. Archivos (5): tiles.js,
+  controles.js, index.html, sw.js, CONTEXTO-IA.md. Pendiente: subir
+  (1 tarjeta), playtest exacto (avisos Jade/Ruinas a una casilla,
+  Posada entrar/salir, llegada Ruinas sin aviso, puentes, estanque,
+  Bosque<->Puerto) y veredicto de Nero en el móvil. Enlace tras
+  subir: https://gabs1122.github.io/Nemesis-rpg/?v=144

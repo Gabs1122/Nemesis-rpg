@@ -103,7 +103,11 @@ function nearestInteractable(){
       // Solo si aterrizas pegado a la salida (<=64px): en la Posada se
       // llega a 80px de la puerta con radio 95 y suprimirla obligaba a
       // alejarse y volver para salir (auditoria v143).
-      if(arrivalPending && d < radius && d <= 64 && at < 0) suppressedExits.push(key);
+      // v144: la puerta de la Posada no se suprime: al salir de la
+      // Posada se llega a 60px de la puerta y reentrar con A es lo
+      // normal en un FF; suprimirla obligaba a alejarse y volver.
+      if(arrivalPending && d < radius && d <= 64 && at < 0
+          && label !== "Viajar: Posada") suppressedExits.push(key);
       else if(at >= 0 && d > radius + 24) suppressedExits.splice(at, 1);
       if(suppressedExits.includes(key)) return;
     }
@@ -151,8 +155,15 @@ function nearestInteractable(){
     // (playtest v129: justo al este del rótulo salía «Recoger moras» y
     // robaba la A en el camino de salida). Bono amplio solo en esa
     // salida; las moras además se recogen desde más cerca (abajo).
+    // v144: radio tile 46->60px. 46 era menor que una casilla
+    // (48px): de pie en la casilla contigua al cartel de Jade
+    // (696,552) o Ruinas (1200,642) no salía aviso (playtest v143,
+    // medido: aviso a d<46, nada a d=46 en las 4 direcciones). La
+    // Posada avisa a 68px solo por delante: delante caminable
+    // y>=580, puerta y=540, a 40-60px; con 46 no avisaba llegando.
     add("exit", "Viajar: " + NAMES_M[e.to], e.x, e.y,
-      wide ? 76 : north ? 84 : m.tileGrid ? 46 : 95, wide ? 30 : 4,
+      wide ? 76 : north ? 84 : e.to === "inn" ? 68 : m.tileGrid ? 60 : 95,
+      wide ? 30 : 4,
       () => travel({map:e.to, x:e.ax, y:e.ay}, NAMES_M[e.to]));
   }
   if(w.map === "forest"){

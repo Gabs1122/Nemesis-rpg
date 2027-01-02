@@ -123,6 +123,13 @@
  // Ruinas/Jade/Santuario y pantallas espejo, altar, cristal secreto,
  // cofres, moras y jefes Araña/Boitata/Tanuki/Ouroboros en suelo firme
  // (auditoria v143); espejos heredan la rejilla. Puerto sin tocar.
+ // v144: avisos de salida tile a 60px (Posada 68, ver controles.js:
+ // 46px era menos que una casilla y Jade/Ruinas no avisaban) y
+ // orilla del Bosque mas ondulada/oscura (inset 0-14 + esquinas
+ // 11/44, halo arena estrecho y de tierra humeda, borde de tablon
+ // ondulado). Solo dibujo en tiles: rejilla/colision intactas.
+ // Preview preview-v144 mirada: agua menos en T, halo marron fuera;
+ // sigue sin ser FF cerrado (tablon 2x2 cuadrado, copas en bola).
  const FOREST=[
  "TTNTTBNTNpTTNNTT~~TNTTNoTTNT",
  "NTNmmN..sam...d~~...TmmTcTTT",
@@ -2521,21 +2528,25 @@
     // junto a las esquinas de la rejilla para redondearlas; nunca
     // avanza sobre casilla transitable.
     const dcx=Math.min(x%TS,TS-x%TS),dcy=Math.min(y%TS,TS-y%TS);
-    const insetW=Math.min(14,(2+shore*8)*(nearBridge?.5:1)
-     +7*Math.max(0,1-Math.hypot(dcx,dcy)/30));
+    // v144: inset ondulado de mas amplitud (0-14, esquinas 11/44):
+    // con 2-10 la orilla seguia las rectas de casilla y el estanque
+    // se leia en T ortogonal (preview v143 mirada). Solo retrocede
+    // dentro de '~', nunca sobre transitable.
+    const insetW=Math.min(20,(shore*14)*(nearBridge?.5:1)
+     +11*Math.max(0,1-Math.hypot(dcx,dcy)/44));
     let isWater=grid[oj][oi]==="~"&&distIn>=insetW;
     if(isWater){const band=(4+shore*10)*(nearBridge?.6:1);
-     if(distIn<band&&hash(bx2,by2,78)<(band-distIn)/band*.25)
+     if(distIn<band&&hash(bx2,by2,78)<(band-distIn)/band*.35) // v144: dientes orilla
       isWater=false;} // dientes de arena en la orilla interior
     if(isWater){second=top;secondW=topW;top=waterIdx;topW=wscore;}
     else if(top===waterIdx)top=sandIdx;
-    else if(sandIdx>=0&&wscore>28+shore*6 // v142: banda estrecha
+    else if(sandIdx>=0&&wscore>32+shore*6 // v144: banda orilla mas estrecha
       &&(top===tidx.grass||top===tidx.floor||top===tidx.dirt)){
      second=top;secondW=topW;top=sandIdx;topW=wscore;}
     if(own===waterIdx&&top!==waterIdx&&top!==sandIdx)
      // v140: orilla interior moteada arena/tierra vecina, no marco
      // recto de arena pegado al borde de la casilla.
-     top=(wscore>14||hash(bx2,by2,80)<.8)?sandIdx:landTopOf(); // v142
+     top=(wscore>14||hash(bx2,by2,80)<.6)?sandIdx:landTopOf(); // v144: menos halo arena
     const diff=topW-secondW;
     if(second>=0&&top!==waterIdx&&second!==waterIdx&&own!==waterIdx&&diff<7
       &&hash(bx2,by2,77)<(7-diff)/7*.55)top=second; // v139: dither mas ancho
@@ -2550,7 +2561,7 @@
     // vecina de la casilla y opuesto '='/'~' (puente sobre agua).
     let bridgeVis=0;
     if(bridgeIdx>=0&&grid[oj][oi]==="="){
-     bridgeVis=distEq>=8+(shore-.5)*6?1:0;
+     bridgeVis=distEq>=8+(shore-.5)*12?1:0; // v144: borde tablon ondulado
      if(bridgeVis){const dband=11+shore*7;
       if(distEq<dband&&hash(bx2,by2,79)<(dband-distEq)/dband*.22)
        bridgeVis=0;}
@@ -2709,7 +2720,7 @@
     // (40,34,27)/(65,55,36) y arena palida (159,131,94) = damero por
     // contraste, no costura de textura). Suelo/piedra/ceniza hacia la
     // hierba, tierra menos naranja, arena humeda oscura y estrecha.
-    if(forest&&top===sandIdx){r*=.22;g*=.36;b*=.4;} // v142: arena musgosa oscura
+    if(forest&&top===sandIdx){r*=.16;g*=.3;b*=.34;} // v144: orilla tierra humeda, sin halo marron
     if(forest&&top===tidx.dirt){r*=.42;g*=.95;b*=1.05;} // v142: tierra hacia la hierba
     if(forest&&top===tidx.floor){r*=.45;g*=1.7;b*=1.9;} // v142: suelo hacia la hierba
     if(forest&&top===waterIdx){r*=.72;g*=.9;b*=.98;} // v142: agua profunda, menos bloque
