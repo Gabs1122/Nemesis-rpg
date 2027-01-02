@@ -76,11 +76,37 @@ function tryMove(m, w, dx, dy, s){
 }
 
 // ---------- Qué hay cerca para interactuar con A ----------
+// v143: al llegar a una zona (viaje o Continuar) el aviso de la salida
+// junto a la que aterrizas no salta de inmediato (playtest v142: en el
+// Bosque salía «Viajar: Puerto Lunaria» al llegar, con riesgo de vuelta
+// accidental al pulsar A). Esa salida queda suprimida hasta alejarse
+// más allá de su radio + 24px; al volver a acercarse avisa como siempre
+// y la A viaja igual. Solo salidas: NPC/cofres/moras no se suprimen.
+let arrivalPending = state.w ? {map:state.w.map, x:state.w.x, y:state.w.y} : null;
+const suppressedExits = [];
+const prevTravel143 = travel;
+travel = function(to, name){
+  arrivalPending = {map:to.map, x:to.x, y:to.y};
+  return prevTravel143(to, name);
+};
 function nearestInteractable(){
   if(state.inBattle || loading || sheet.open) return null;
   const w = state.w, found = [];
+  if(arrivalPending && (arrivalPending.map !== w.map ||
+      Math.hypot(w.x-arrivalPending.x, w.y-arrivalPending.y) > 48))
+    arrivalPending = null;
   const add = (kind, label, x, y, radius, bonus, act) => {
     const d = Math.hypot(w.x-x, w.y-y);
+    if(kind === "exit"){
+      const key = w.map + "|" + label + "|" + x + "|" + y;
+      const at = suppressedExits.indexOf(key);
+      // Solo si aterrizas pegado a la salida (<=64px): en la Posada se
+      // llega a 80px de la puerta con radio 95 y suprimirla obligaba a
+      // alejarse y volver para salir (auditoria v143).
+      if(arrivalPending && d < radius && d <= 64 && at < 0) suppressedExits.push(key);
+      else if(at >= 0 && d > radius + 24) suppressedExits.splice(at, 1);
+      if(suppressedExits.includes(key)) return;
+    }
     if(d < radius) found.push({kind, label, d:d-bonus, act});
   };
   for(const n of NPCS){

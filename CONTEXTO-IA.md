@@ -1650,3 +1650,48 @@ Dirección de Nero: JRPG 2D cenital pixel art tipo FF I–VI/FFVI SNES, nada 3D/
   tramo sur y cruce O->E/E->O sin pies en agua, estanque oeste,
   Jade/sur, Bosque<->Puerto) y veredicto Nero móvil. Enlace tras
   subir: https://gabs1122.github.io/Nemesis-rpg/?v=142
+
+- v143 (LOCAL, pendiente subida/playtest): recomposicion de la
+  rejilla del Bosque de Ceniza (playtest v142: contorno ortogonal en
+  cruz, plataformas de tablon, filas de copas; geometria, no pintor)
+  + aviso de salida al llegar. Rio que serpentea de norte a sur
+  (entra fila 0 cols.16-17, sale fila 15 cols.14-15, meandro fila a
+  fila) y fluye bajo los dos puentes: el norte (filas 5-6 cols.15-16)
+  ya no es plataforma sobre tierra ni zigzaguea con cintura, agua a
+  ambos lados y barandilla continua norte/sur con hueco solo en las
+  lenguas de entrada este/oeste; el sur/Jade (filas 11-12 cols.14-15)
+  se pisa desde el norte por la orilla de tierra (fila 10 col.13 ->
+  entrada fila 11 col.13) y se cruza este-oeste en ambos sentidos.
+  Estanque oeste en rinon diagonal (masa norte al oeste, cola al
+  sureste, orilla de hierba parcial), arboledas en masas irregulares
+  sin filas, senderos que curvan y se rompen con suelo/flores.
+  Salidas Pueblo/Ruinas/Jade/Santuario y pantallas espejo, altar,
+  cristal secreto NE, cofres, moras y jefes Arana/Boitata/Tanuki/
+  Ouroboros en suelo firme; la salida de Jade se recoloca sola al
+  centro del tablon (696,552) por el margen de pies. Puerto sin
+  tocar. Aviso: al llegar (viaje o Continuar) la salida junto a la
+  que aterrizas (<=64px) no avisa ni viaja con A hasta alejarse mas
+  alla de su radio+24 y volver a acercarse (controles.js); la puerta
+  de la Posada no se suprime (llegada a 80px, radio 95). Preview
+  local a viewport mirada e iterada 7 veces (preview-v143.png/
+  -viewport/-sur): rio con puentes sobre agua y estanque sin cruz,
+  pero honesto, NO FF cerrado: halo marron de orilla en el estanque,
+  copas en bola y fila de borde, tablones cuadrados 2x2 y suelo en
+  discos. Auditoria v143 (audit-v143.js/.out.txt): sintaxis 38 JS
+  OK, carga 0 apaisado/vertical, BFS Bosque/espejos 275 (mas agua/
+  arboles que v142: 288) Puerto 246, rutas pixel 20/20 y 20/20,
+  espejos 4/4, 0 entidades mal, pressA Bosque<->Puerto/Sol/Posada/
+  moras/Santuario, aviso llegada suprimido y rearmado al volver,
+  puente sur cruzado O->E y E->O (y552/576/600) y entrada norte
+  pisada, banda puente norte 60px (y258-317), barrido Bosque 30714
+  puntos con 0 esquinas de pie sobre agua, agua total 64488 con
+  ordinaria 0 y lateral en '=' 1908, huecos interiores 0, frontera
+  de agua en tramos rectos >=36px: 0, joystick 4 direcciones.
+  Archivos (5): tiles.js, controles.js, index.html, sw.js,
+  CONTEXTO-IA.md. Pendiente: subir (1 tarjeta, agente principal),
+  playtest exacto (llegada al Bosque sin aviso inmediato y viaje al
+  volver a acercarse, puente norte con barandilla sur y cruce sin
+  pies en agua, puente sur desde el norte y ambos sentidos,
+  estanque oeste, salidas Pueblo/Ruinas/Jade/Santuario y espejos) y
+  veredicto de Nero en el movil. Enlace tras subir:
+  https://gabs1122.github.io/Nemesis-rpg/?v=143

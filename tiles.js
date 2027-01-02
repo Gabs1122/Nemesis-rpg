@@ -108,23 +108,38 @@
  // tierra/suelo/arena/agua hacia la hierba: menos damero. Solo
  // dibujo: rejilla, colision, NPC, cofres, eventos y salidas
  // intactos; Puerto sin cambios (campo bilineal de siempre).
+ // v143: recomposicion de la rejilla del Bosque (playtest v142: el
+ // contorno seguia ortogonal/en cruz, plataformas de tablon y filas de
+ // copas; era geometria, no pintor). Rio que serpentea de norte a sur
+ // (entra fila 0 cols.16-17, sale fila 15 cols.14-15) y fluye BAJO los
+ // dos puentes: el norte (filas 5-6 cols.14-16) ya no es plataforma
+ // sobre tierra ni zigzaguea con cintura, y el sur/Jade (filas 11-12
+ // cols.14-15) se pisa desde el norte por la orilla (fila 10 col.13)
+ // y en ambos sentidos este-oeste; agua a ambos lados del tablon, con
+ // barandilla continua salvo en las lenguas de entrada de tierra.
+ // Estanque oeste en lobulos desalineados (anchos 2/3/4/2/1, orilla de
+ // arena parcial), arboledas en masas irregulares sin filas, senderos
+ // de tierra que curvan y se rompen con suelo/flores. Salidas Pueblo/
+ // Ruinas/Jade/Santuario y pantallas espejo, altar, cristal secreto,
+ // cofres, moras y jefes Araña/Boitata/Tanuki/Ouroboros en suelo firme
+ // (auditoria v143); espejos heredan la rejilla. Puerto sin tocar.
  const FOREST=[
- "TTNTNTTNTpTTNNTTTNTNTTNTNTTT",
- "T.fB.....ap..T...Tfmf.m.cf.N",
- "TT..TT.s.ppT.N....TT.NTTs.mT",
- "Nm..T.T.ppm.T...BfTssmTfTT.T",
- "T..f.mf.ppp...==...o.mmf.fmT",
- "p.p.....p..pmpp==ppf.....pmp",
- "TNTmfppmpp.mT..==.T.pmppp..N",
- "NN.Tp..~~.pmT..d~~T.Np...T.T",
- "TT..p.~~~..pm..==u..TTp.TNTT",
- "T.f.ps~~~dpm.~~..sm.o..pfTTT",
- "T.TTmp.~d.pp.d~.Tmm.ffpTmToT",
- "N..Tp.ff....pmp=~ppp..p.Tf.N",
- "T...pp.p.ppppp.==.ppfp.pp.TT",
- "Tmppp...p...TTp~~..TT.N..pTT",
- "T..A.AA...f...~~....TTTTT..T",
- "NTTNpNTTTTNNTTTTTNpTTTNTNpTT"];
+ "TTNTTBNTNpTTNNTT~~TNTTNoTTNT",
+ "NTNmmN..sam...d~~...TmmTcTTT",
+ "TTT.BTTmmpp.TN~~~dT.m..ppNTN",
+ "NT.p.TN.mp.mNT..~~TN...TpTNT",
+ "T.pp...f.p.f..d~~...of.ppp.T",
+ "p.mppppf..mpppp==ppfpp..pmpp",
+ "Nmf.m.mmppmfppp==pp.m.pp...N",
+ "Tmm..~~~..pT..d~~mmmTTB.TmTT",
+ "TTN.mm~~~mpT....~~mpTNppmT.T",
+ "N..mmm~~~~mpp.d~mf.p.T.pT..T",
+ "TmmT.mm~dff.pd~~mpp..mm.mm.o",
+ "T.T.T..~~mp.pp==ppmpp..f..TT",
+ "NN.f.ppmmmfppp==pmfmTpp..T.T",
+ "ppmpp.fp....T~~ddB..T.mpmppp",
+ "T.TA.AAfTmmTTN~~N.fTmmfT..TN",
+ "NTTNpNTTTNTTTN~~TNTTTNTTTNTT"];
  // v122: tejado de la Posada entero y muelle unido a la orilla oeste.
  // v123: el muelle quedaba separado por una casilla de agua (col. 11,
  // fila 12) que se pisaba sin verse tablón: ahora es tablón. En el
